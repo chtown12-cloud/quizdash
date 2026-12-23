@@ -33,10 +33,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const t0 = Date.now();
   await until(t0, 1000);
   const before = await (await tile(pat, 'Mars')).boundingBox();   // after the tiles' entrance animation
+  // timed on Pat's own phone, so a slow machine doesn't look like a slow save
+  const asked = await pat.evaluate(() => (Date.now() - Player.receivedAt) / 1000);
   await tap(pat, 'Venus');
   await pat.waitForTimeout(300);
   let a = await stored(0);
-  ok(a && a.c === 0 && a.e < 2, `first pick saved at once: Venus at ${a && a.e}s`);
+  ok(a && a.c === 0 && a.e >= asked - .05 && a.e < asked + 1, `first pick saved at once: Venus at ${a && a.e}s, tapped from ${asked.toFixed(2)}s`);
   ok(await pat.isVisible('#pq-answers button.answer') && !(await pat.isVisible('#pq-locked')), 'the tiles stay up after a pick');
   const after = await (await tile(pat, 'Mars')).boundingBox();
   ok(Math.abs(after.y - before.y) < 1, `the tiles don't move when the note appears (${before.y} → ${after.y})`);

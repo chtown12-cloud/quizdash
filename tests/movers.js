@@ -16,7 +16,7 @@ const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witc
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
   await host.goto('http://localhost:8123/index.html');
-  const THEMES = await host.evaluate(() => THEMES);
+  const THEMES = await host.evaluate(() => THEMES).then(all => process.env.QD_THEMES ? all.filter(t => process.env.QD_THEMES.split(',').includes(t)) : all);
   const map = await host.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1100; const g = c.getContext('2d'); g.fillStyle = '#cfe6f5'; g.fillRect(0, 0, 900, 1100); g.fillStyle = '#e8dcc0'; g.fillRect(80, 60, 700, 900); return c.toDataURL('image/jpeg', .8); });
   const Q = "Here's a picture of New England in the USA. Where is Salem, Massachusetts?";
   await host.click('#btn-go-host'); await host.click('#tab-write');

@@ -13,7 +13,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
   await host.goto('http://localhost:8123/index.html');
-  const THEMES = await host.evaluate(() => THEMES.filter(t => LIVE[t]));
+  const THEMES = await host.evaluate(() => THEMES.filter(t => LIVE[t])).then(all => process.env.QD_THEMES ? all.filter(t => process.env.QD_THEMES.split(',').includes(t)) : all);
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# Behind | 120s | read 0s\n\n## Here's a picture of New England in the USA. Where is Salem, Massachusetts?\n- Here\n- There *\n- Nowhere\n- Everywhere\n`);
   await host.waitForTimeout(400);

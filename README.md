@@ -106,7 +106,9 @@ Build it question by question in the app, or paste plain text in the
 The kind of question comes from its shape: no `*` is a poll, several `*` is
 pick-all-that-apply, `= 206` is closest-number (`= 275-300` for a range,
 where anything in between is spot on), `= Mars` is type-the-answer,
-and no answers at all is a word cloud. Timers go at the end of the title line
+and no answers at all is a word cloud. A picture with `| vote` at the end of
+its `##` line is a vote with no right answer: everyone taps their favourite
+spot (or colour, when the question asks about colour). Timers go at the end of the title line
 (`# Friday Team Quiz | 30s | read 5s`) or of one question (`## Tricky? 45s`),
 and `x2` doubles a question's points.
 Correct answers earn 500–1000 points scaled by speed; wrong answers earn 0.
