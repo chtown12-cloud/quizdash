@@ -775,7 +775,7 @@ select.fontsel:focus{border-color:var(--c1);outline:none}
    either side without ever changing the title's width — the theme badge is
    anchored to that width and must not slide out from under the pointer */
 .hero-rot{display:flex;justify-content:center;width:0;margin-left:50%;white-space:nowrap}
-.hero-word{display:inline-block;color:var(--c2);transform-origin:50% 60%}
+.hero-word{display:inline-block;color:var(--tfg);transform-origin:50% 60%}
 .hero-word.flip{animation:wordflip .5s cubic-bezier(.22,1,.36,1)}
 @keyframes wordflip{0%{opacity:0;transform:translateY(.45em) rotateX(70deg)}100%{opacity:1;transform:none}}
 .demo{width:min(100%,560px);background:rgba(0,0,0,.2);border:1.5px solid var(--rule);border-radius:var(--r-l);padding:14px 16px 16px;box-shadow:0 20px 50px rgba(0,0,0,.28);text-align:center;min-height:262px;display:flex;flex-direction:column;gap:10px;transition:opacity .35s}
@@ -1190,6 +1190,7 @@ html[data-theme=candy] .ansbig.soft{background:#fff;color:#3d3354;border:0;box-s
 html[data-theme=candy] .demo{background:#fff;color:#3d3354;border:0;box-shadow:var(--clay)}
 html[data-theme=candy] .bigmark{background:#fff;color:#3d3354;box-shadow:var(--clay)}
 html[data-theme=candy] .bigmark.good{background:var(--c2);color:var(--t0)}
+html:is([data-theme=classic],[data-theme=candy],[data-theme=spooky],[data-theme=winter],[data-theme=deepsea],[data-theme=space],[data-theme=disco],[data-theme=noir]) .muted{opacity:.82}
 html[data-theme=candy] .steps li{background:#fff;color:#3d3354;box-shadow:var(--clay)}
 html[data-theme=candy] .steps li span{background:#3d3354;color:#fff}
 html[data-theme=candy] .pcol .pbar{border-radius:var(--r-m) var(--r-m) 0 0;box-shadow:var(--clay)}
@@ -1319,6 +1320,12 @@ html[data-theme=space] .answer.dim{opacity:1;filter:none;color:color-mix(in srgb
 html[data-theme=space] .answer.dim .shape{opacity:.4}
 /* …and on the paper ones it washes out, still opaque */
 html:is([data-theme=candy],[data-theme=doodle],[data-theme=brutalist]) .answer.dim{opacity:1;filter:grayscale(.8) contrast(.55) brightness(1.2)}
+
+/* The painted scenes are busy, so see-through buttons and pills lying on
+   them get enough of the stage's own colour behind their words. */
+html:is([data-theme=classic],[data-theme=spooky],[data-theme=winter],[data-theme=deepsea],[data-theme=space],[data-theme=disco]) :is(.pill,.btn.ghost,.demo-pill){background:color-mix(in srgb,var(--c1) 70%,transparent)}
+html[data-theme=noir] .btn.ghost{background:color-mix(in srgb,var(--c1) 70%,transparent)}
+html:is([data-theme=classic],[data-theme=spooky],[data-theme=winter],[data-theme=deepsea],[data-theme=space],[data-theme=disco],[data-theme=noir]) :is(.steps li,.joinurl){background:color-mix(in srgb,var(--c1) 82%,transparent)}
 
 /* Outline buttons that sit on a white surface (the build card, the create
    bar floating over it, the save and aim dialogs) take that surface's ink.
@@ -2602,12 +2609,52 @@ const STAGE_WORDS = '.screen.active :is(.qtext,.hero,h1.display,h2.display,.drum
 const FRONT_BOXES = '.screen.active :is(.btn,.pill,.roomcode,.chip,.anschip,.badge-online,.logo,.count-badge,.x2badge,.peekdot,.tapwrap,.qimg,.guessbox,.steps li,.bar,.bigmark,.racer,.pcol,.votebox,.vchart,input,select)';
 const FRONT_LINES = '.screen.active :is(.qtext,.hero,h1,h2,p,.drum,.timernum,.points-pop,.pulse,.answer>span:not(.shape),.ansbig-t,.ansbig-sub,.boardrow>*,.demo,label)';
 // Small print lying loose on the scenery: it gets a soft patch of plain stage behind it
-const PRINT = '.screen.active :is(p,.small,.pname,.pscore,.row>span:not([class]))', BOXED = '.card,.qrcard,.answer,.ansbig,.boardrow,.btn,.chip,.pill,.guessbox,.racer,.roomcode,.anschip';
+const PRINT = '.screen.active :is(p,.small,.pname,.pscore,.count-badge,.timernum,.row>span:not([class]))', BOXED = '.card,.qrcard,.answer,.ansbig,.boardrow,.btn,.chip,.pill,.guessbox,.racer,.roomcode,.anschip';
 // Things with a body that the players step aside for
 const SOLID = '.screen.active :is(.qrcard,.answer,.ansbig,.boardrow,.card,.demo)';
 // The screens that get scenery in front of them. Pages for typing don't.
 const FRONT_ON = ['s-landing', 's-hlobby', 's-hquestion', 's-hboard', 's-hpodium', 's-plobby', 's-pquestion', 's-presult', 's-ppodium'];
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+// A scene with more than one place in it. TOUR is where the questions are
+// asked, in turn, LAST where the last one is, and HOME where the winner is
+// named. Each is painted by its own paint_<name>(w, sc), a generator, while
+// the one before it is on the screen; the sweep between questions hides the
+// change. sc.panes are its layers, far to near, each with what lives in it.
+const Places = {
+  where(g){
+    if (g.phase === 'idle' || g.phase === 'lobby') return this.TOUR[0];
+    if (g.phase === 'podium' || g.phase === 'win') return this.HOME || this.TOUR[0];
+    return this.LAST && g.n > 1 && g.q >= g.n - 1 ? this.LAST : this.TOUR[g.q % this.TOUR.length];
+  },
+  // call it from layout()
+  settle(w){ const name = w.here ? w.here.name : this.where(Living.game); w.charts = new Map(); w.jobs = []; w.here = w.dip = null; this.go(w, name); },
+  phase(w, what){
+    const g = Living.game; this.go(w, this.where(g));
+    if (what === 'open') this.chart(w, this.where(g.q >= g.n - 1 ? { phase: 'win' } : { phase: 'read', q: g.q + 1, n: g.n }));
+    if (what === 'lobby') this.chart(w, this.where({ phase: 'read', q: 0, n: 9 }));
+  },
+  chart(w, name){
+    let sc = w.charts.get(name); if (sc) return sc;
+    for (const k of [...w.charts.keys()]) if (w.charts.size > 2 && !(w.here && w.here.name === k)) w.charts.delete(k);
+    w.charts.set(name, sc = { name, panes: [] });
+    sc.job = Living.slowly(this['paint_' + name](w, sc));
+    return sc;
+  },
+  go(w, name){
+    if (w.dip ? w.dip.to.name === name : w.here && w.here.name === name) return;
+    const sc = this.chart(w, name);
+    // the sweep between questions hides the change; without one, the lights dip
+    if (!w.here || w.sweep || w.calm){ Living.finish(sc.job); this.enter(w, sc); w.dip = null; } else w.dip = { u: 0, to: sc };
+  },
+  enter(w, sc){ w.here = sc; if (this.arrive) this.arrive(w, sc); },
+  // …from update() and at the end of draw()
+  travel(w, dt){ const d = w.dip; if (!d) return; d.u += dt / .9; if (d.u >= .5 && w.here !== d.to){ Living.finish(d.to.job); this.enter(w, d.to); } if (d.u >= 1) w.dip = null; },
+  dim(w, col){ if (!w.dip) return; const c = w.ctx; Living.at(0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = Math.sin(Math.PI * Math.min(1, w.dip.u)) ** .6; c.fillStyle = rgba(col); c.fillRect(-30, -30, w.W + 60, w.H + 60); c.globalAlpha = 1; },
+  // a layer h high standing on the bottom edge, drawn in screen coordinates
+  pane(w, sc, d, h, live){ const [cv, g] = layer(null, w.W, Math.ceil(h), Math.min(1.5, w.dpr)), y = w.H - Math.ceil(h); g.translate(0, -y); g.lineCap = g.lineJoin = 'round'; sc.panes.push({ cv, d, y, h: Math.ceil(h), live }); return g; },
+  panes(w, from = 0, to = 9){ const c = w.ctx; for (const p of w.here.panes) if (p.d >= from && p.d < to){ Living.at(p.d); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(p.cv, 0, p.y, w.W, p.h); if (p.live) p.live(c); } },
+  views(w){ return [...new Set([...this.TOUR, this.LAST, this.HOME])].filter(Boolean).map(n => [n, () => { const sc = this.chart(w, n); Living.finish(sc.job); this.enter(w, sc); w.dip = null; }]); }
+};
 const Living = {
   w: null,
   ptr: null,      // where the pointer leans the camera, -1…1 each way
@@ -2807,12 +2854,12 @@ const Living = {
     }
     if (this.fronted()){
       for (const el of document.querySelectorAll(FRONT_BOXES)) if (el.offsetParent){ const r = el.getBoundingClientRect(); if (r.width > 3 && r.bottom > 0 && r.top < w.H) safe.push({ l: r.left - 4, r: r.right + 4, t: r.top - 4, b: r.bottom + 4 }); }
-      for (const el of document.querySelectorAll(FRONT_LINES)) if (el.offsetParent) lines(el, r => safe.push({ l: r.left - 7, r: r.right + 7, t: r.top - 3, b: r.bottom + 3 }));
+      for (const el of document.querySelectorAll(FRONT_LINES)) if (el.offsetParent) lines(el, r => safe.push({ l: r.left - 7, r: r.right + 7, t: r.top - 5, b: r.bottom + 5 }));
     }
     w.print = [];
     for (const el of document.querySelectorAll(PRINT)) if (el.offsetParent && !el.closest(BOXED)){
       let last = null;       // a line in several pieces (bold words, keys) gets one strip
-      lines(el, r => { if (r.height >= 40) return; if (last && r.top < last.b - 4 && r.bottom > last.t + 4){ last.l = Math.min(last.l, r.left - 6); last.r = Math.max(last.r, r.right + 6); last.t = Math.min(last.t, r.top - 2); last.b = Math.max(last.b, r.bottom + 2); } else w.print.push(last = { l: r.left - 6, r: r.right + 6, t: r.top - 2, b: r.bottom + 2 }); });
+      lines(el, r => { if (r.height >= 72) return; if (last && r.top < last.b - 4 && r.bottom > last.t + 4){ last.l = Math.min(last.l, r.left - 6); last.r = Math.max(last.r, r.right + 6); last.t = Math.min(last.t, r.top - 2); last.b = Math.max(last.b, r.bottom + 2); } else w.print.push(last = { l: r.left - 6, r: r.right + 6, t: r.top - 2, b: r.bottom + 2 }); });
     }
     w.clear = out; w.safe = safe; w.zonesAt = w.T; w.solid = safe.slice();
     if (this.fronted()) for (const el of document.querySelectorAll(SOLID)) if (el.offsetParent){ const r = el.getBoundingClientRect(); if (r.width > 3 && r.bottom > w.H * .7 && r.top < w.H) w.solid.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
@@ -3082,7 +3129,7 @@ const Living = {
     w.peopled = false;
     w.mod.draw(w);
     if (!w.peopled) this.people();
-    this.strips(w.c[0], .78);
+    this.strips(w.c[0], .9);
     this.paintFront();
   },
   // In front of the screen: scenery close to the eye, whatever has settled
@@ -3103,7 +3150,10 @@ const Living = {
       if (w.tense > .01 && m.tension){ f.save(); m.tension(w, f, w.tense); f.restore(); }
       f.setTransform(w.dpr, 0, 0, w.dpr, 0, 0); f.globalAlpha = 1; f.globalCompositeOperation = 'destination-out';
       if (!this.soft){ const [cv, g] = layer(null, 64, 32, 1); g.shadowColor = '#000'; g.shadowBlur = 5; g.shadowOffsetX = 100; g.fillRect(-94, 6, 52, 20); this.soft = cv; }
-      for (const b of w.safe) f.drawImage(this.soft, b.l - 6, b.t - 6, b.r - b.l + 12, b.b - b.t + 12);
+      // the ends keep their softness however long the line is
+      f.setTransform(1, 0, 0, 1, 0, 0);
+      const px = v => Math.round(v * w.dpr);      // whole pixels, so the pieces meet without a seam
+      for (const b of w.safe){ const x = px(b.l - 6), y = px(b.t - 6), W = px(b.r + 6) - x, H = px(b.b + 6) - y, e = Math.min(W >> 1, Math.round(16 * Math.min(1.5 * w.dpr, H / 32))); f.drawImage(this.soft, 0, 0, 16, 32, x, y, e, H); if (W > e * 2) f.drawImage(this.soft, 16, 0, 32, 32, x + e, y, W - e * 2, H); f.drawImage(this.soft, 48, 0, 16, 32, x + W - e, y, e, H); }
       f.globalCompositeOperation = 'source-over';
     }
     if (w.sweep){
@@ -3116,6 +3166,11 @@ const Living = {
     const w = this.w; if (!w) return;
     if (w.calm){ this.zones(); this.lineup(1); Object.assign(w, { prog: this.game.n > 1 && this.game.phase !== 'idle' ? this.game.q / (this.game.n - 1) : 0 }); w.mod.update(w, 0); }
     this.paint();
+  },
+  // Tests: every place or hour a scene can show, each with a way to get there
+  views(){
+    const w = this.w; if (!w) return [];
+    return w.mod.views ? w.mod.views(w) : [0, .5, 1].map(p => [Math.round(p * 100) + '% through', () => { this.force = { prog: p }; w.prog = p; }]);
   },
   // Tests: run the world forward and list every creature seen crossing
   // one of the given boxes (after a few seconds for anything a layout
@@ -4036,6 +4091,8 @@ LIVE.deepsea = {
     c.drawImage(w.rayCv, 0, 0, W, H);
     // the surface overhead, shimmering
     c.globalAlpha = .3 * day; c.drawImage(w.cz.cv, -(t * 9) % 60, 0, W + 60, H * .07);
+    // the words keep a little shade of their own, more of it while the light pours in
+    V.quiet(mixRgb(w.c[0], w.deep, .6), .26 * day + .3 * Math.min(1, w.boost * 1.6));
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     // the reveal's school
     V.at(.6);
@@ -4525,6 +4582,8 @@ LIVE.space = {
     if (!w.here || w.sweep || w.calm){ Living.finish(sc.job); w.here = sc; w.dip = null; }
     else { w.dip = { u: 0, to: sc }; w.boost = Math.max(w.boost, .8); }
   },
+
+  views(w){ return [...this.TOUR, 'hole', 'home'].map(n => [n, () => { const sc = this.chart(w, n); Living.finish(sc.job); w.here = sc; w.dip = null; }]); },
 
   // ── The places, painted a few rows at a time ──
   // A sky: a nebula of warped noise, coloured by where the warp pushed it
@@ -5533,7 +5592,7 @@ LIVE.winter = {
     w.au.img = w.au.g.createImageData(w.au.w, w.au.h);
     this.aurora(w);
     w.frost = null; Living.slowly(this.freeze(w));
-    w.train.x = NaN;
+    w.train.x = NaN; w.train.box = null; w.sleigh = null;
   },
   // The mountains are a small landscape: heights from folded noise, tallest
   // at the back and to the sides, falling away to the valley
@@ -9978,7 +10037,12 @@ const Player = {
     show('s-pquestion');
   },
 
-  elapsed(s){ return Math.round(Math.min(s.q.duration, (Date.now() - this.receivedAt) / 1000) * 100) / 100; },
+  // Seconds from the question opening to the touch that answers it. A busy
+  // phone can hear of a tap late; the browser knows when the finger landed.
+  elapsed(s){
+    const e = window.event, late = e && e.isTrusted && e.timeStamp ? Math.max(0, Math.min(3000, performance.now() - e.timeStamp)) : 0;
+    return Math.round(Math.max(0, Math.min(s.q.duration, (Date.now() - late - this.receivedAt) / 1000)) * 100) / 100;
+  },
   // Answers that save as you go: a typed guess, a word, a set of picks, a
   // tap. They sit under drafts/, apart from locked-in answers, so a half-
   // typed word never ends the question early. When time runs out the host
@@ -10030,8 +10094,7 @@ const Player = {
     this.myAnswer = t;
     this.draft = null; clearTimeout(this.draftTimer);
     SFX.play('tap'); Living.tell('answer', { id: this.id });
-    const elapsed = Math.min(s.q.duration, (Date.now() - this.receivedAt) / 1000);
-    Sync.set(this.path(`answers/${s.qIndex}/${this.id}`), { t, e: Math.round(elapsed * 100) / 100 });
+    Sync.set(this.path(`answers/${s.qIndex}/${this.id}`), { t, e: this.elapsed(s) });
     this.lockOut();
   },
 
@@ -10041,8 +10104,7 @@ const Player = {
     this.myAnswer = picks;
     this.draft = null; clearTimeout(this.draftTimer);
     SFX.play('tap'); Living.tell('answer', { id: this.id });
-    const elapsed = Math.min(s.q.duration, (Date.now() - this.receivedAt) / 1000);
-    Sync.set(this.path(`answers/${s.qIndex}/${this.id}`), { m: picks, e: Math.round(elapsed * 100) / 100 });
+    Sync.set(this.path(`answers/${s.qIndex}/${this.id}`), { m: picks, e: this.elapsed(s) });
     this.lockOut();
   },
 
@@ -10067,8 +10129,7 @@ const Player = {
     this.myAnswer = Math.round(g * 100) / 100;
     this.draft = null; clearTimeout(this.draftTimer);
     SFX.play('tap'); Living.tell('answer', { id: this.id });
-    const elapsed = Math.min(s.q.duration, (Date.now() - this.receivedAt) / 1000);
-    Sync.set(this.path(`answers/${s.qIndex}/${this.id}`), { g: this.myAnswer, e: Math.round(elapsed * 100) / 100 });
+    Sync.set(this.path(`answers/${s.qIndex}/${this.id}`), { g: this.myAnswer, e: this.elapsed(s) });
     this.lockOut();
   },
 

@@ -32,6 +32,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await pat.waitForSelector('#pq-answers button.answer'); await sam.waitForSelector('#pq-answers button.answer');
   const t0 = Date.now();
   await until(t0, 1000);
+  await pat.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {}))));
   const before = await (await tile(pat, 'Mars')).boundingBox();   // after the tiles' entrance animation
   // timed on Pat's own phone, so a slow machine doesn't look like a slow save
   const asked = await pat.evaluate(() => (Date.now() - Player.receivedAt) / 1000);
@@ -69,7 +70,13 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 
   // Q2: Pat picks the right answer then switches to a wrong one; Sam picks right
   await pat.waitForSelector('#pq-answers button.answer'); await sam.waitForSelector('#pq-answers button.answer');
-  await tap(pat, 'Apple'); await pat.waitForTimeout(700); await tap(pat, 'Brick'); await pat.waitForTimeout(500);
+  // a phone too busy to listen: the tap still counts from when the finger landed
+  const apple = await (await tile(pat, 'Apple')).boundingBox();
+  const landed = await pat.evaluate(() => { setTimeout(() => { const t = performance.now(); while (performance.now() - t < 900); }, 30); return (Date.now() - Player.receivedAt) / 1000; });
+  await pat.waitForTimeout(60); await pat.touchscreen.tap(apple.x + 60, apple.y + apple.height / 2); await pat.waitForTimeout(300);
+  const busy = await stored(1);
+  ok(busy && busy.c === 0 && busy.e >= landed && busy.e < landed + .6, `a tap on a busy phone counts from the touch (${busy && busy.e}s, touched just after ${landed.toFixed(2)}s, heard 0.9s later)`);
+  await pat.waitForTimeout(400); await tap(pat, 'Brick'); await pat.waitForTimeout(500);
   await tap(sam, 'Apple');
   const r2 = await result(pat), r2s = await result(sam);
   ok(/Not this time/.test(r2) && pts(r2) === 0, 'switching away from the right answer scores 0: ' + r2.slice(0, 40));

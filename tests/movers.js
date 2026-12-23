@@ -5,7 +5,8 @@
 // witch, clouds) is checked against the question's lines of text, on the
 // big screen at several sizes and on phones. Scenes painted on a canvas
 // (see Living in index.html) have no elements to step, so their world is
-// run forward four minutes instead, and every creature in it checked.
+// run forward four minutes instead, through every place and hour it can
+// show, and every creature in it checked.
 const { chromium } = require('playwright');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witch, .sc-cloud';
@@ -54,7 +55,9 @@ const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witc
     document.documentElement.classList.remove('flare');
     if (typeof Living !== 'undefined' && Living.w){
       const boxes = lines.map(x => ({ l: x.l, r: x.r, t: x.t, b: x.b }));
-      for (const flare of flares) for (const name of Living.audit(boxes, 240, flare)) hits.add(name + (flare ? ' (reveal)' : ''));
+      const views = Living.views();
+      for (const flare of flares) for (const [view, set] of views){ set(); for (const name of Living.audit(boxes, 240 / views.length, flare)) hits.add(name + ' (' + view + (flare ? ', reveal)' : ')')); }
+      Living.force = null;
     }
     return [...hits];
   }, [textSel, MOVERS, flares]);
