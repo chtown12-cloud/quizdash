@@ -24,7 +24,7 @@ one(){ # name, part, themes for this part (-: all)
 export -f one
 plan(){ # the parts of one test, a line each
   local parts=1 k i list
-  case $1 in movers) parts=7;; contrast) parts=4;; behind) parts=3;; esac
+  case $1 in movers) parts=7;; contrast) parts=4;; behind) parts=5;; front) parts=5;; esac
   [ $parts -eq 1 ] && { echo "$1 0 -"; return; }
   for ((k = 0; k < parts; k++)); do
     list=(); for ((i = k; i < ${#themes[@]}; i += parts)); do list+=("${themes[$i]}"); done
@@ -35,7 +35,7 @@ rm -f out/*.[0-9].txt out/*.[0-9].secs
 side=(); alone=()
 for t in "${names[@]}"; do [[ $TIMED == *" $t "* ]] && alone+=("$t") || side+=("$t"); done
 # longest first, so nothing long is left running by itself at the end
-for t in movers contrast behind "${side[@]}"; do
+for t in movers contrast behind front "${side[@]}"; do
   [[ " ${side[*]} " == *" $t "* ]] && [[ " $seen " != *" $t "* ]] && { plan "$t"; seen="$seen $t"; }
 done | xargs -P "$jobs" -L 1 bash -c 'one "$0" "$1" "$2"'
 for t in "${alone[@]}"; do one "$t" 0 -; done
