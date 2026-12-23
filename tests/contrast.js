@@ -6,7 +6,7 @@
 // colour pickers can leave it.
 const { chromium } = require('playwright');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
-const ONLY = process.argv[2] ? process.argv[2].split(',') : null;
+const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || process.env.QD_THEMES).split(',') : null;
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QD_CHROMIUM || undefined, args: ['--mute-audio'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });

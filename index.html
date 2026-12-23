@@ -242,7 +242,7 @@ textarea.quizbox{min-height:230px;font-family:ui-monospace,SFMono-Regular,Menlo,
 .qsum-m{font-variant-numeric:tabular-nums;opacity:.65;font-size:.85em;flex:none}
 .qtag{flex:none;font-size:.74em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:var(--r-pill);background:#0B6B4A;color:#E8FBF4;min-width:62px;text-align:center}
 .qtag.t-poll{background:#7A5CFF} .qtag.t-closest{background:#C2571E} .qtag.t-multi{background:#0E7490}
-.qtag.t-typed{background:#9333EA} .qtag.t-cloud{background:#BE185D} .qtag.t-spot{background:#0F766E} .qtag.t-x2{background:#B45309;min-width:0}
+.qtag.t-typed{background:#9333EA} .qtag.t-cloud{background:#BE185D} .qtag.t-spot{background:#0F766E} .qtag.t-vote{background:#0369A1} .qtag.t-x2{background:#B45309;min-width:0}
 .qtag.t-img{background:#1F6F8B;min-width:0}
 /* Pasted screenshots waiting to be used, under the quiz box */
 .shot-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
@@ -376,6 +376,36 @@ textarea.quizbox{min-height:230px;font-family:ui-monospace,SFMono-Regular,Menlo,
 .tapdot.hit{background:var(--bfg2,var(--b2))}
 .tapdot.mine{width:23px;height:23px;margin:-11.5px 0 0 -11.5px;outline:3px solid #fff;z-index:3}
 .tapring{position:absolute;transform:translate(-50%,-50%);height:0;border-radius:50%;border:3px dashed #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.45);z-index:2;pointer-events:none}
+/* A picture vote's reveal: heat, dots, rings round the favourites, and a
+   magnifying glass on each beside the picture */
+.votebox{grid-column:1/-1;justify-self:center;display:flex;align-items:center;justify-content:center;gap:clamp(16px,2.6vw,40px);width:max-content;max-width:min(94vw,1240px)}
+.votebox .tapwrap{flex:none;max-width:none}
+.votebox .tapwrap img{max-height:clamp(190px,45vh,560px);max-width:min(54vw,760px)}
+.revealed:has(.votebox) .ansbig{padding-block:9px 11px}
+.revealed:has(.votebox) .ansbig-t{font-size:clamp(1.7rem,3.8vw,3.3rem)}
+.tapheat{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:heatin 1.4s .5s ease-out forwards;pointer-events:none}
+@keyframes heatin{to{opacity:1}}
+.votebox .tapdot{--d:13px;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);background:#fff;box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,12,40,.75);animation-fill-mode:both}
+.voterings{position:absolute;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px rgba(20,12,40,.75),inset 0 0 0 3px rgba(20,12,40,.75);z-index:3;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none}
+.votebox.many .tapdot{--d:8px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(20,12,40,.7)}
+.votebox.crowd .tapdot{--d:5px;box-shadow:0 0 0 1px #fff,0 0 0 2px rgba(20,12,40,.65)}
+.voterings b{position:absolute;left:50%;top:0;translate:-50% -62%;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#fff;color:#181026;font:800 1rem/30px var(--font-body);text-align:center;box-shadow:0 0 0 3px rgba(20,12,40,.75)}
+.voterings.low b{top:100%;translate:-50% -38%}
+.votetops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.votetops li{display:flex;align-items:center;gap:14px;font-weight:800;font-size:clamp(1rem,1.7vw,1.35rem);text-align:left;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+.votetops li b{display:inline-block;min-width:1.6em;height:1.6em;margin-right:.3em;border-radius:1em;background:#fff;color:#181026;font-size:.82em;line-height:1.6em;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.votetops small{display:block;font-size:.72em;font-weight:700;opacity:.8}
+.loupe{position:relative;flex:none;width:clamp(54px,10.5vh,112px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 3px rgba(20,12,40,.75),0 8px 22px rgba(0,0,0,.35);background:#fff}
+.votetops li:first-child .loupe{width:clamp(74px,15vh,160px)}
+.loupe img{position:absolute;max-width:none;height:auto;display:block}
+.votecols{list-style:none;margin:0;padding:0;display:grid;gap:clamp(6px,1.2vh,11px);width:clamp(280px,33vw,480px);flex:none}
+.votecols li{display:grid;grid-template-columns:6.4em 1fr 1.6em 2.7em;align-items:center;gap:10px;font-weight:800;font-size:clamp(.95rem,1.45vw,1.15rem);text-align:left;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.votecols b{text-align:right;font-variant-numeric:tabular-nums}
+.votecols small{font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+.cvtrack{display:block;height:clamp(15px,3vh,30px)}
+.cvbar{display:block;height:100%;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 0 0 2px rgba(20,12,40,.55);transform-origin:0 50%;animation:growbar .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes growbar{from{transform:scaleX(0)}}
+@media (max-width:760px){.votebox{flex-direction:column}.votebox .tapwrap img{max-width:90vw;max-height:34vh}.votetops{flex-direction:row;flex-wrap:wrap;justify-content:center}}
 .aimback{position:fixed;inset:0;background:rgba(12,8,28,.72);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
 .aimbox{background:var(--card);color:var(--card-ink);border-radius:var(--r-l);padding:16px;max-width:min(94vw,900px);max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
 .aimbox .tapwrap img{max-height:64vh}
@@ -1623,6 +1653,7 @@ html.flare .sc-terminal .sc-log{animation:logscroll 80s linear infinite,crt .5s 
             <tr><td><code>= Mars</code></td><td><b>Type the answer</b>. Add more <code>=</code> lines for other spellings</td></tr>
             <tr><td>nothing</td><td><b>Word cloud</b>: everyone types a word</td></tr>
             <tr><td>paste a picture</td><td>Shows with the question. Click <b>aim</b> in the green box to make it <b>tap the spot</b></td></tr>
+            <tr><td>a picture and <code>| vote</code></td><td><b>Vote on the picture</b>: everyone taps their favourite spot or colour. No right answer, no points. It goes at the end of the <code>##</code> line</td></tr>
           </table>
           <p class="hint">The green box under your quiz shows how each question was read.</p>
           <details class="docs-more">
@@ -1946,6 +1977,8 @@ function fitHost(){
     // the answer's picture is the point of the reveal, so it keeps more size
     let floor = revealed ? (img.classList.contains('ansimg') ? 170 : 100) : 150;
     if (side && img.id === 'hq-img') floor = Math.max(floor, Math.min(h, Math.floor(beside())));
+    const vote = img.closest('.votebox .tapwrap');
+    if (vote) floor = Math.max(floor, Math.min(h, Math.max(190, vote.nextElementSibling ? Math.floor(vote.nextElementSibling.getBoundingClientRect().height) : 0)));
     img.style.maxHeight = Math.max(floor, Math.floor(h - x)) + 'px';
     x = over();
   }
@@ -3606,7 +3639,7 @@ LIVE.space = {
       if (rr >= 1.03) continue;
       const Z = Math.sqrt(Math.max(0, 1 - rr));
       let alb = .8 + .2 * nz(X * 3.1 + 20, Y * 3.1 + 4, 4);
-      if (nz(X * 1.3 + 40, Y * 1.3 + 9, 3) > .56) alb *= .8;       // the dark seas
+      alb *= 1 - .24 * sstep(.47, .66, nz(X * 1.3 + 40, Y * 1.3 + 9, 4));       // the dark seas, without hard shores
       for (const [cx, cy, cr] of list){
         const dx = (X - cx) / cr, dy = (Y - cy) / cr, dd = Math.hypot(dx, dy);
         if (dd < 1) alb = alb * .9 + (dx * .62 + dy * .5) * dd * .3;      // a bowl: its far wall catches the light
@@ -4377,9 +4410,8 @@ LIVE.disco = {
 /* ▲ LIVE.disco */
 
 /* ▼ LIVE.spooky */
-/* Halloween: a graveyard hill under a full moon. A werewolf stands on
-   the crest against the moon and throws his head back to howl, his breath
-   steaming; bats flutter round the moon on wings that really flap; a
+/* Halloween: a graveyard hill under a full moon. A wolf sits on the crest
+   against the moon and lifts its head to howl, its breath steaming; bats flutter round the moon on wings that really flap; a
    witch rides across now and then, cloak streaming; clouds drift over
    the moon, fog creeps between the stones, an owl blinks in the dead
    tree, and jack-o'-lanterns flicker with candlelight. At the reveal the
@@ -4492,7 +4524,7 @@ LIVE.spooky = {
       return { x: px, y: cy, R, face, p: r() * TAU };
     });
     const wx = w.moon.x - mr * .12;
-    w.wolf = { x: wx, y: groundY(wx) + 2, h: mr * 1.02 };
+    w.wolf = { x: wx, y: groundY(wx) + 2, h: mr * 1.12, ang: 0 };
     w.witchW = w.small ? 64 : Math.max(80, Math.min(150, W * .095));
   },
   update(w, dt){
@@ -4504,8 +4536,10 @@ LIVE.spooky = {
     if (w.howlS > 0){
       w.howlS -= dt;
       const e = 3.6 - w.howlS; w.howl = e < .6 ? e / .6 : e < 2.8 ? 1 : Math.max(0, 1 - (e - 2.8) / .8);
-      if (w.howl > .9 && dt && rnd() < dt * 9){ const k = w.wolf.h / 100; w.mist.push({ x: w.wolf.x + 20 * k, y: w.wolf.y - 104 * k, vx: 8 + rnd() * 8, vy: -16 - rnd() * 8, r: 3 * k + 2, life: 0, max: 1.4 + rnd() }); }
+      if (w.howl > .85 && dt && rnd() < dt * 9){ const [mx, my, dx, dy] = this.wolfMouth(w), k = w.wolf.h / 106; w.mist.push({ x: mx, y: my, vx: dx * 20 + (rnd() - .5) * 8, vy: dy * 20 - 4, r: 2.4 * k + 1.5, life: 0, max: 1.4 + rnd() }); }
     } else w.howl = 0;
+    // between howls it looks about, nose never quite still
+    w.wolf.ang = (.07 * Math.sin(t * .37) + .05 * Math.sin(t * .93 + 1)) * (1 - w.howl) + w.howl * w.howl * (3 - 2 * w.howl) * .9;
     w.mist = w.mist.filter(p => { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += 7 * dt; return p.life < p.max && !Living.hits({ l: p.x - p.r, r: p.x + p.r, t: p.y - p.r, b: p.y + p.r }); });
     // bats loop round the moon
     for (const b of w.bats){
@@ -4617,29 +4651,39 @@ LIVE.spooky = {
     c.moveTo(-1.9, -2); c.lineTo(-1.4, -5.4); c.lineTo(-.2, -2.4); c.moveTo(1.9, -2); c.lineTo(1.4, -5.4); c.lineTo(.2, -2.4);
     c.fill(); c.restore();
   },
+  // The wolf, side on and facing left, in units of a hundredth of its
+  // height: paws at 0, withers at -70. Body and tail are fixed; the head
+  // and neck turn about the shoulders.
+  WOLF: {
+    body: [-27, 0, -27.5, -2.4, -24, -4.6, -20.6, -6.4, -19.6, -14, -19.4, -24, -20.4, -32, -24, -37.5, -22, -40.5, -26, -45.5, -23.4, -49, -26.6, -54.5, -23.8, -58, -24.4, -63, -20, -69.5, -10, -76, -1, -75, 6, -69.5, 14, -60, 22, -48, 29, -36.5, 35, -25, 39, -14, 38.4, -5.4, 34, -.4, 30, 0, 10, 0, 4, 0, 3.6, -2.8, 9, -5.4, 13, -9.4, 9.4, -17, 7.6, -24, 2, -28.6, -5, -31, -9.2, -30, -10.4, -21, -10.8, -10, -10, -3.6, -10.6, 0],
+    leg: [-18, -32, -22.4, -20, -23.6, -8, -24.6, -5, -30.4, -3, -31.4, 0, -20, 0, -17, -14, -14, -28],
+    tail: [33, -12, 41, -10.4, 45, -12.4, 50, -10.2, 55, -11.6, 60, -9, 66, -10.6, 63.4, -5, 57, -1.2, 47, .4, 35, 0],
+    neck: [-11, -72], corner: [-22.4, -7.5]
+  },
+  wolfTurn(w, x, y){ const [px, py] = this.WOLF.neck, c = Math.cos(w.wolf.ang), s = Math.sin(w.wolf.ang); return [px + x * c - y * s, py + x * s + y * c]; },
+  wolfMouth(w){
+    const k = w.wolf.h / 106, a = this.wolfTurn(w, -34, -9), b = this.wolfTurn(w, -20, -8), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    return [w.wolf.x + a[0] * k, w.wolf.y + a[1] * k, (a[0] - b[0]) / d, (a[1] - b[1]) / d];
+  },
   wolf(w){
-    const c = w.ctx, k = w.wolf.h / 100, h = w.howl, t = w.t, br = Math.sin(t * 1.5) * .7 + h * 1.6, sway = Math.sin(t * .9) * 3;
-    c.save(); c.translate(w.wolf.x, w.wolf.y); c.scale(k, k);
-    c.fillStyle = c.strokeStyle = rgba(w.sil); c.lineCap = c.lineJoin = 'round';
-    const limb = (p, wd) => { c.lineWidth = wd; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
-    // hind legs with a dog's backward hock, and the tail
-    limb([-7, -45, 3, -30, -8, -15, -2, -2, 7, -1.5], 8); limb([6, -45, 15, -31, 5, -15, 11, -2, 20, -1.5], 7.5);
-    c.beginPath(); c.moveTo(-9, -48); c.quadraticCurveTo(-27, -47 + sway, -33, -61 + sway); c.quadraticCurveTo(-23, -52 + sway, -8, -39); c.fill();
-    // a deep chest narrowing to the hips, hackles raised along the back
-    c.beginPath(); c.moveTo(-11, -43); c.quadraticCurveTo(-16, -64, -8, -80 - br); c.quadraticCurveTo(4, -89 - br, 15, -80 - br); c.quadraticCurveTo(20, -64, 12, -43); c.closePath(); c.fill();
-    c.beginPath(); for (let i = 0; i < 6; i++){ const y = -50 - i * 6; c.moveTo(-12, y); c.lineTo(-18 - (i % 2) * 2, y - 5 - br * .3); c.lineTo(-11, y - 6); } c.fill();
-    // arms hanging, claws spread; they lift a little with the howl
-    limb([-6, -78 - br, -18, -63 - h * 3, -15, -47 - h * 5], 6); limb([14, -77 - br, 24, -63 - h * 3, 21, -48 - h * 5], 6);
-    c.lineWidth = 1.5; c.beginPath(); for (const [x, y] of [[-15, -47 - h * 5], [21, -48 - h * 5]]) for (const a of [-.5, 0, .5]){ c.moveTo(x, y); c.lineTo(x + Math.sin(a) * 5, y + Math.cos(a) * 5.5); } c.stroke();
-    // the head: back it goes, jaws open
-    c.translate(4, -84 - br); c.rotate(-.2 - h * .85);
-    c.beginPath(); c.ellipse(3, -7, 8.5, 7.5, 0, 0, TAU);
-    c.moveTo(7, -13); c.lineTo(25, -10.5); c.lineTo(24.5, -7); c.lineTo(9, -3.5);                    // upper jaw
-    c.moveTo(8, -4); c.lineTo(22, -4 + h * 6.5); c.lineTo(20.5, -1.5 + h * 6.5); c.lineTo(6, 1.5);    // lower jaw
-    c.moveTo(-3, -12); c.lineTo(-8, -26); c.lineTo(3, -14); c.moveTo(2, -13); c.lineTo(1, -27); c.lineTo(8, -14);   // ears
-    c.moveTo(-4, -3); c.lineTo(-10, 1); c.lineTo(-3, 3);                                              // ruff at the throat
-    c.fill();
-    c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(9.5, -9.5, 1.2, 0, TAU); c.fill();
+    const c = w.ctx, W = this.WOLF, k = w.wolf.h / 106, h = w.howl, open = Math.max(0, h - .55) / .45 * (.86 + .14 * Math.sin(w.t * 9)), P = (x, y) => this.wolfTurn(w, x, y);
+    // the lower jaw drops about its corner; the ears fold back for the howl
+    const jaw = (x, y) => { const a = -.3 * open, dx = x - W.corner[0], dy = y - W.corner[1]; return P(W.corner[0] + dx * Math.cos(a) - dy * Math.sin(a), W.corner[1] + dx * Math.sin(a) + dy * Math.cos(a)); };
+    const tw = Math.max(0, Math.sin(w.t * .8 + 2) - .985) * 90 * Math.sin(w.t * 34) * (1 - h);     // an ear flicks now and then
+    const fluff = (x, x2) => x + (x2 - x) * h;      // the throat's ruff smooths out as the neck stretches
+    const head = [P(fluff(-13, -7), 9), P(fluff(-16.4, -11), 3.6), P(fluff(-13.8, -13.6), .6), P(fluff(-18, -15.6), -2.6), P(fluff(-16.4, -18.4), -4.7), jaw(-23, -4.6), jaw(-28.6, -5.6), jaw(-31.6, -6.9), ...(open > .02 ? [P(...W.corner)] : []),
+      P(-32.6, -8.8), P(-35, -10), P(-34.8, -12.3), P(-29, -13.6), P(-21.8, -15.5), P(-17.6, -18.8), P(-13.8, -21.6), P(-12.4, -22.2),
+      P(-12 + h * 8 + tw, -34 + h * 3.6), P(-6.6, -23.6), P(-5.2, -24), P(-2.6 + h * 9, -34.4 + h * 5), P(1, -21.8), P(3.6, -17.6), P(4.4, -13), P(8, -11.8), P(6.8, -7.8), P(11, -5.2), P(10.2, -1), P(14.6, 3), P(12, 9), P(0, 13)];
+    const all = new Path2D(), poly = p => { p.forEach(([x, y], i) => i ? all.lineTo(x, y) : all.moveTo(x, y)); all.closePath(); };
+    smoothPath(all, W.body); smoothPath(all, W.leg); smoothPath(all, W.tail); poly(head);
+    // the neck stretches between shoulders and skull however far the head is back
+    poly([[-24, -57], [-24.2, -62], P(fluff(-14.6, -11), 3), P(-17, -4.6), P(4, -13), [6, -68], [-6, -58]]);
+    c.save(); c.translate(w.wolf.x, w.wolf.y); c.scale(k, k * (1 + .008 * Math.sin(w.t * 1.7) + h * .012));
+    c.lineJoin = 'round';
+    // the moon behind it lights the fur's edge: a pale outline, with the dark shape laid over its inner half
+    c.strokeStyle = 'rgba(255,240,200,.6)'; c.lineWidth = 2.2 / k; c.stroke(all);
+    c.fillStyle = rgba(w.sil); c.fill(all);
+    if (h < .3){ const [ex, ey] = P(-20.4, -15.4); c.globalAlpha = 1 - h / .3; c.fillStyle = '#ffd24a'; c.beginPath(); c.ellipse(ex, ey, 1.15, .8, w.wolf.ang, 0, TAU); c.fill(); }
     c.restore();
   },
   witch(w){
@@ -5360,6 +5404,10 @@ function applyTheme(colors){
                              accepted spellings (case/accents forgiven)
      ## Q6 | cloud        <- opinion word cloud: no options, everyone
                              types a word and the reveal builds a cloud
+   A picture with "= 62%, 38%" under it is tap-the-spot (find that point);
+   a picture and "| vote" has no right answer: everyone taps their pick,
+   counted by spot or, for a question about colours, by the colour under
+   each tap ("| vote by spot" and "| vote by colour" say which).
    ═══════════════════════════════════════════════════════════════════════ */
 /* Settings ("30s", "read 5s", "x2", and the legacy type words) live at the
    END of a title or "##" line. They're read right to left and we stop at
@@ -5382,6 +5430,8 @@ function readSetting(tok, hasSep){
   if (/^double$/i.test(t)) return { x2: true };
   if (/^quiz$/i.test(t)) return { type: 'quiz' };
   if (/^spot$/i.test(t)) return { type: 'spot' };
+  const v = t.match(/^(?:tap\s+)?vote(?:\s+by\s+(colou?r|spot|place))?$/i);
+  if (v) return { type: 'vote', by: !v[1] ? null : /^c/i.test(v[1]) ? 'colour' : 'spot' };
   if (/^poll$/i.test(t)) return { type: 'poll' };
   if (/^closest$/i.test(t)) return { type: 'closest' };
   if (/^multi$/i.test(t)) return { type: 'multi' };
@@ -5391,13 +5441,13 @@ function readSetting(tok, hasSep){
   return n ? { dur: +n[1] } : null;
 }
 function stripSettings(line){
-  const got = { text: '', dur: null, preview: null, type: null, x2: false, bad: null };
+  const got = { text: '', dur: null, preview: null, type: null, by: null, x2: false, bad: null };
   const parts = String(line).split(SETTING_SPLIT);   // [seg, sep, seg, sep, …]
   const take = s => {
     if (s.x2) got.x2 = true;
     if (s.dur != null) got.dur = s.dur;
     if (s.preview != null) got.preview = s.preview;
-    if (s.type) got.type = s.type;
+    if (s.type){ got.type = s.type; got.by = s.by || null; }
   };
   // Peel separated segments off the end while they read as settings
   while (parts.length > 1){
@@ -5425,6 +5475,13 @@ function stripSettings(line){
 }
 
 const TYPE_LABEL = { quiz:'quiz', poll:'poll', closest:'closest', multi:'multi', typed:'type', cloud:'cloud', spot:'tap' };
+// Opinions, not answers: nobody is right or wrong, nobody scores
+const isTapVote = q => q.type === 'spot' && !!q.vote;
+const unscored = q => q.type === 'poll' || q.type === 'cloud' || isTapVote(q);
+// What makes two taps the same vote: the same spot, or the same colour
+// under them wherever they are (every bit of red on a rainbow is red).
+// Unless the host said, a question that asks about colour counts colours.
+const voteBy = q => q.by || (/\b(colou?rs?|shades?|hues?)\b/i.test(q.text || '') ? 'colour' : 'spot');
 function parseQuiz(text){
   const lines = (text || '').split(/\r?\n/);
   const errors = [], questions = [];
@@ -5443,6 +5500,12 @@ function parseQuiz(text){
     // Infer the type from the shape of what was written, unless a flag said
     // otherwise. Everything below is unambiguous, so no type ever has to be
     // spelled out; the setup screen echoes back what each question became.
+    // "| vote" asks for opinions. With answers under it that's a poll; on a
+    // picture, everyone taps their pick.
+    if (q.type === 'vote'){
+      q.type = q.options.length ? 'poll' : 'spot';
+      q.vote = q.type === 'spot';
+    }
     if (!q.type){
       if (q.spot) q.type = 'spot';
       else if (q.target !== undefined) q.type = 'closest';
@@ -5454,8 +5517,12 @@ function parseQuiz(text){
       q.inferred = true;
     }
     if (!q.text) errors.push(`${who}: question text is missing. Write it on the "##" line.`);
-    if (q.type === 'spot'){
+    if (isTapVote(q)){
+      if (!q.image) errors.push(`${who}: a vote needs a picture to tap. Paste a screenshot or add an image link, or list "-" options to make it a poll.`);
+      if (q.spot || q.target !== undefined || q.accepted.length) errors.push(`${who}: a vote has no right answer. Remove its "=" line, or remove "vote" to make it a question with an answer.`);
+    } else if (q.type === 'spot'){
       if (!q.image) errors.push(`${who}: a tap-the-spot question needs a picture. Paste a screenshot or add an image link.`);
+      else if (!q.spot) errors.push(`${who}: set the spot players have to find, as "= 62%, 38%" (across, down). If there's no right answer, write "vote" instead of "spot".`);
       if (q.options.length) errors.push(`${who}: tap-the-spot questions take no "-" options. Everyone taps the picture instead.`);
     } else if (q.type === 'closest'){
       if (q.target === undefined) errors.push(`${who}: a closest-guess question needs its answer as "= number" (e.g. "= 1665"), or a range like "= 275-300".`);
@@ -5484,7 +5551,7 @@ function parseQuiz(text){
         errors.push(`${who}: no correct answer marked. End one option with * (e.g. "- Paris *"), or leave every * off to make it an opinion poll.`);
       }
     }
-    if (q.x2 && (q.type === 'poll' || q.type === 'cloud')) errors.push(`${who}: polls and word clouds score no points. Remove "x2".`);
+    if (q.x2 && unscored(q)) errors.push(`${who}: polls, word clouds and picture votes score no points. Remove "x2".`);
     questions.push(q);
   };
 
@@ -5506,7 +5573,7 @@ function parseQuiz(text){
       if (s.bad) errors.push(`Line ${i+1}: ${s.bad}.`);
       cur = { head: s.text, label: '', line: i, duration: s.dur != null ? s.dur : defDur,
               preview: s.preview != null ? s.preview : defPreview,
-              type: s.type, x2: s.x2, inferred: false, image: '', ansImage: '',
+              type: s.type, by: s.by, x2: s.x2, inferred: false, image: '', ansImage: '',
               text: '', options: [], accepted: [], correct: -1, corrects: [] };
       return;
     }
@@ -5614,18 +5681,18 @@ function quizToText(quiz){
       poll:    kept.length < 2,
       closest: !hasTarget,
       typed:   !acc.length,
-      spot:    !q.spot,
+      spot:    !q.spot || isTapVote(q),
       cloud:   false
     }[q.type];
     const bits = [q.text || ''];
     if ((q.duration || dur) !== dur) bits.push(`${q.duration}s`);
     if (Number.isInteger(q.preview) && q.preview !== prev) bits.push(`read ${q.preview}s`);
-    if (needsFlag) bits.push(q.type === 'typed' ? 'type' : q.type);
+    if (needsFlag) bits.push(q.type === 'typed' ? 'type' : isTapVote(q) ? 'vote' + (q.by ? ' by ' + q.by : '') : q.type);
     if (q.x2) bits.push('x2');
     out.push('', '## ' + bits.join(' | '));
     if (q.image) out.push(`![](${q.image})`);
     if (q.type === 'spot'){
-      if (q.spot) out.push(`= ${q.spot.x}%, ${q.spot.y}%` + (q.spot.r !== SPOT_RADIUS ? ` ± ${q.spot.r}%` : ''));
+      if (q.spot && !q.vote) out.push(`= ${q.spot.x}%, ${q.spot.y}%` + (q.spot.r !== SPOT_RADIUS ? ` ± ${q.spot.r}%` : ''));
     } else if (q.type === 'closest'){
       if (hasTarget){
         const hi = q.targetHi;
@@ -5647,11 +5714,12 @@ function quizToText(quiz){
   return out.join('\n') + '\n';
 }
 
-// The example's picture is drawn right here, not linked from another site:
+// The example's pictures are drawn right here, not linked from another site:
 // a hotlinked photo can vanish or change its rules (Wikimedia's did), and
 // the example should work anywhere — offline demo mode included. Loading
 // the example files it as an attachment, so the markdown stays short.
 const SAMPLE_SATURN = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NDAgNDAwJz48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9J3AnIGN4PSczOCUnIGN5PSczMiUnIHI9Jzc1JSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZmZmMWNmJy8+PHN0b3Agb2Zmc2V0PScuNScgc3RvcC1jb2xvcj0nI2UzYjU2YicvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzdhNGIyMicvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSdyJyB4MT0nMCcgeDI9JzEnPjxzdG9wIG9mZnNldD0nMCcgc3RvcC1jb2xvcj0nI2I4OTc2Nicgc3RvcC1vcGFjaXR5PScuMTUnLz48c3RvcCBvZmZzZXQ9Jy41JyBzdG9wLWNvbG9yPScjZjZlM2I0Jy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjYjg5NzY2JyBzdG9wLW9wYWNpdHk9Jy4xNScvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSdiJz48cmVjdCB3aWR0aD0nNjQwJyBoZWlnaHQ9JzIwMCcvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSdmJz48cmVjdCB5PScyMDAnIHdpZHRoPSc2NDAnIGhlaWdodD0nMjAwJy8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9J2MnPjxjaXJjbGUgY3g9JzMyMCcgY3k9JzIwMCcgcj0nMTA4Jy8+PC9jbGlwUGF0aD48L2RlZnM+PHJlY3Qgd2lkdGg9JzY0MCcgaGVpZ2h0PSc0MDAnIGZpbGw9JyMwNTA3MTMnLz48ZyBmaWxsPScjZmZmJz48Y2lyY2xlIGN4PSc2MCcgY3k9JzUwJyByPScxLjYnLz48Y2lyY2xlIGN4PScxNTAnIGN5PSczMzAnIHI9JzEuMicvPjxjaXJjbGUgY3g9JzU2MCcgY3k9JzcwJyByPScxLjgnLz48Y2lyY2xlIGN4PSc2MDAnIGN5PSczMDAnIHI9JzEuMScvPjxjaXJjbGUgY3g9Jzk1JyBjeT0nMjAwJyByPScxJy8+PGNpcmNsZSBjeD0nNDgwJyBjeT0nMzYwJyByPScxLjQnLz48Y2lyY2xlIGN4PScyNTAnIGN5PSc0MCcgcj0nMScvPjxjaXJjbGUgY3g9JzQyMCcgY3k9JzMwJyByPScxLjInLz48Y2lyY2xlIGN4PSczMCcgY3k9JzM2MCcgcj0nMS4zJy8+PGNpcmNsZSBjeD0nNjEwJyBjeT0nMTgwJyByPScxJy8+PC9nPjxnIHRyYW5zZm9ybT0ncm90YXRlKC0xNiAzMjAgMjAwKSc+PGcgY2xpcC1wYXRoPSd1cmwoI2IpJz48ZWxsaXBzZSBjeD0nMzIwJyBjeT0nMjAwJyByeD0nMjMyJyByeT0nNTgnIGZpbGw9J25vbmUnIHN0cm9rZT0ndXJsKCNyKScgc3Ryb2tlLXdpZHRoPSczMCcvPjxlbGxpcHNlIGN4PSczMjAnIGN5PScyMDAnIHJ4PScxOTYnIHJ5PSc0NicgZmlsbD0nbm9uZScgc3Ryb2tlPScjZDljMDhjJyBzdHJva2Utb3BhY2l0eT0nLjU1JyBzdHJva2Utd2lkdGg9JzEwJy8+PC9nPjxjaXJjbGUgY3g9JzMyMCcgY3k9JzIwMCcgcj0nMTA4JyBmaWxsPSd1cmwoI3ApJy8+PGcgY2xpcC1wYXRoPSd1cmwoI2MpJyBmaWxsPScjNmIzZjFjJz48cmVjdCB4PScyMDAnIHk9JzE1MCcgd2lkdGg9JzI0MCcgaGVpZ2h0PSc5JyBvcGFjaXR5PScuMjInLz48cmVjdCB4PScyMDAnIHk9JzE3Nicgd2lkdGg9JzI0MCcgaGVpZ2h0PScxNCcgb3BhY2l0eT0nLjE2Jy8+PHJlY3QgeD0nMjAwJyB5PScyMjInIHdpZHRoPScyNDAnIGhlaWdodD0nMTAnIG9wYWNpdHk9Jy4yJy8+PHJlY3QgeD0nMjAwJyB5PScyNTAnIHdpZHRoPScyNDAnIGhlaWdodD0nMTYnIG9wYWNpdHk9Jy4xNCcvPjwvZz48ZyBjbGlwLXBhdGg9J3VybCgjZiknPjxlbGxpcHNlIGN4PSczMjAnIGN5PScyMDAnIHJ4PScyMzInIHJ5PSc1OCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd1cmwoI3IpJyBzdHJva2Utd2lkdGg9JzMwJy8+PGVsbGlwc2UgY3g9JzMyMCcgY3k9JzIwMCcgcng9JzE5Nicgcnk9JzQ2JyBmaWxsPSdub25lJyBzdHJva2U9JyNkOWMwOGMnIHN0cm9rZS1vcGFjaXR5PScuNTUnIHN0cm9rZS13aWR0aD0nMTAnLz48L2c+PC9nPjwvc3ZnPg==';
+const SAMPLE_RAINBOW = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2NDAnIGhlaWdodD0nNDAwJyB2aWV3Qm94PScwIDAgNjQwIDQwMCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdzJyB4Mj0nMCcgeTI9JzEnPjxzdG9wIG9mZnNldD0nMCcgc3RvcC1jb2xvcj0nIzdjYzBmNScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nI2U2ZjVmZicvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSc2NDAnIGhlaWdodD0nNDAwJyBmaWxsPSd1cmwoI3MpJy8+PGcgZmlsbD0nbm9uZScgc3Ryb2tlLXdpZHRoPSczMCc+PGNpcmNsZSBjeD0nMzIwJyBjeT0nMzkyJyByPScyOTAnIHN0cm9rZT0nI2U1MzgzYicvPjxjaXJjbGUgY3g9JzMyMCcgY3k9JzM5Micgcj0nMjYwJyBzdHJva2U9JyNmNzdmMDAnLz48Y2lyY2xlIGN4PSczMjAnIGN5PSczOTInIHI9JzIzMCcgc3Ryb2tlPScjZmZkNjBhJy8+PGNpcmNsZSBjeD0nMzIwJyBjeT0nMzkyJyByPScyMDAnIHN0cm9rZT0nIzM4YjAwMCcvPjxjaXJjbGUgY3g9JzMyMCcgY3k9JzM5Micgcj0nMTcwJyBzdHJva2U9JyMxZDdjZTAnLz48Y2lyY2xlIGN4PSczMjAnIGN5PSczOTInIHI9JzE0MCcgc3Ryb2tlPScjNGIzZmJmJy8+PGNpcmNsZSBjeD0nMzIwJyBjeT0nMzkyJyByPScxMTAnIHN0cm9rZT0nIzliM2ZkNicvPjwvZz48cGF0aCBkPSdNMCAzNzJRMTYwIDM0NCAzMjAgMzY2VDY0MCAzNjBWNDAwSDBaJyBmaWxsPScjNWFhODRhJy8+PGcgZmlsbD0nI2ZmZic+PGcgdHJhbnNmb3JtPSd0cmFuc2xhdGUoMjAgMzUyKSBzY2FsZSgwLjk1KSc+PGNpcmNsZSByPSczNCcvPjxjaXJjbGUgY3g9JzM4JyBjeT0nLTE0JyByPSc0MicvPjxjaXJjbGUgY3g9Jzg0JyBjeT0nMicgcj0nMzQnLz48cmVjdCB4PSctMjQnIHk9JzAnIHdpZHRoPScxMzInIGhlaWdodD0nMzQnIHJ4PScxNycvPjwvZz48ZyB0cmFuc2Zvcm09J3RyYW5zbGF0ZSg1MjAgMzUwKSBzY2FsZSgwLjk1KSc+PGNpcmNsZSByPSczNCcvPjxjaXJjbGUgY3g9JzM4JyBjeT0nLTE0JyByPSc0MicvPjxjaXJjbGUgY3g9Jzg0JyBjeT0nMicgcj0nMzQnLz48cmVjdCB4PSctMjQnIHk9JzAnIHdpZHRoPScxMzInIGhlaWdodD0nMzQnIHJ4PScxNycvPjwvZz48L2c+PC9zdmc+';
 const SAMPLE_QUIZ = `# Friday Team Quiz | 20s | read 5s
 
 ## What is the capital of France?
@@ -5690,6 +5758,9 @@ const SAMPLE_QUIZ = `# Friday Team Quiz | 20s | read 5s
 ## Which planet is known as the Red Planet?
 = Mars
 = the red planet
+
+## Which colour of the rainbow is your favourite? | vote
+![](${SAMPLE_RAINBOW})
 
 ## Describe this quiz in one word!
 
@@ -6012,7 +6083,7 @@ const CLOUD_LINE = 'Here\'s what you said…'; // …and so do word clouds
 // Reveal-phase writes are merges, so every flag is reset explicitly each
 // time — otherwise a stale poll/closest/multi/typed flag from one question
 // would leak into the next reveal.
-const REVEAL_RESET = { correct: -1, dist: null, poll: false, closest: false, spot: false, target: null, targetHi: null, multi: false, corrects: null, typed: false, cloud: false, answerText: null };
+const REVEAL_RESET = { correct: -1, dist: null, poll: false, closest: false, spot: false, target: null, targetHi: null, multi: false, corrects: null, typed: false, cloud: false, vote: false, picked: 0, fave: null, answerText: null };
 /* Every question opens with a read-only preview so slow-loading phones
    lose reading time, never answering time — the answer timer starts for
    everyone at the same moment. Default seconds; override per question
@@ -6364,6 +6435,129 @@ function tapImageHTML(url, dots, spot, cls){
   const pts = (dots || []).map(d =>
     `<span class="tapdot${d.hit ? ' hit' : ''}${d.mine ? ' mine' : ''}" style="left:${d.x}%;top:${d.y}%"${d.title ? ` title="${esc(d.title)}"` : ''}></span>`).join('');
   return `<div class="tapwrap ${cls || ''}"><img src="${url}" alt="">${ring}${pts}</div>`;
+}
+/* A picture vote's reveal: the picture, a glow where the taps are thick,
+   everyone's dots, numbered rings round the favourites, and beside it a
+   magnifying glass on each. */
+const VOTE_RADIUS = 9;   // taps this close (% of the picture's width) are the same pick
+// The spots most people picked, best first: the tightest crowd of taps,
+// then the next one that isn't part of it. A spot needs two people.
+function popularSpots(taps, tall, max = 3){
+  const near = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * tall) <= VOTE_RADIUS;
+  const out = [];
+  let left = taps.slice();
+  while (out.length < max && left.length > 1){
+    let best = null;
+    for (const c of left){ const g = left.filter(t => near(c, t)); if (!best || g.length > best.length) best = g; }
+    // settle on the middle of the crowd, and count again from there
+    for (let k = 0; k < 3; k++){
+      const mid = { x: best.reduce((a, t) => a + t.x, 0) / best.length, y: best.reduce((a, t) => a + t.y, 0) / best.length };
+      const g = left.filter(t => near(mid, t));
+      best = g.length >= best.length ? g : best;
+      best.mid = mid;
+    }
+    if (best.length < 2 || (out.length && best.length < Math.max(2, taps.length * .08))) break;
+    const mid = best.mid;
+    out.push({ x: Math.round(mid.x * 10) / 10, y: Math.round(mid.y * 10) / 10, n: best.length });
+    left = left.filter(t => Math.hypot(t.x - mid.x, (t.y - mid.y) * tall) > VOTE_RADIUS * 1.5);
+  }
+  return out;
+}
+/* …or by colour: read what's under each tap from the picture itself (the
+   middle value of a few pixels, so a speck or an edge doesn't decide). A
+   picture linked from a site that doesn't allow reading gives null, and
+   the vote is counted by spot instead. */
+async function tapColours(url, taps){
+  try {
+    const im = new Image();
+    if (/^https?:/i.test(url)) im.crossOrigin = 'anonymous';
+    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; setTimeout(rej, 4000); im.src = url; });
+    const W = Math.max(40, Math.min(900, im.naturalWidth || 640)), H = Math.max(10, Math.round(W * (im.naturalHeight || 400) / (im.naturalWidth || 640)));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);   // see-through parts count as paper
+    g.drawImage(im, 0, 0, W, H);
+    return taps.map(t => {
+      const d = g.getImageData(Math.max(0, Math.min(W - 5, Math.round(t.x / 100 * W) - 2)), Math.max(0, Math.min(H - 5, Math.round(t.y / 100 * H) - 2)), 5, 5).data;
+      return [0, 1, 2].map(k => { const v = []; for (let i = k; i < d.length; i += 4) v.push(d[i]); return v.sort((a, b) => a - b)[12]; });
+    });
+  } catch(e){ return null; }
+}
+// distances in CIELAB follow the eye: about 2 is barely visible, 100 is black to white
+function toLab(rgb){
+  const [r, g, b] = rgb.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const x = f((.4124 * r + .3576 * g + .1805 * b) / .95047), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const labDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+// what people call colours, several shades to a name where a name is broad
+const COLOUR_NAMES = Object.entries({ Red:'#e03131 #ff2a1a #c81e2c', Burgundy:'#7b1e2b', Orange:'#f58220 #ff9a1f #ee6a1a', Yellow:'#ffd814 #fff04a #f5c400', Gold:'#c99a2e', Cream:'#fff1c9',
+  Lime:'#a5d63a #b8f000', Green:'#2f9e44 #38b000 #1fae5e #6abf4b', 'Dark green':'#1d5c36 #24451f', Mint:'#a8e6cf', Teal:'#128c8c #0f6f6c', Turquoise:'#35d0cf #19c5b4', 'Sky blue':'#8ecdf6 #b9e1fb',
+  Blue:'#1f6fe0 #0a4fd6 #2b8cf0 #2440c8', Navy:'#1c2c6b #101c40', Indigo:'#4a3fb8 #3f2f9e', Purple:'#8a3ccf #a14be0 #6a2a94', Lavender:'#c6b3f2 #b9a6e0', Magenta:'#d6249f #e80f7e', Pink:'#f79ac0 #ff6fae #ffc2d8',
+  Peach:'#ffc9a3', Brown:'#8a5527 #5c3a1e', Tan:'#cda978', White:'#ffffff', 'Light grey':'#cfd3d8', Grey:'#8d9196', 'Dark grey':'#4a4e55', Black:'#15151a' }).flatMap(([name, hexes]) => hexes.split(' ').map(h => [name, toLab(hexToRgb(h))]));
+function popularColours(cols){
+  const mean = who => [0, 1, 2].map(k => who.reduce((a, i) => a + cols[i][k], 0) / who.length);
+  const labs = cols.map(toLab), out = [];
+  let left = cols.map((_, i) => i);
+  while (left.length){
+    let best = null;
+    for (const i of left){ const g = left.filter(j => labDist(labs[i], labs[j]) < 13); if (!best || g.length > best.length) best = g; }
+    left = left.filter(i => !best.includes(i));
+    const lab = toLab(mean(best));
+    let name = '', d = 1e9;
+    for (const [nm, ref] of COLOUR_NAMES){ const e = labDist(lab, ref); if (e < d){ d = e; name = nm; } }
+    // two shades close enough to go by one name are one colour to the room
+    const same = out.find(o => o.name === name && labDist(o.lab, lab) < 19);
+    if (same) same.who.push(...best); else out.push({ name, lab, who: best });
+  }
+  out.forEach((o, i) => {
+    o.n = o.who.length; o.hex = rgbToHex(...mean(o.who));
+    // further apart than that, but still the same word: say which is which
+    const twin = out.find((p, k) => k < i && p.name === o.name);
+    if (twin) o.name = (o.lab[0] > twin.lab[0] ? 'Lighter ' : 'Darker ') + o.name.toLowerCase();
+  });
+  return out.sort((a, b) => b.n - a.n);
+}
+function tapVoteHTML(url, taps, tops, tall, byColour){
+  const total = taps.length, box = 'votebox' + (total > 160 ? ' crowd' : total > 45 ? ' many' : '');
+  const dots = taps.map((d, i) => `<span class="tapdot" style="left:${d.x}%;top:${d.y}%;animation-delay:${Math.min(i * 40, 1200)}ms${d.hex ? `;background:${d.hex}` : ''}" title="${esc(d.title || '')}"></span>`).join('');
+  if (byColour){
+    // a bar for each colour, painted in the colour itself
+    const show = tops.slice(0, tops.length > 7 ? 6 : 7), rest = tops.slice(show.length).reduce((a, g) => a + g.n, 0), most = tops[0].n;
+    const bar = (hex, name, n, i) => `<li style="animation-delay:${.5 + i * .12}s"><span class="cvname">${esc(name)}</span><span class="cvtrack"><span class="cvbar" style="width:${Math.max(7, n / most * 100).toFixed(1)}%;background:${hex};animation-delay:${.6 + i * .12}s"></span></span><b>${n}</b><small>${Math.round(n / total * 100)}%</small></li>`;
+    return `<div class="${box}"><div class="tapwrap done"><img src="${url}" alt="">${dots}</div><ol class="votecols">`
+      + show.map((g, i) => bar(g.hex, g.name, g.n, i)).join('') + (rest ? bar('#9a9aa6', 'Other', rest, show.length) : '') + `</ol></div>`;
+  }
+  const rings = tops.map((t, i) => `<span class="voterings${t.y * tall < 17 ? ' low' : ''}" style="left:${t.x}%;top:${t.y}%;width:${VOTE_RADIUS * 2}%;animation-delay:${1.1 + i * .25}s"><b>${i + 1}</b></span>`).join('');
+  // the glass shows the picture enlarged so that a ring's width fills it
+  const z = 100 / (VOTE_RADIUS * 2) * .82;
+  const glass = tops.map((t, i) => `<li style="animation-delay:${1.2 + i * .25}s"><span class="loupe"><img src="${url}" alt="" style="width:${(z * 100).toFixed(1)}%;left:${(50 - t.x * z).toFixed(1)}%;top:${(50 - t.y * z * tall).toFixed(1)}%"></span>`
+    + `<span><b>${i + 1}</b> ${t.n} tap${t.n === 1 ? '' : 's'}<small>${Math.round(t.n / total * 100)}%</small></span></li>`).join('');
+  return `<div class="${box}"><div class="tapwrap done"><img src="${url}" alt=""><canvas class="tapheat"></canvas>${dots}${rings}</div>`
+    + (glass ? `<ol class="votetops">${glass}</ol>` : '') + `</div>`;
+}
+// Where taps pile up: soft blobs added together, then coloured by how hot
+function paintHeat(cv, taps, tall){
+  if (!cv || !taps.length) return;
+  const W = cv.width = 160, H = cv.height = Math.max(20, Math.round(160 * tall)), g = cv.getContext('2d');
+  const r = W * .105, sum = new Float32Array(W * H);
+  for (const t of taps){
+    const cx = t.x / 100 * W, cy = t.y / 100 * H;
+    for (let y = Math.max(0, Math.floor(cy - r)); y < Math.min(H, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(W, cx + r); x++){
+      const d = Math.hypot(x - cx, y - cy) / r;
+      if (d < 1) sum[y * W + x] += (1 - d * d) ** 2;
+    }
+  }
+  const top = Math.max(1.6, sum.reduce((a, b) => Math.max(a, b), 0));
+  const img = g.createImageData(W, H), ramp = [[255, 214, 64], [255, 122, 30], [255, 32, 88]];
+  for (let i = 0; i < sum.length; i++){
+    const v = sum[i] / top; if (v < .02) continue;
+    const k = Math.min(1.999, v * 2), a = ramp[Math.floor(k)], b = ramp[Math.floor(k) + 1], f = k % 1;
+    for (let c = 0; c < 3; c++) img.data[i * 4 + c] = a[c] + (b[c] - a[c]) * f;
+    img.data[i * 4 + 3] = Math.min(1, v * 1.5) * 165;
+  }
+  g.putImageData(img, 0, 0);
 }
 /* Click a point on the picture and the "= 62%, 38%" line is written into
    the quiz for you — nobody should be typing percentages by hand. */
@@ -6772,7 +6966,8 @@ const Host = {
   showAnswer(icon, text, sub, opts = {}){
     const el = $('hq-reveal');
     el.className = 'ansbig' + (opts.soft ? ' soft' : '') + (String(text).length > 22 ? ' long' : '');
-    el.style.cssText = Number.isInteger(opts.color) ? `--ans-bg:var(--b${opts.color});--ans-fg:var(--t${opts.color})` : '';
+    el.style.cssText = Number.isInteger(opts.color) ? `--ans-bg:var(--b${opts.color});--ans-fg:var(--t${opts.color})`
+      : opts.hex ? `--ans-bg:${opts.hex};--ans-fg:${textOn(opts.hex)}` : '';
     el.innerHTML = `<span class="ansbig-t">${ic(icon)}${esc(String(text))}</span>${sub ? `<span class="ansbig-sub">${esc(sub)}</span>` : ''}`;
     el.hidden = false;
     $('s-hquestion').classList.add('revealed');
@@ -6838,6 +7033,19 @@ const Host = {
     const w = q.type !== 'closest' && q.type !== 'multi'
       ? q.options.map((_, j) => (j === q.correct ? 2.2 : .4 + Math.random() * 1.4))
       : null;
+    const faves = Array.from({ length: 3 }, () => [14 + Math.random() * 72, 16 + Math.random() * 68]);
+    // asked for a colour, test players go for the bright ones in the picture
+    let vivid = null;
+    if (isTapVote(q) && voteBy(q) === 'colour'){
+      const pts = Array.from({ length: 160 }, () => ({ x: 2 + Math.random() * 96, y: 2 + Math.random() * 96 }));
+      tapColours(Shots.resolve(q.image), pts).then(cols => {
+        const near = cols && pts.map((p, k) => ({ p, lab: toLab(cols[k]) })).filter(o => Math.hypot(o.lab[1], o.lab[2]) > 52);
+        if (!near || near.length < 8) return;
+        // three of them are the room's darlings
+        const stars = [0, 1, 2].map(() => near[Math.floor(Math.random() * near.length)].lab);
+        vivid = near.flatMap(o => Array(1 + 3 * stars.filter(s => labDist(s, o.lab) < 14).length).fill(o.p));
+      });
+    }
     const batches = 12;
     for (let b = 0; b < batches; b++){
       const slice = answering.filter((_, k) => k % batches === b);
@@ -6848,7 +7056,12 @@ const Host = {
         const upd = {};
         for (const id of slice){
           const e = Math.round((at / 1000 + Math.random() * .8) * 100) / 100;
-          if (q.type === 'spot'){
+          if (isTapVote(q)){
+            // a few favourites draw most of the room, the rest go their own way
+            const g = () => vivid ? 0 : (Math.random() + Math.random() + Math.random() - 1.5) * 9;
+            const f = vivid ? (p => [p.x, p.y])(vivid[Math.floor(Math.random() * vivid.length)]) : Math.random() < .82 ? faves[Math.floor(Math.pow(Math.random(), 1.7) * faves.length)] : [Math.random() * 100, Math.random() * 100];
+            upd[id] = { x: Math.round(Math.max(0, Math.min(100, f[0] + g())) * 10) / 10, y: Math.round(Math.max(0, Math.min(100, f[1] + g())) * 10) / 10, e };
+          } else if (q.type === 'spot'){
             // most aim near it, some are well off — a believable spread
             const near = Math.random() < .55;
             const spread = near ? q.spot.r * 1.1 : 38;
@@ -6918,7 +7131,7 @@ const Host = {
     // answer can't be sniffed from the database mid-question.
     const freeText = q.type === 'closest' || q.type === 'typed' || q.type === 'cloud' || q.type === 'spot';
     const qPayload = freeText
-      ? { text: q.text, duration: q.duration, type: q.type, x2: !!q.x2 }
+      ? { text: q.text, duration: q.duration, type: q.type, vote: isTapVote(q), x2: !!q.x2 }
       : { text: q.text, options: q.options, duration: q.duration, type: q.type || 'quiz', x2: !!q.x2 };
     // A link travels as a link and every phone fetches it; a pasted
     // picture travels itself, so phones get the lighter copy
@@ -6944,7 +7157,7 @@ const Host = {
       closest: 'Type your guess on your phone. Closest wins.',
       typed: 'Type your answer on your phone. Small typos are fine.',
       cloud: 'Type a word or short phrase on your phone.',
-      spot: 'Find the spot in the picture on your phone.'
+      spot: q.vote ? 'Tap your pick in the picture on your phone.' : 'Find the spot in the picture on your phone.'
     }[q.type];
     if (bigHint){
       $('hq-answers').classList.remove('many');
@@ -7039,7 +7252,7 @@ const Host = {
     this.stopBotAnswers();
 
     const i = this.qIndex, q = this.quiz.questions[i];
-    const isPoll = q.type === 'poll', isCloud = q.type === 'cloud';
+    const isPoll = q.type === 'poll', isCloud = q.type === 'cloud', isVote = isTapVote(q);
 
     // Dramatic beat: ~2s of synchronized drumroll on the big screen AND
     // every phone before anything is revealed. The suspense line travels
@@ -7047,10 +7260,10 @@ const Host = {
     const li = Math.floor(Math.random() * SUSPENSE_LINES.length);
     $('hq-timer').textContent = '';
     const drum = $('hq-drum');
-    drum.textContent = isCloud ? CLOUD_LINE : isPoll ? POLL_LINE : SUSPENSE_LINES[li];
+    drum.textContent = isCloud ? CLOUD_LINE : isPoll || isVote ? POLL_LINE : SUSPENSE_LINES[li];
     drum.style.display = '';
     SFX.play('drumroll');
-    await Sync.update(this.path('state'), { phase: 'suspense', line: li, poll: isPoll, cloud: isCloud });
+    await Sync.update(this.path('state'), { phase: 'suspense', line: li, poll: isPoll || isVote, cloud: isCloud });
     await sleep(2100);
     drum.style.display = 'none';
 
@@ -7061,7 +7274,9 @@ const Host = {
     // of the player's latest tap.
     const drafts = (await Sync.get(this.path('drafts/' + i))) || {};
     for (const [pid, d] of Object.entries(drafts)) if (d && !answers[pid]) answers[pid] = q.type === 'spot' ? d : { ...d, e: q.duration };
-    if (q.type === 'spot'){
+    if (isVote){
+      await this.revealTapVote(q, answers);
+    } else if (q.type === 'spot'){
       await this.revealSpot(q, answers);
     } else if (q.type === 'closest'){
       await this.revealClosest(q, answers);
@@ -7147,12 +7362,12 @@ const Host = {
     // The answer's own picture, if it has one, takes the picture slot now
     if (q.ansImage){ const im = $('hq-img'); im.classList.add('ansimg'); setQImage(im, Shots.resolve(q.ansImage)); }
 
-    if (isPoll || isCloud) showSnapHint('Take a screenshot to keep these results.');
+    if (unscored(q)) showSnapHint('Take a screenshot to keep these results.');
 
     const last = i === this.quiz.questions.length - 1;
     const btn = $('btn-hq-next');
-    // After a poll or word cloud the leaderboard hasn't changed — skip it.
-    const skipBoard = isPoll || isCloud;
+    // After a poll, word cloud or picture vote the leaderboard hasn't changed — skip it.
+    const skipBoard = unscored(q);
     btn.textContent = last ? 'Reveal the winners' : skipBoard ? 'Next question →' : 'Show leaderboard →';
     btn.style.display = '';
     btn.onclick = () => last ? this.showPodium() : skipBoard ? this.showQuestion(i + 1) : this.showBoard();
@@ -7253,6 +7468,50 @@ const Host = {
     $('hq-timer').innerHTML = ic('target');
     SFX.play('reveal');
     await Sync.update(this.path('state'), { ...REVEAL_RESET, ansImg: await Shots.forPhones(q.ansImage), phase: 'reveal', spot: true, target: q.spot });
+  },
+
+  // A picture vote: nobody is right or wrong. The big screen glows where the
+  // room tapped, rings the spots most people picked, and zooms in on them.
+  async revealTapVote(q, answers){
+    const url = Shots.resolve(q.image), tall = await pictureAspect(url), pct = v => Math.max(0, Math.min(100, Number(v)));
+    const taps = new Map();
+    for (const [pid, p] of Object.entries(this.players)){
+      const a = answers[pid];
+      if (a && Number.isFinite(Number(a.x)) && Number.isFinite(Number(a.y))) taps.set(pid, { x: pct(a.x), y: pct(a.y), title: String(p.name || '') });
+    }
+    const all = [...taps.values()], n = all.length;
+    // by colour, when the picture lets its pixels be read
+    const cols = voteBy(q) === 'colour' && n ? await tapColours(url, all) : null, groups = cols ? popularColours(cols) : null;
+    if (groups) groups.forEach(g => g.who.forEach(k => { all[k].group = g; all[k].hex = rgbToHex(...cols[k]); }));
+    const near = (a, b) => groups ? a.group === b.group : Math.hypot(a.x - b.x, (a.y - b.y) * tall) <= VOTE_RADIUS;
+    const updates = {};
+    for (const [pid, p] of Object.entries(this.players)){
+      const t = taps.get(pid);
+      this.logResult(this.qIndex, pid, p, !t ? '' : groups ? t.group.name : `${t.x}%, ${t.y}%`, null, answers[pid]);
+      // for the player's own phone: what they picked, and how many others did
+      this.players[pid] = { ...p, last: 0, lastCorrect: false, answered: !!t, near: t ? all.filter(o => o !== t && near(o, t)).length : 0,
+        pick: t && groups ? t.group.name : null };
+      updates[pid] = this.players[pid];
+    }
+    await Sync.update(this.path('players'), updates);
+
+    const tops = groups || popularSpots(all, tall), tie = tops.length > 1 && tops[1].n === tops[0].n;
+    if (this.log[this.qIndex]) this.log[this.qIndex].top = tops[0] || null;   // for the results file
+    $('hq-answers').classList.remove('many');
+    $('hq-answers').innerHTML = n ? tapVoteHTML(url, all, tops, tall, !!groups) : `<div class="guessbox">${tapImageHTML(url, [], null, 'done')}</div>`;
+    if (!groups) paintHeat($('hq-answers').querySelector('.tapheat'), all, tall);
+    setQImage($('hq-img'), '');   // the reveal carries its own copy
+    const of = `of ${n} vote${n === 1 ? '' : 's'}`;
+    if (!n) this.showAnswer('target', 'Nobody tapped', '', { soft: true });
+    else if (groups) this.showAnswer('target', tie ? tops.filter(g => g.n === tops[0].n).slice(0, 3).map(g => g.name).join(' & ') : tops[0].name,
+      `${tie ? 'Tied for favourite' : 'The favourite'} · ${tops[0].n} ${of}${tie ? ' each' : ''}`, tie ? { soft: true } : { hex: tops[0].hex });
+    else this.showAnswer('target', !tops.length ? 'Every pick is different' : tie ? 'It’s a tie' : 'The room’s favourite',
+      !tops.length ? `${n} tap${n === 1 ? '' : 's'}, no two together` : `${tops[0].n} ${of}${tie ? ' for each of the top spots' : ' for this spot'}`, { soft: true });
+    $('hq-timer').innerHTML = ic('target');
+    SFX.play('reveal');
+    await Sync.update(this.path('state'), { ...REVEAL_RESET, ansImg: await Shots.forPhones(q.ansImage), phase: 'reveal', spot: true, vote: true,
+      picked: tops[0] ? tops[0].n : 0, fave: groups && tops[0] && !tie ? { name: tops[0].name, hex: tops[0].hex } : null,
+      target: !groups && tops[0] ? { x: tops[0].x, y: tops[0].y, r: VOTE_RADIUS } : null });
   },
 
   // Closest-guess reveal: rank everyone by distance to the target. Equal
@@ -7589,7 +7848,7 @@ const Host = {
     if (ids.some(id => !id.startsWith('bot'))) ids = ids.filter(id => !id.startsWith('bot'));
     return ids.map(id => ({ id, name: seen.get(id) }));
   },
-  gradedRows(){ return this.log.filter(row => row && row.q.type !== 'poll' && row.q.type !== 'cloud'); },
+  gradedRows(){ return this.log.filter(row => row && !unscored(row.q)); },
 
   // Player results: Name, Accuracy, then Correct / Incorrect / No answer
   // for every graded question. A–Z so it lines up with a class list.
@@ -7620,13 +7879,13 @@ const Host = {
       const q = row.q;
       const rs = Object.entries(row.res).filter(([pid]) => keep.has(pid)).map(([, r]) => r);
       const ans = rs.filter(r => r.answered);
-      const graded = q.type !== 'poll' && q.type !== 'cloud';
+      const graded = !unscored(q);
       const right = {
         quiz: () => q.options[q.correct],
         multi: () => (q.corrects || []).map(c => q.options[c]).join(', '),
         typed: () => (q.options || []).join(' / '),
         closest: () => closestLabel(q),
-        spot: () => q.spot ? `tap at ${q.spot.x}%, ${q.spot.y}%` : ''
+        spot: () => q.vote ? '—' : q.spot ? `tap at ${q.spot.x}%, ${q.spot.y}%` : ''
       }[q.type];
       const secs = ans.filter(r => r.secs !== null);
       const avg = secs.length ? (secs.reduce((t, r) => t + r.secs, 0) / secs.length).toFixed(1) : '';
@@ -7643,13 +7902,15 @@ const Host = {
       if (q.type === 'closest' && pool.length){
         const g = pool.map(r => Number(r.answer)).filter(Number.isFinite);
         common = g.length ? `guesses ranged ${Math.min(...g)} to ${Math.max(...g)}` : '';
+      } else if (isTapVote(q)){
+        common = !row.top ? '' : `top pick: ${row.top.name || `around ${Math.round(row.top.x)}%, ${Math.round(row.top.y)}%`} (${row.top.n})`;
       } else if (q.type === 'spot' && pool.length){
         common = `${pool.length} tapped somewhere else`;
       } else if (top){
         common = (graded ? '' : 'top pick: ') + `${top.show} (${top.n})`;
       }
       return [
-        row.i + 1, q.text, LABEL[q.type] || q.type, right ? right() : '—',
+        row.i + 1, q.text, isTapVote(q) ? 'Vote on a picture' : LABEL[q.type] || q.type, right ? right() : '—',
         `${ans.length} of ${rs.length}`,
         graded ? (ans.length ? Math.round(ans.filter(r => r.correct).length / ans.length * 100) + '%' : '—') : '—',
         avg, common
@@ -7826,7 +8087,7 @@ const Player = {
       // (The picture only appears once answers open, so reading can't misfire.)
       grid.innerHTML = `<div class="guessbox">
         ${tapImageHTML(s.q.img, [], null, 'pick')}
-        <p class="small muted" id="pq-tap-note">Tap where you think it is.</p>
+        <p class="small muted" id="pq-tap-note">${s.q.vote ? 'Tap your pick. There’s no wrong answer.' : 'Tap where you think it is.'}</p>
       </div>`;
       const wrap = grid.querySelector('.tapwrap');
       const mark = document.createElement('span');
@@ -7840,7 +8101,7 @@ const Player = {
                        y: Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) };
         mark.style.left = pick.x + '%'; mark.style.top = pick.y + '%'; mark.hidden = false;
         this.answerSpot(pick, s);
-        $('pq-tap-note').textContent = 'Saved. Tap again to move it.';
+        $('pq-tap-note').textContent = s.q.vote ? 'Vote in. Tap again to change it.' : 'Saved. Tap again to move it.';
       };
     } else if (s.q.type === 'closest'){
       // Closest-guess: a number pad instead of option buttons
@@ -8071,6 +8332,21 @@ const Player = {
         <h1 class="display" style="font-size:2.2rem">${answered ? 'Vote counted' : 'No vote this time'}</h1>
         ${picked != null ? `<p style="font-weight:700">You picked: ${esc(String(picked))}</p>` : ''}
         <p class="muted">See how the room voted on the big screen.</p>`;
+    } else if (s.spot && s.vote){
+      // Picture vote: no points, but you find out who else liked your spot
+      const mine = answered && this.myAnswer && Number.isFinite(this.myAnswer.x) ? this.myAnswer : null;
+      const near = Math.max(0, Math.floor(Number(this.me.near) || 0)), t = s.target;
+      const top = mine && Number(s.picked) > 1 && near + 1 >= Number(s.picked), pick = mine && typeof this.me.pick === 'string' ? this.me.pick.slice(0, 24) : '';
+      const fhex = s.fave && /^#[0-9a-f]{6}$/i.test(s.fave.hex) ? s.fave.hex : '#888888';
+      SFX.play(top ? 'correct' : 'board');
+      $('pr-body').innerHTML = `
+        <div class="bigmark${top ? ' good' : ''}">${ic(mine ? 'target' : 'timer')}</div>
+        <h1 class="display" style="font-size:1.9rem">${!mine ? 'No vote this time' : top ? 'You picked the favourite' : pick ? 'You picked ' + pick.toLowerCase() : 'Vote counted'}</h1>
+        ${s.fave ? `<div class="anschip" style="background:${fhex};color:${textOn(fhex)}">${esc(String(s.fave.name || ''))}</div>` : ''}
+        ${this.lastImg ? tapImageHTML(this.lastImg, mine ? [{ x: mine.x, y: mine.y, mine: true }] : [], t ? { x: Number(t.x), y: Number(t.y), r: Number(t.r) } : null, 'small done') : ''}
+        <p style="font-weight:700">${!mine ? (s.fave ? 'That’s the room’s favourite.' : t ? 'The ring shows the room’s favourite.' : '')
+          : near ? `${near} other${near === 1 ? '' : 's'} picked ${pick ? 'it too' : 'the same spot'}` : pick ? 'Nobody else picked it' : 'Nobody else picked your spot'}</p>
+        <p class="muted">See every tap on the big screen.</p>`;
     } else if (s.spot){
       // Tap-the-spot: the picture again, with the answer ringed and your tap on it
       const t = s.target || {};
@@ -8390,13 +8666,13 @@ const Q_TYPES = [
   ['poll',    'Poll (no right answer)'],
   ['closest', 'Closest number'],
   ['typed',   'Type the answer'],
-  ['spot',    'Tap the spot'],
+  ['spot',    'Tap the picture'],
   ['cloud',   'Word cloud']
 ];
 const Builder = {
   qs: [], title: '', dur: 20, prev: PREVIEW_SECS,
   touched: new WeakSet(),
-  blank(){ return { text:'', type:'quiz', options:['',''], correct:0, corrects:[], accepted:[''], target:'', targetHi:'', range:false, image:'', ansImage:'', spot:null, x2:false }; },
+  blank(){ return { text:'', type:'quiz', options:['',''], correct:0, corrects:[], accepted:[''], target:'', targetHi:'', range:false, image:'', ansImage:'', spot:null, vote:false, by:null, x2:false }; },
 
   // Re-read the markdown box — the text is always what'strue
   seed(){
@@ -8419,7 +8695,7 @@ const Builder = {
       target: q.target === undefined ? '' : q.target,
       targetHi: q.targetHi === undefined ? '' : q.targetHi,
       range: q.targetHi !== undefined,
-      image: q.image || '', ansImage: q.ansImage || '', spot: q.spot || null, x2: !!q.x2,
+      image: q.image || '', ansImage: q.ansImage || '', spot: q.spot || null, vote: !!q.vote, by: q.by || null, x2: !!q.x2,
       duration: q.duration !== this.dur ? q.duration : undefined,
       preview: q.preview !== this.prev ? q.preview : undefined
     }));
@@ -8448,8 +8724,8 @@ const Builder = {
     if (q.type === 'closest' && (q.target === '' || !Number.isFinite(Number(q.target)))) return q.range ? 'Enter where the range starts and ends.' : 'Enter the number that wins.';
     if (q.type === 'closest' && q.range && (q.targetHi === '' || !Number.isFinite(Number(q.targetHi)))) return 'Enter where the range ends.';
     if (q.type === 'typed' && !q.accepted.some(a => a.trim())) return 'Enter the answer players must type.';
-    if (q.type === 'spot' && !q.image) return 'Add a picture, then set the spot.';
-    if (q.type === 'spot' && !q.spot) return 'Set the spot players have to find.';
+    if (q.type === 'spot' && !q.image) return q.vote ? 'Add the picture everyone votes on.' : 'Add a picture, then set the spot.';
+    if (q.type === 'spot' && !q.vote && !q.spot) return 'Set the spot players have to find.';
     return '';
   },
   showAll: false,   // after a failed Create, every card speaks up
@@ -8465,6 +8741,9 @@ const Builder = {
       box.hidden = !msg || (!this.showAll && !card.dataset.touched);
       card.classList.toggle('warn', !box.hidden);
       if (msg) n++;
+      // which way a picture vote counts can follow from the question's words
+      card.querySelectorAll('[data-by]').forEach(b => { const on = b.dataset.by === voteBy(q); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      const note = card.querySelector('[data-bynote]'); if (note) note.textContent = this.byNote(q);
     });
     return n;
   },
@@ -8496,6 +8775,7 @@ const Builder = {
       + (q.type === 'poll' ? `<span class="qhint">Up to ${POLL_MAX}. Nobody scores points.</span>` : '') + `</div>`;
   },
 
+  byNote(q){ return voteBy(q) === 'colour' ? 'Taps on the same colour count together, wherever they are.' : 'Taps close together count as the same pick.'; },
   bodyHTML(q, i){
     if (q.type === 'cloud') return `<p class="qhint">Everyone types a word or short phrase on their phone. No options, no points.</p>`;
     // Exact number, or "in between": any guess inside the range is spot on
@@ -8509,9 +8789,15 @@ const Builder = {
         + `<input type="text" data-acc="${j}" value="${esc(a)}" placeholder="${j ? 'Also accept…' : 'The answer'}">`
         + (q.accepted.length > 1 ? `<button type="button" data-delacc="${j}" title="Remove" aria-label="Remove">${ic('x')}</button>` : '') + `</div>`).join('')
       + `<div class="qrow"><button type="button" class="qmini" data-addacc="1">+ Alternative spelling</button></div>`;
-    if (q.type === 'spot') return q.image
-      ? `<div class="qrow"><button type="button" class="qmini" data-aimq="${i}">${q.spot ? `Target: ${q.spot.x}%, ${q.spot.y}%` : 'Set the target'}</button></div>`
-      : `<p class="qhint">Add a picture below, then set the spot players have to find.</p>`;
+    // Find the right spot, or just vote: every tap is an opinion
+    if (q.type === 'spot') return `<div class="qrow"><span class="qseg" role="group" aria-label="Is there a right spot?">`
+        + `<button type="button" class="qmini${q.vote ? '' : ' on'}" data-vote="" aria-pressed="${!q.vote}">Find the spot</button>`
+        + `<button type="button" class="qmini${q.vote ? ' on' : ''}" data-vote="1" aria-pressed="${!!q.vote}">Vote (no right answer)</button></span>`
+        + (q.image && !q.vote ? `<button type="button" class="qmini" data-aimq="${i}">${q.spot ? `Target: ${q.spot.x}%, ${q.spot.y}%` : 'Set the target'}</button>` : '') + `</div>`
+      + (q.vote ? `<div class="qrow"><span class="qhint" style="margin:0">Count taps by</span><span class="qseg" role="group" aria-label="Count taps by">`
+          + ['spot', 'colour'].map(b => `<button type="button" class="qmini${voteBy(q) === b ? ' on' : ''}" data-by="${b}" aria-pressed="${voteBy(q) === b}">${b === 'spot' ? 'Spot' : 'Colour'}</button>`).join('') + `</span></div>`
+          + `<p class="qhint">${q.image ? '' : 'Add a picture below. '}Everyone taps their pick and nobody scores points. <span data-bynote>${this.byNote(q)}</span></p>`
+         : q.image ? '' : `<p class="qhint">Add a picture below, then set the spot players have to find.</p>`);
     return this.optionsHTML(q, i);
   },
 
@@ -8541,7 +8827,7 @@ const Builder = {
           <button type="button" class="qmini" data-delimg>Remove picture</button>`
           : `<button type="button" class="qmini" data-addimg>Add picture</button>
              <span class="qhint">…or drop one here, or paste with the card selected</span>`}
-        ${q.type === 'poll' || q.type === 'cloud' ? '' :
+        ${unscored(q) ? '' :
           `<button type="button" class="qmini${q.x2 ? ' on' : ''}" data-x2>Double points</button>`}
       </div>
       <div class="qrow">
@@ -8663,6 +8949,11 @@ const Builder = {
         const r = e.currentTarget.dataset.mode === 'range';
         if (r !== !!q.range){ q.range = r; restructure(); }
       });
+      on('[data-vote]', 'click', e => {
+        const v = !!e.currentTarget.dataset.vote;
+        if (v !== !!q.vote){ q.vote = v; if (v) q.x2 = false; restructure(); }
+      });
+      on('[data-by]', 'click', e => { q.by = e.currentTarget.dataset.by; restructure(); });
       on('[data-mark]', 'change', e => {
         const j = +e.target.dataset.mark;
         if (q.type === 'multi') q.corrects = e.target.checked ? [...new Set([...q.corrects, j])] : q.corrects.filter(c => c !== j);
@@ -8683,7 +8974,7 @@ const Builder = {
         q.type = e.target.value;
         if (q.type === 'multi' && !q.corrects.length && q.correct >= 0) q.corrects = [q.correct];
         if (q.type === 'poll'){ q.correct = -1; q.corrects = []; q.x2 = false; }
-        if (q.type === 'cloud') q.x2 = false;
+        if (unscored(q)) q.x2 = false;
         restructure();
       });
       on('[data-x2]', 'click', () => { q.x2 = !q.x2; restructure(); });
@@ -8926,10 +9217,10 @@ function renderParseStatus(parsed, force){
     const n = parsed.questions.length;
     okBox.innerHTML = `<b>"${esc(parsed.title)}": ${n} question${n === 1 ? '' : 's'}, ready to play.</b>`
       + `<ol class="qsum">` + parsed.questions.map(q =>
-          `<li><span class="qtag t-${q.type}">${TYPE_LABEL[q.type] || q.type}</span>`
+          `<li><span class="qtag t-${isTapVote(q) ? 'vote' : q.type}">${isTapVote(q) ? 'vote' : TYPE_LABEL[q.type] || q.type}</span>`
           + (q.x2 ? `<span class="qtag t-x2">2×</span>` : '')
           + (q.ansImage ? `<span class="qtag t-img" title="A picture shown with the answer">answer pic</span>` : '')
-          + (q.image ? `<button type="button" class="qtag t-img" data-aim="${q.line}" title="Set the tap-the-spot target on this picture">aim</button>` : '')
+          + (q.image && !q.vote ? `<button type="button" class="qtag t-img" data-aim="${q.line}" title="Set the tap-the-spot target on this picture">aim</button>` : '')
           + `<span class="qsum-t">${esc(q.text)}</span>`
           + `<span class="qsum-m">${q.duration}s</span></li>`).join('')
       + `</ol>`;
