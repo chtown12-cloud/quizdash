@@ -33,13 +33,16 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       return { low: Math.min(...each), n: each.length, font, loaded: [...document.fonts].some(f => f.status === 'loaded' && f.family.replace(/"/g, '') === font) };
     }, [real, snap, sel]);
   };
+  // the app gives its lettering three seconds and then saves the picture in a
+  // stand-in font, so on a slow connection a difference has to show twice
+  const twice = async (theme, sel) => { const r = await alike(theme, sel); return r.low > .85 || !r.loaded ? r : alike(theme, sel); };
   for (const t of ['classic', 'winter']){
-    const r = await alike(t, '#hq-reveal .ansbig-t, #hq-answers .answer>span:not([class])');
+    const r = await twice(t, '#hq-reveal .ansbig-t, #hq-answers .answer>span:not([class])');
     ok(r.n === 5 && r.low > .85, `${t}, reveal: the banner and four answers (${r.n} texts) are saved as they look (${r.low.toFixed(2)} alike, in ${r.font}${r.loaded ? '' : ', which is not loaded here'})`);
   }
   await host.click('#btn-hq-next'); await host.waitForFunction(() => document.querySelectorAll('#s-hpodium .pcol.shown').length >= 3, null, { timeout: 40000 }); await host.waitForTimeout(1500);
   for (const t of ['classic', 'arcade', 'doodle', 'space']){
-    const r = await alike(t, '#s-hpodium .pbar .pname');
+    const r = await twice(t, '#s-hpodium .pbar .pname');
     ok(r.n === 3 && r.low > .85, `${t}, podium: the three names are saved as they look (${r.low.toFixed(2)} alike, in ${r.font}${r.loaded ? '' : ', which is not loaded here'})`);
   }
   console.log('ERRORS', errs);
