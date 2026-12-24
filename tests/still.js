@@ -21,7 +21,9 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   });
   const pct = a => a.map(v => v.toFixed(2) + '%').join(' and ');
   const look = async (theme, where) => {
-    const before = errs.length; await host.evaluate(t => applyLook(THEME_COLORS[t], t), theme); await host.waitForTimeout(1300);
+    const before = errs.length; await host.evaluate(t => { loadFonts(themeFonts(t)); applyLook(THEME_COLORS[t], t); }, theme); await host.waitForTimeout(1300);
+    // (lettering in the scenery is painted again once its typeface has arrived, so first let every typeface arrive)
+    await host.evaluate(async () => { for (let n = 0; n < 4;){ await new Promise(r => setTimeout(r, 100)); n = document.fonts.status === 'loaded' ? n + 1 : 0; } });
     await host.evaluate(() => keep()); await host.waitForTimeout(700); const own = await host.evaluate(() => changed());
     ok(own.every(v => v === 0), `${theme}, ${where}: nothing moves by itself (${pct(own)} changed)`);
     const late = await host.evaluate(() => { keep(); Living.still(); return changed(); });

@@ -50,6 +50,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     // straight after the reveal, and once everything has settled
     await host.waitForTimeout(1700); const first = await look();
     ok(first.tall <= 1 && (first.chart || q), `${what}: the reveal fits the window as soon as it is shown${first.chart ? ', with its chart' : q ? '' : ', but WITHOUT its chart'} (${first.tall > 1 ? `${first.tall} px TOO TALL` : `scaled to ${first.zoom}`})`);
+    // the widest count there can be: every theme's type has to find room for it
+    await host.evaluate(() => { for (const d of document.querySelectorAll('#hq-answers .dist')) d.textContent = '10 votes · 100%'; });
     for (const t of THEMES){
       await host.evaluate(t => applyLook(THEME_COLORS[t], t), t); await host.waitForTimeout(650);
       const r = await look();
