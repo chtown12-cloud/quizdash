@@ -6,6 +6,7 @@
 // the chart was dropped, or the page grew longer than the window.)
 // And for as long as the answer is shown, the scenery knows who was right.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ink = require('./lib/ink.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
@@ -14,7 +15,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html'); await host.evaluate(ink);
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true); await host.evaluate(ink);
   const THEMES = (await host.evaluate(() => THEMES)).filter(t => !process.env.QD_THEMES || process.env.QD_THEMES.split(',').includes(t));
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# Reveal | 60s | read 0s\n\n## Which planet is known as the Red Planet?\n- Venus\n- Mars *\n- Jupiter\n- Saturn\n\n## Which of these is true?\n- A long answer that runs on to a second line because somebody wrote a whole sentence here\n- Mars has two small moons, and they are called Phobos and Deimos *\n- The biggest planet in the solar system, by quite some way\n- Saturn\n`);

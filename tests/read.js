@@ -1,6 +1,7 @@
 // Phone reading screen: with no picture the question is the big thing; the
 // countdown stays put across phases; hidden pictures draw nothing
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const OUT = __dirname + '/out';
 (async () => {
@@ -9,7 +10,7 @@ const OUT = __dirname + '/out';
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   const THEMES = await host.evaluate(() => THEMES);
   const img = await host.evaluate(() => { const c = document.createElement('canvas'); c.width = 800; c.height = 500; const g = c.getContext('2d'); g.fillStyle = '#c96'; g.fillRect(0, 0, 800, 500); g.fillStyle = '#345'; g.fillRect(200, 120, 400, 260); return c.toDataURL('image/png'); });
   const LONG = 'Which of these famous landmarks, built over many decades by thousands of workers and finished long after its original architect died, is still officially unfinished today?';
@@ -21,7 +22,7 @@ const OUT = __dirname + '/out';
   const code = await host.textContent('#hlobby-code');
   const pat = await ctx.newPage(); pat.on('pageerror', e => errs.push('pat: ' + e.message));
   await pat.setViewportSize({ width: 390, height: 844 });
-  await pat.goto('http://localhost:8123/index.html?room=' + code);
+  await pat.goto('http://localhost:8123/index.html?room=' + code); await looks(pat);
   await pat.fill('#join-name', 'Pat'); await pat.click('#btn-join'); await pat.waitForSelector('#s-plobby.active');
   const look = async (pg, t) => { await pg.evaluate(t => applyLook(THEME_COLORS[t], t), t); await pg.waitForTimeout(650); };
   const m = () => pat.evaluate(() => {

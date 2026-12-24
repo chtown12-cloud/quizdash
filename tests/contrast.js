@@ -6,6 +6,7 @@
 // colour pickers can leave it. Answers and the reveal are painted objects:
 // their words are held against the picture under them (see lib/ink.js).
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ink = require('./lib/ink.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || process.env.QD_THEMES).split(',') : null;
@@ -15,7 +16,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html'); await host.evaluate(ink);
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true); await host.evaluate(ink);
   const THEMES = ONLY || await host.evaluate(() => THEMES);
   // In the page: each element's text colour against the colour actually
   // behind it (translucent layers composited down to the stage), with
@@ -87,7 +88,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
   await host.click('#btn-create'); const sb = await host.$('.savebox'); if (sb) await host.click('.savebox [data-k="skip"]');
   await host.waitForSelector('#s-hlobby.active');
   const phone = await ctx.newPage(); await phone.setViewportSize({ width: 390, height: 844 });
-  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code')); await phone.evaluate(ink);
+  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code')); await looks(phone); await phone.evaluate(ink);
   await phone.fill('#join-name', 'Pat'); await phone.click('#btn-join'); await phone.waitForSelector('#s-plobby.active');
   await host.click('[data-bots="10"]'); await host.waitForTimeout(800);
   await host.bringToFront();

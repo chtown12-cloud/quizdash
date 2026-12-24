@@ -8,6 +8,7 @@
 // the picture behind it that is closest to it in brightness. The question
 // needs 4.5:1, like all small print; other large headings need 3:1.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const words = require('./lib/words.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
@@ -16,7 +17,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html'); await host.evaluate(words);
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true); await host.evaluate(words);
   const THEMES = await host.evaluate(() => THEMES.filter(t => LIVE[t])).then(all => process.env.QD_THEMES ? all.filter(t => process.env.QD_THEMES.split(',').includes(t)) : all);
   // In the page: the least readable line of text, over the moments that can
   // happen on this screen: 'still' ones before a game, 'write' (every place
@@ -75,7 +76,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await host.click('#btn-create'); const sb = await host.$('.savebox'); if (sb) await host.click('.savebox [data-k="skip"]');
   await host.waitForSelector('#s-hlobby.active');
   const phone = await ctx.newPage(); await phone.setViewportSize({ width: 390, height: 844 });
-  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code')); await phone.evaluate(words);
+  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code')); await looks(phone); await phone.evaluate(words);
   await phone.fill('#join-name', 'Pat'); await phone.click('#btn-join'); await phone.waitForSelector('#s-plobby.active'); await phone.waitForTimeout(500);
   await check(phone, 'phone lobby', 'still');
   await host.bringToFront(); await host.click('[data-bots="10"]'); await host.waitForTimeout(700); await host.evaluate(() => scrollTo(0, 0));

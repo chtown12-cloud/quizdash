@@ -5,6 +5,7 @@
 // and in every theme: first place stands highest and third lowest, each step
 // is painted, its name fits on it and can be read, and somebody stands on it.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ink = require('./lib/ink.js');
 const fs = require('fs'), path = require('path');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -18,7 +19,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html'); await host.evaluate(ink);
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true); await host.evaluate(ink);
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# Podium | 60s | read 0s\n\n## One?\n- A *\n- B\n`);
   await host.waitForTimeout(400);

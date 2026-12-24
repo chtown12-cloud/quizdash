@@ -1,7 +1,8 @@
 # ⚡ QuizDash
 
-A serverless, Kahoot-style live quiz game in a **single HTML file** (`index.html`).
-Host on a big screen, players join on their phones with a 4-letter room code.
+A serverless, Kahoot-style live quiz game: one page and a few plain files
+beside it, no build step and no server of its own. Host on a big screen,
+players join on their phones with a 4-letter room code.
 
 **▶ Play it live: [https://chtown12-cloud.github.io/quizdash/](https://chtown12-cloud.github.io/quizdash/)**
 
@@ -10,9 +11,37 @@ Host on a big screen, players join on their phones with a 4-letter room code.
 - **Try it locally:** open `index.html` in a browser. In local demo mode, host and
   players are tabs of the same browser — perfect for testing the flow.
 - **Real multiplayer:** the file is already pointed at the `quizdash-eba72` Firebase
-  Realtime Database. Deploy `index.html` to any static host and players can join
-  from any device. (The `looks/` folder beside it holds the little posters for
-  choosing a theme; without it the game still works, the posters are just plain.)
+  Realtime Database. Deploy the whole folder to any static host and players can
+  join from any device.
+
+## What's in the folder
+
+| File | What it is | Who loads it |
+| --- | --- | --- |
+| `index.html` | every screen, and all a phone needs to play | everyone |
+| `looks/<theme>.js` | a theme's world and its painted answers | everyone, but only the theme in use |
+| `big.js`, `band.js` | hosting, the quiz builder, the last lap, the music | the big screen |
+| `looks/<theme>.big.js` | what a theme adds there: its race, its tune | the big screen |
+| `looks/<theme>.webp` | the little posters for choosing a theme | the builder |
+
+The game never waits for scenery: until a theme has arrived (or if it never
+does) it is played in the theme's colours and type.
+
+After changing `big.js`, `band.js` or anything in `looks/`, run
+`node tests/lib/stamp.js`. It writes a fingerprint of each file into
+`index.html`, and browsers take exactly those files: without it, the changed
+one is refused. `tests/run.sh` checks everything, that included.
+
+## Big rooms
+
+- **Firebase's free Spark plan lets 100 devices in at once** (the big screen
+  counts as one). For a bigger room, switch the Firebase project to the Blaze
+  plan, which is paid by use and takes up to 200,000 per database.
+- A phone downloads the page and one theme once, 140 to 180 KB together, and
+  from then on about 2 KB per question.
+- Tried out with 5,000 pretend players logging in within a minute: the big
+  screen showed all of them 0.3 seconds after the last one, and every answer
+  was counted.
 
 ## Hosting
 
@@ -76,7 +105,8 @@ what can be written:
   from the game just played, and nothing is uploaded. Nicknames that look
   like spreadsheet formulas are written as plain text.
 - **Player devices:** the page ships a Content-Security-Policy that only
-  permits Google Fonts, the Firebase SDK, and this game's own database — any
+  permits its own folder, Google Fonts, the Firebase SDK, and this game's own
+  database — any
   injected script or call to another server is blocked by the browser. All
   player-provided text (nicknames, etc.) is HTML-escaped before rendering,
   and values read back from the database are type-coerced.
