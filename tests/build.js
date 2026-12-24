@@ -186,9 +186,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok(await host.evaluate(() => document.getElementById('s-setup').classList.contains('active')), '…and it goes back to the questions');
 
   // a real game still goes home
-  await host.click('#btn-create');
-  const sb3 = await host.$('.savebox'); if (sb3) await host.click('.savebox [data-k="skip"]');
-  await host.waitForSelector('#s-hlobby.active');
+  // (even in a hurry, while the scenery is still on its way to the question being written)
+  await host.evaluate(() => { Builder.go(Builder.qs.length - 1); document.getElementById('btn-create').click(); });
+  const sb3 = await host.$('.savebox'); if (sb3) await host.evaluate(() => { Living.scout(Builder.qs.length - 1, Builder.qs.length); document.querySelector('.savebox [data-k="skip"]').click(); });
+  await host.waitForSelector('#s-hlobby.active'); await rest(2200);
+  const phase = await host.evaluate(() => Living.game.phase);
+  ok(phase === 'lobby', `the lobby keeps its own scenery (${phase})`);
   ok((await host.textContent('#s-hlobby .topbar .homebtn')).trim() === 'Home', 'a real room: the button reads "Home" again');
   await host.click('#s-hlobby .topbar .homebtn'); await rest(500);
   ok(await host.evaluate(() => document.getElementById('s-landing').classList.contains('active')), '…and goes to the home page');

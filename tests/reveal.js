@@ -4,6 +4,7 @@
 // answer, however long they are, and nothing lies on top of anything else.
 // (Once the fit was worked out while the question was still shrinking, so
 // the chart was dropped, or the page grew longer than the window.)
+// And for as long as the answer is shown, the scenery knows who was right.
 const { chromium } = require('playwright');
 const ink = require('./lib/ink.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -46,7 +47,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await host.waitForFunction(q => document.getElementById('hq-progress').textContent.replace(/\s/g, '').startsWith('Q' + (q + 1)) && document.querySelector('#hq-answers .answer'), q, { timeout: 30000 });
     await host.waitForTimeout(6000);        // let some of the players answer
     if (await host.isVisible('#btn-hq-skip')) await host.click('#btn-hq-skip').catch(() => {});
-    await host.waitForSelector('#btn-hq-next', { state: 'visible', timeout: 70000 });
+    await host.waitForSelector('#btn-hq-next', { state: 'visible', timeout: 70000 }); const shown = Date.now();
     // straight after the reveal, and once everything has settled
     await host.waitForTimeout(1700); const first = await look();
     ok(first.tall <= 1 && (first.chart || q), `${what}: the reveal fits the window as soon as it is shown${first.chart ? ', with its chart' : q ? '' : ', but WITHOUT its chart'} (${first.tall > 1 ? `${first.tall} px TOO TALL` : `scaled to ${first.zoom}`})`);
@@ -57,6 +58,9 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       const r = await look();
       ok(r.tall <= 1 && (q || (r.chart && r.cols === 4)) && !r.blank && !r.bad.length && !r.over.length, `${what}, ${t}: fits at ${r.zoom}${r.tall > 1 ? ` but ${r.tall} px TOO TALL` : ''}, ${r.chart ? `chart of ${r.cols}` : q ? 'no room for a chart' : 'NO CHART'}${r.blank ? `, ${r.blank} answers NOT PAINTED` : ''}${r.bad.length ? ', count ON WORDS ' + r.bad.length + ' times: ' + r.bad.slice(0, 2).join('; ') : ', counts clear of the words'}${r.over.length ? ', OVERLAP: ' + r.over.join('; ') : ''}`);
     }
+    await host.waitForTimeout(Math.max(0, 5000 - (Date.now() - shown)));
+    const know = await host.evaluate(() => { const all = [...Living.game.cast.values()]; return { right: Object.values(Host.players).filter(p => p.answered && p.last > 0).length, up: all.filter(a => a.mood > 0).length, down: all.filter(a => a.mood < 0).length, n: all.length, votes: Living.game.votes }; });
+    ok(know.n === 10 && know.up === know.right && know.down === know.n - know.right && know.votes === -1, `${what}: after five seconds the scenery still knows who was right (${know.up} of ${know.n}; the game says ${know.right})`);
     await host.click('#btn-hq-next'); await host.waitForTimeout(600); const b = await host.$('#s-hboard.active #btn-hb-next'); if (b) await b.click().catch(() => {});
   }
   console.log('ERRORS', errs);
