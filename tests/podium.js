@@ -1,8 +1,11 @@
 // The winners' podium: play a short game to the end and make sure all
 // three columns rise into view and stay there. (Two animations once
 // shared the name "rise"; the later one won, and the podium's columns
-// never appeared.) Also checks no two animations in the file share a name.
+// never appeared.) Also checks no two animations in the file share a name,
+// and in every theme: first place stands highest and third lowest, each step
+// is painted, its name fits on it and can be read, and somebody stands on it.
 const { chromium } = require('playwright');
+const ink = require('./lib/ink.js');
 const fs = require('fs'), path = require('path');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
@@ -15,7 +18,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await host.evaluate(ink);
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# Podium | 60s | read 0s\n\n## One?\n- A *\n- B\n`);
   await host.waitForTimeout(400);
@@ -41,6 +44,24 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       return { op: Number(cs.opacity), in: b.top >= -2 && b.bottom <= innerHeight + 2 && b.left >= 0 && b.right <= innerWidth, h: Math.round(b.height) };
     }));
     ok(cols.length === 3 && cols.every(c => c.op > .98 && c.in && c.h > 60), `${t}: all three podium columns are in view and fully drawn (${cols.map(c => `opacity ${c.op}${c.in ? '' : ', off screen'}`).join('; ')})`);
+  }
+  // every theme, in its own colours, with an ordinary, a long and a short name
+  await host.waitForFunction(() => document.querySelectorAll('#s-hpodium .pcol.shown').length >= 3); await host.waitForTimeout(1500);
+  // (Space before each: its astronauts must not be left standing on another theme's podium)
+  for (const t of await host.evaluate(() => THEMES)){
+    await host.evaluate(() => applyLook(THEME_COLORS.space, 'space')); await host.waitForFunction(() => document.querySelector('#pcol-1.live'));
+    await host.evaluate(t => { applyLook(THEME_COLORS[t], t); ['CosmicBanjo88', 'The Unstoppable Quizzers', 'Bo'].forEach((n, i) => { document.querySelector(`#pcol-${i + 1} .pname`).textContent = n; }); Skins.all(true); }, t); await host.waitForTimeout(700);
+    // painted characters drop in from above: on a busy machine that takes a little longer
+    await host.waitForFunction(() => !(LIVE[currentTheme] && LIVE[currentTheme].actor) || [...document.querySelectorAll('.pcol .champ')].every(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let j = 3; j < d.length; j += 40) if (d[j] > 100) return true; return false; }), null, { timeout: 8000 }).catch(() => {});
+    const r = await host.evaluate(() => {
+      const steps = [1, 2, 3].map(i => document.querySelector(`#pcol-${i} .pbar`)), h = steps.map(s => Math.round(s.getBoundingClientRect().height));
+      const bare = steps.filter(s => { const c = skinOf(s); if (!c) return true; const d = c.getContext('2d').getImageData(c.width >> 1, 0, 1, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return n < c.height * .4; }).length;
+      const out = []; steps.forEach(s => { const b = s.getBoundingClientRect(); for (const q of ['.pname', '.pscore']){ const el = s.querySelector(q), range = document.createRange(); range.selectNodeContents(el); const lines = [...range.getClientRects()]; if (lines.some(r => r.left < b.left + 2 || r.right > b.right - 2 || r.bottom > b.bottom - 2)) out.push(el.textContent); } });
+      const alone = [1, 2, 3].filter(i => { const c = document.getElementById('pcol-' + i), vis = q => getComputedStyle(c.querySelector(q)).visibility !== 'hidden', cv = c.querySelector('.champ'); if (vis('.pavatar') === vis('.champ') || vis('.champ') !== !!(LIVE[currentTheme] && LIVE[currentTheme].actor)) return true; if (!vis('.champ')) return false; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let j = 3; j < d.length; j += 40) if (d[j] > 100) return false; return true; }).length;
+      return { h, bare, out, alone, ink: inkOn('#s-hpodium .pbar') };
+    });
+    const low = r.ink.reduce((a, b) => b.r / b.need < a.r / a.need ? b : a, r.ink[0] || { r: 0, need: 1 });
+    ok(r.h[0] > r.h[1] * 1.12 && r.h[1] > r.h[2] * 1.12 && !r.bare && !r.out.length && !r.alone && r.ink.length >= 6 && low.r >= low.need, `${t}: three painted steps (${r.h.join(', ')} high), each with the right one on it${r.alone ? ` (NOT on ${r.alone})` : ''}${r.bare ? `, ${r.bare} NOT PAINTED` : ''}; names fit${r.out.length ? `, except ${r.out.join(', ')}` : ''}, lowest contrast ${low.r}:1 ("${low.text}", needs ${low.need})`);
   }
   console.log('ERRORS', errs);
   await browser.close();

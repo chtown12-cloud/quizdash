@@ -3,8 +3,10 @@
 // phone. 4.5:1 for body text, 3:1 for large headings (WCAG AA). Each theme
 // is checked in its own colours and again recoloured to the other end of
 // the scale (a navy Doodle, a pale Outer Space), as Surprise me or the
-// colour pickers can leave it.
+// colour pickers can leave it. Answers and the reveal are painted objects:
+// their words are held against the picture under them (see lib/ink.js).
 const { chromium } = require('playwright');
+const ink = require('./lib/ink.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || process.env.QD_THEMES).split(',') : null;
 (async () => {
@@ -13,7 +15,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await host.evaluate(ink);
   const THEMES = ONLY || await host.evaluate(() => THEMES);
   // In the page: each element's text colour against the colour actually
   // behind it (translucent layers composited down to the stage), with
@@ -43,6 +45,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
     for (const a of document.getAnimations()) if (a.effect && a.effect.getComputedTiming().endTime !== Infinity) a.finish();
     for (const sel of sels) for (const el of document.querySelectorAll(sel)){
       if (!el.offsetParent || !el.textContent.trim()) continue;
+      if (skinOf(el)) continue;
       const cs = getComputedStyle(el);
       let fg = parse(cs.color), bg = bgOf(el);
       if (!fg) continue;
@@ -57,6 +60,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
       const need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
       out.push({ sel, text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24), r: Math.round(ratio(fg, bg) * 100) / 100, need });
     }
+    for (const sel of sels) out.push(...inkOn(sel));
     return out;
   }, sels);
   // the other end of the scale: Surprise me's navy palette for a pale
@@ -83,7 +87,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
   await host.click('#btn-create'); const sb = await host.$('.savebox'); if (sb) await host.click('.savebox [data-k="skip"]');
   await host.waitForSelector('#s-hlobby.active');
   const phone = await ctx.newPage(); await phone.setViewportSize({ width: 390, height: 844 });
-  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code'));
+  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code')); await phone.evaluate(ink);
   await phone.fill('#join-name', 'Pat'); await phone.click('#btn-join'); await phone.waitForSelector('#s-plobby.active');
   await host.click('[data-bots="10"]'); await host.waitForTimeout(800);
   await host.bringToFront();
@@ -93,9 +97,11 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
   await check(host, 'question', ['#hq-text', '#hq-answers .answer', '#s-hquestion .pill', '#hq-timer']);
   await check(phone, 'phone question', ['#pq-text', '#pq-answers .answer', '#s-pquestion .pill']);
   await phone.click('#pq-answers .answer >> text=Mars');
+  await phone.waitForSelector('#pq-answers .answer.picked');
+  await check(phone, 'phone answered', ['#pq-answers .answer.picked']);
   await host.click('#btn-hq-skip'); await host.waitForSelector('#btn-hq-next', { state: 'visible', timeout: 20000 }); await host.waitForTimeout(1900);
   await host.bringToFront();
-  await check(host, 'reveal', ['#hq-reveal .ansbig-t', '#hq-reveal .ansbig-sub', '#hq-answers .answer']);
+  await check(host, 'reveal', ['#hq-reveal', '#hq-answers .answer']);
   await phone.waitForSelector('#s-presult.active'); await phone.waitForTimeout(800);
   await check(phone, 'phone result', ['#pr-body h1', '#pr-body .anschip', '#pr-body .points-pop']);
   await host.click('#btn-hq-next'); await host.waitForSelector('#s-hboard.active'); await host.waitForTimeout(2600);
