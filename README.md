@@ -11,7 +11,8 @@ Host on a big screen, players join on their phones with a 4-letter room code.
   players are tabs of the same browser — perfect for testing the flow.
 - **Real multiplayer:** the file is already pointed at the `quizdash-eba72` Firebase
   Realtime Database. Deploy `index.html` to any static host and players can join
-  from any device.
+  from any device. (The `looks/` folder beside it holds the little posters for
+  choosing a theme; without it the game still works, the posters are just plain.)
 
 ## Hosting
 
@@ -90,8 +91,15 @@ what can be written:
 
 ## Writing a quiz
 
-Build it question by question in the app, or paste plain text in the
-**Markdown** tab — they're two views of the same quiz:
+You write it on the stage everybody will see: type straight onto the question
+and its answers, click the ring on the right one, drag the timer, drop in a
+picture. The first card is the quiz's cover, with its name, timing and look.
+The questions stand in a row along the bottom: drag them to change the order
+(or Shift + arrow keys), **+** puts a new one after the one you're on, and
+**All** lays them all out. Enter goes on to the next thing to fill in,
+Ctrl/⌘ + Enter starts another question.
+
+**Text** shows the same quiz as plain text, to type or to paste:
 
 ```
 # Friday Team Quiz

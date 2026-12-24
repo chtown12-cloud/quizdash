@@ -5,6 +5,8 @@
 // answer, the reveal, a step of the podium) have its picture behind them;
 // where letters have an edge of their own (two or more shadows in one
 // colour), little of the scenery touches them.
+// Words being typed (the builder's stage) are found in the hidden copy that
+// lies under every field (.echo) and look like the field.
 // Used as page.evaluate(words).
 module.exports = () => {
   const rgb = c => { const m = c.match(/-?[\d.]+/g); if (!m) return [0, 0, 0, 0]; const k = /^color\(/.test(c) ? 255 : 1; const v = m.map(Number); return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
@@ -12,10 +14,10 @@ module.exports = () => {
     const out = [], scr = document.querySelector('.screen.active'); if (!scr) return out;
     const walk = document.createTreeWalker(scr, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());){
-      const s = n.nodeValue.trim(), el = n.parentElement;
+      const s = n.nodeValue.trim(), copy = n.parentElement, el = copy.classList.contains('echo') ? copy.nextElementSibling : copy;
       if (!/[\p{L}\p{N}]/u.test(s) || !el.offsetParent) continue;
       const cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
-      let op = 1, thru = 1; const add = [0, 0, 0];
+      let op = el === copy || el.value ? 1 : Number(getComputedStyle(el, '::placeholder').opacity), thru = 1; const add = [0, 0, 0];
       for (let e = el; e && e !== document.body; e = e.parentElement){
         const c = getComputedStyle(e), b = rgb(c.backgroundColor); op *= Number(c.opacity);
         if (e === scr) continue;

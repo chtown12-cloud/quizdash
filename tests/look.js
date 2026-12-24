@@ -9,20 +9,20 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  // Look & feel starts folded; open it when it isn't already
-  const openLook = () => pg.evaluate(() => { document.querySelector('details.lookbox').open = true; });
+  // the look is on the quiz's cover
+  const openLook = () => pg.evaluate(() => Builder.go(-1));
   const state = () => pg.evaluate(() => ({ theme: document.documentElement.dataset.theme, scene: document.getElementById('scene').className, drawn: document.getElementById('scene').childElementCount,
     bg: getComputedStyle(document.body).backgroundColor, c2: getComputedStyle(document.documentElement).getPropertyValue('--c2').trim(), sel: document.getElementById('theme-sel').value,
     font: document.getElementById('font-display').value, hex1: document.getElementById('hex-1').value }));
   await pg.goto('http://localhost:8123/index.html'); await pg.waitForTimeout(600);
   let s = await state();
   ok(s.theme === 'classic' && s.scene === 'sc-classic' && s.drawn > 0 && !/79, 44, 189/.test(s.bg), `first visit: the front page wears Classic (${s.theme}, scene drawn, background ${s.bg}), not the old default purple`);
-  // pick a theme in Look & feel, then come back later
+  // pick a theme on the cover, then come back later
   await pg.click('#btn-go-host'); await openLook();
-  await pg.selectOption('#theme-sel', 'winter'); await pg.waitForTimeout(300);
+  await pg.click('#look-wall [data-look="winter"]'); await pg.waitForTimeout(300);
   await pg.reload(); await pg.waitForTimeout(600);
   s = await state();
-  ok(s.theme === 'winter' && s.scene === 'sc-winter' && s.sel === 'winter' && s.font === 'Fraunces', `after a reload the front page is still Winter Holidays, and Look & feel says so (${s.sel}, ${s.font})`);
+  ok(s.theme === 'winter' && s.scene === 'sc-winter' && s.sel === 'winter' && s.font === 'Fraunces', `after a reload the front page is still Winter Holidays, and so is the cover (${s.sel}, ${s.font})`);
   // a colour of your own comes back too
   await pg.click('#btn-go-host'); await openLook();
   await pg.fill('#hex-1', '#FF3366'); await pg.waitForTimeout(300);
@@ -66,7 +66,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await pg.click('#btn-go-host');
   }
   ok(worst >= 4.5, `30 presses of Surprise me (${seen.size} themes): the front page's words always read (lowest ${worst.toFixed(2)}:1, ${worstAt})`);
-  ok(notesRight && notes > 0, `Look & feel says so exactly when a theme tints the background instead (${notes} of 30)`);
+  ok(notesRight && notes > 0, `the cover says so exactly when a theme tints the background instead (${notes} of 30)`);
   // …and every pairing Surprise me can make, not just the ones it happened to
   let all = 99, allAt = '';
   for (const [t, pal] of await pg.evaluate(() => THEMES.flatMap(t => PALETTES.map(p => [t, p])))){
