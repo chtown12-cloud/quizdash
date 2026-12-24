@@ -1,6 +1,7 @@
 // Big screen, picture questions: centred and big while players read (and for
 // hint-only questions while answering); side by side only with tiles or a reveal
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const OUT = __dirname + '/out';
 (async () => {
@@ -9,7 +10,7 @@ const OUT = __dirname + '/out';
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   const THEMES = await host.evaluate(() => THEMES);
   const pic = (w, h, c) => host.evaluate(([w, h, c]) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(w * .1, h * .1, w * .3, h * .2); return k.toDataURL('image/jpeg', .8); }, [w, h, c]);
   const map = await pic(900, 1100, '#cfe6f5'), wide = await pic(1200, 675, '#f08a5d');

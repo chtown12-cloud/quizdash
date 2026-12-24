@@ -1,6 +1,7 @@
 // The builder: a quiz written on the stage itself, by keyboard, mouse and
 // finger. The text stays the truth, so nearly everything is checked there.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QD_CHROMIUM || undefined, args: ['--mute-audio'] });
@@ -8,7 +9,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   await host.click('#btn-go-host');
   // a picture to play with: half red, half blue
   await host.evaluate(() => { window.testPic = async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#c82828'; g.fillRect(0, 0, 320, 400); g.fillStyle = '#285ac8'; g.fillRect(320, 0, 320, 400); return new Promise(r => c.toBlob(r, 'image/png')); }; });
@@ -200,7 +201,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const pctx = await browser.newContext({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
   await pctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const ph = await pctx.newPage(); ph.on('pageerror', e => errs.push('phone: ' + e.message));
-  await ph.goto('http://localhost:8123/index.html'); await ph.tap('#btn-go-host'); await ph.waitForTimeout(400);
+  await ph.goto('http://localhost:8123/index.html'); await ph.tap('#btn-go-host'); await ph.waitForSelector('#s-setup.active'); await looks(ph, true); await ph.waitForTimeout(400);
   const wide = await ph.evaluate(async () => {
     const out = [], look = w => { const s = document.scrollingElement; if (s.scrollWidth > innerWidth + 1 || innerWidth > 376) out.push(`${w}: ${s.scrollWidth}px`); for (const b of document.querySelectorAll('.bhead button')) { const r = b.getBoundingClientRect(); if (r.width && (r.left < 0 || r.right > innerWidth)) out.push(`${w}: ${b.textContent.trim()} sticks out`); } };
     Builder.qs = [{ ...Builder.blank(), text: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correct: 1 }, { ...Builder.blank(), text: 'How many?', type: 'closest', target: '206' }, { ...Builder.blank(), text: 'Say it', type: 'typed', accepted: ['Constantinople', 'Istanbul'] }]; Builder.sync();

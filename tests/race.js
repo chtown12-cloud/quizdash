@@ -9,8 +9,10 @@
 // is painted, with a name that can be read and stays on a narrow screen;
 // whoever drops out is gone after three seconds, also when the world stands
 // still (reduced motion); the picture has no holes on a whole lap; and the
-// standings show everybody in the order of the scores, and fit the screen.
+// standings show the first fifteen in the order of the scores, each with a name
+// nobody sits in front of, and fit the screen.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const LONG = ['Final lap. They drop out in pairs.', '5th & 4th: 🤖 Unstoppable Lena  &  🍕 Maximilian Ottos'];
 
@@ -35,7 +37,7 @@ const tools = () => {
 
 const play = async (browser, theme, mode, leave) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
-  const host = await ctx.newPage(), errs = []; host.on('pageerror', e => errs.push(e.message)); await host.goto('http://localhost:8123/index.html');
+  const host = await ctx.newPage(), errs = []; host.on('pageerror', e => errs.push(e.message)); await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   // the finale draws its format from a hat; here it's told which one comes out
   await host.evaluate(m => { const own = Math.random; let next = null; Math.random = () => { if (next !== null){ const v = next; next = null; return v; } return own(); }; const ranks = Host.standings; Host.standings = function(){ const r = ranks.call(this); if (window.finale) next = (m + .5) / 3; return r; }; }, mode);
   await host.click('#btn-go-host'); await host.click('#tab-write'); await host.fill('#quiz-input', '# Race | 60s | read 0s\n\n## One?\n- A *\n- B\n- C\n- D\n'); await host.waitForTimeout(300);
@@ -48,7 +50,7 @@ const play = async (browser, theme, mode, leave) => {
       requestAnimationFrame(look); const s = $('s-hpodium'), w = Race.w; if (!s.classList.contains('active') || S.podium) return;
       if (s.classList.contains('racing') && w && !w.strip){
         S.frames++; const t = $('hp-drum').textContent; if (t !== was){ was = t; if (/^\d/.test(t) && t.includes(':')) S.said.push(t); }
-        const out = w.riders.filter(r => r.out).map(r => r.rank), told = S.order.filter(n => S.said.some(t => t.includes(n))).length; if (out.length > told || out.includes(0)) S.early++;
+        const out = w.riders.filter(r => r.out).map(r => r.rank), told = (S.order || []).filter(n => S.said.some(t => t.includes(n))).length; if (out.length > told || out.includes(0)) S.early++;
         const b = w.cv.getBoundingClientRect(); if (getComputedStyle(s).opacity === '1' && (b.left > .5 || b.top > .5 || b.right < innerWidth - .5 || b.bottom < innerHeight - .5)){ S.bare++; S.where = `${[b.left, b.top, b.right, b.bottom].map(v => v.toFixed(2)).join(' ')} at picture ${S.frames}`; }
         if (w.crossed && w.hero && w.hero.sx > Race.sx(w.gateX, w.hero.y)) S.front = w.hero.name;
       }
@@ -73,7 +75,7 @@ const play = async (browser, theme, mode, leave) => {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QD_CHROMIUM || undefined, args: ['--mute-audio'] }), errs = [];
-  const page = async o => { const ctx = await browser.newContext(o); await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort()); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8123/index.html'); await p.evaluate(tools); return p; };
+  const page = async o => { const ctx = await browser.newContext(o); await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort()); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8123/index.html'); await looks(p, true); await p.evaluate(tools); return p; };
   const wide = await page({ viewport: { width: 1280, height: 720 } }), all = await wide.evaluate(() => THEMES), themes = process.env.QD_THEMES ? process.env.QD_THEMES.split(',') : all;
   const calm = await page({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const game = play(browser, themes[0], all.indexOf(themes[0]) % 3).then(e => errs.push(...e));
@@ -91,9 +93,12 @@ const play = async (browser, theme, mode, leave) => {
     ok(!c.off.length && !c.moved, `${t}: on a narrow screen every name stays in view${c.off.length ? `, except ${c.off.join(', ')}` : ''}; with less motion the world stands still`);
     // the standings, from a handful to a full room
     const b = await wide.evaluate(async () => { const out = []; for (const n of [3, 24, 70]){ const st = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, emoji: [...'🦊🐸🦄🍕🤖🐙🐼'][i % 7], name: 'Player ' + i, score: 9000 - i * 120, last: 100 }));
-      Host.room = 'ABCD'; $('hb-rows').dataset.all = ''; $('hb-rows').innerHTML = st.slice(0, 8).map((p, r) => `<div class="boardrow"><span class="rank">${r + 1}</span><span class="bname">${p.emoji} ${p.name}</span><span class="bscore">${p.score}</span></div>`).join(''); show('s-hboard'); Race.close(); Host.renderRace(st); await new Promise(r => { const t0 = performance.now(), f = () => Race.w || performance.now() - t0 > 3000 ? r() : requestAnimationFrame(f); f(); }); const w = Race.w; if (!w) { out.push({ n, none: 1 }); continue; } cancelAnimationFrame(w.raf); for (let i = 0; i < 260; i++) Race.step(.034); await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 20; i++) Race.step(.034); Race.draw(); const x = w.riders.map(r => r.sx), d = w.cv.getContext('2d').getImageData(0, 0, w.cv.width, w.cv.height).data; let ink = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 200) ink++;
-      out.push({ n, on: x.filter(v => v > 0 && v < w.W).length, sorted: x.every((v, i) => !i || v <= x[i - 1] + .5), gate: Race.sx(w.gateX, w.mid) > x[0], over: $('s-hboard').offsetHeight - innerHeight, ink: ink / (d.length / 16), rows: [...document.querySelectorAll('#hb-rows .boardrow')].filter(e => e.offsetHeight).length }); } Race.close(); return out; });
-    ok(b.every(q => !q.none && q.on === Math.min(60, q.n) && q.sorted && q.gate && q.over <= 1 && q.ink > .5 && q.rows >= 3), `${t}: the standings' track shows everybody in order and fits (${b.map(q => q.none ? `${q.n} players: NO TRACK` : `${q.n} players: ${q.on} on it, ${q.rows} rows${q.sorted ? '' : ', NOT IN ORDER'}${q.over > 1 ? `, ${q.over}px TOO HIGH` : ''}`).join('; ')})`);
+      Host.room = 'ABCD'; $('hb-rows').dataset.all = ''; $('hb-rows').innerHTML = st.slice(0, 8).map((p, r) => `<div class="boardrow"><span class="rank">${r + 1}</span><span class="bname">${p.emoji} ${p.name}</span><span class="bscore">${p.score}</span></div>`).join(''); show('s-hboard'); Race.close(); Host.renderRace(st); await new Promise(r => { const t0 = performance.now(), f = () => Race.w || performance.now() - t0 > 3000 ? r() : requestAnimationFrame(f); f(); }); const w = Race.w; if (!w) { out.push({ n, none: 1 }); continue; } cancelAnimationFrame(w.raf); for (let i = 0; i < 260; i++) Race.step(.034); await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 20; i++) Race.step(.034); Race.draw(); const tag = r => r.tag, hid = w.riders.filter(r => !tag(r) || tag(r).x < 0 || w.riders.some(q => q.y > r.y + 4 && Math.max(0, Math.min(tag(r).x + tag(r).w, q.sx + w.U * .3) - Math.max(tag(r).x, q.sx - w.U * .3)) * Math.max(0, Math.min(tag(r).y + tag(r).h, q.y - w.U * .4) - Math.max(tag(r).y, q.y - w.U * .9)) > tag(r).w * tag(r).h * .3)).map(r => r.name), x = w.riders.map(r => r.sx), d = w.cv.getContext('2d').getImageData(0, 0, w.cv.width, w.cv.height).data; let ink = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 200) ink++;
+      out.push({ n, hid, on: x.filter(v => v > 0 && v < w.W).length, sorted: x.every((v, i) => !i || v <= x[i - 1] + .5), gate: Race.sx(w.gateX, w.mid) > x[0], over: $('s-hboard').offsetHeight - innerHeight, ink: ink / (d.length / 16), rows: [...document.querySelectorAll('#hb-rows .boardrow')].filter(e => e.offsetHeight).length }); } Race.close(); return out; });
+    ok(b.every(q => !q.none && q.on === Math.min(15, q.n) && !q.hid.length && q.sorted && q.gate && q.over <= 1 && q.ink > .5 && q.rows >= 3), `${t}: the standings' track shows the first fifteen by name, in order, and fits (${b.map(q => q.none ? `${q.n} players: NO TRACK` : `${q.n} players: ${q.on} on it, ${q.rows} rows${q.sorted ? '' : ', NOT IN ORDER'}${q.hid.length ? ', HIDDEN: ' + q.hid.join(' ') : ''}${q.over > 1 ? `, ${q.over}px TOO HIGH` : ''}`).join('; ')})`);
+    // and it closes, once everybody on the track has come to rest
+    const shut = await Promise.race([new Promise(r => setTimeout(() => r(null), 9000)), wide.evaluate(async () => { show('s-hboard'); Host.renderRace([0, 1, 2].map(i => ({ id: 'p' + i, emoji: '🦊', name: 'P' + i, score: 900 - i * 100, last: 100 }))); for (let i = 0; i < 160 && !Race.w; i++) await new Promise(r => setTimeout(r, 25)); const w = Race.w; cancelAnimationFrame(w.raf); w.raf = 0; show('s-hquestion'); await new Promise(r => setTimeout(r, 300)); return !Race.w; })]);
+    ok(shut, `${t}: the leaderboard closes without a hitch${shut === null ? ' — THE PAGE HANGS' : ''}`); if (shut === null){ console.log('ERRORS', errs); process.exit(1); }
   }
   await game; console.log('ERRORS', errs); await browser.close();
 })();

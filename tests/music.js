@@ -7,6 +7,7 @@
 // small effects stay out of the way, and the sound button and Home stop it
 // all. A phone plays none of it, and without a band the small effects return.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const list = (a, n = 4) => a.length ? ': ' + a.slice(0, n).join(' | ') + (a.length > n ? ` … (${a.length})` : '') : '';
 
@@ -50,7 +51,7 @@ const open = async (browser, o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage(), errs = []; host.on('pageerror', e => errs.push(e.message)); host.on('console', m => { if (/refused|violates|band stopped/i.test(m.text())) errs.push(m.text().slice(0, 160)); });
   if (o.bare) await host.addInitScript(() => { delete window.OfflineAudioContext; delete window.webkitOfflineAudioContext; });
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   await host.evaluate(() => {
     const S = window.heard = { cues: [], sfx: [], out: [], win: 0, late: [] }, go = Band.go, lay = Band.lay, play = SFX.play, at = () => performance.now() / 1000;
     Band.go = function(k, vol, t){ S.cues.push(k.say = { name: k.name, theme: k.theme, go: at(), from: SFX.ctx.currentTime, arg: k.key }); return go.call(this, k, vol, t); };
@@ -84,7 +85,7 @@ const game = async (browser, theme) => {
   const from = h.cues[1].go - .05, extra = h.sfx.filter(s => s[1] > from && !['tap', 'join'].includes(s[0])).map(s => s[0]); ok(!extra.length, `${theme}: the small effects make way for the band${list(extra)}`);
   const race = h.cues.find(c => c.name === 'race'), off = [...new Set(h.out.map(t => +(t - race.go).toFixed(2)))].map(t => { const n = t / h.plan.beat; return Math.abs(n - Math.round(n)) * h.plan.beat; }); ok(h.out.length && Math.max(...off) < .09, `${theme}: the racers drop out on the beat (at most ${Math.max(0, ...off).toFixed(3)}s off, a beat takes ${h.plan.beat}s)`);
   const win = h.cues.find(c => c.name === 'win'); ok(Math.abs(h.win - win.go - .7) < .2, `${theme}: the fanfare and the winner come together (${(h.win - win.go - .7).toFixed(2)}s apart)`);
-  ok(away, `${theme}: the band records off the screen's own thread`); ok(await pat.evaluate(() => !Band.now && !Band.takes && !Band.main), `${theme}: no music on a phone`);
+  ok(away, `${theme}: the band records off the screen's own thread`); ok(await pat.evaluate(() => !Band), `${theme}: no music on a phone`);
   await host.click('#btn-hp-home').catch(() => {}); await host.waitForTimeout(400); if (!(await host.$('#s-landing.active'))) await host.evaluate(() => goHome()); await host.waitForTimeout(500);
   ok(await host.evaluate(() => !Band.now && !Band.shelf.size && !Band.want), `${theme}: Home stops the music`);
   // the circle on the front page plays the look it shows

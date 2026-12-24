@@ -3,6 +3,7 @@
 // answers and podium steps, the characters and the theme's lettering all have
 // to be carried along. The names on the podium are compared letter for letter.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const fs = require('fs');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
@@ -10,7 +11,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true });
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage(), errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# Snap | 60s | read 0s\n\n## Which planet is known as the Red Planet?\n- Venus\n- Mars *\n- Jupiter\n- Saturn\n`); await host.waitForTimeout(400);
   await host.click('#btn-create'); const sb = await host.$('.savebox'); if (sb) await host.click('.savebox [data-k="skip"]');

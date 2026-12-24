@@ -5,13 +5,14 @@
 // they are now, not where they were while the page was still coming in; a new
 // answer shows; and none of it raises an error.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QD_CHROMIUM || undefined, args: ['--mute-audio'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage(), errs = []; host.on('pageerror', e => errs.push(e.stack.split('\n').slice(0, 3).join(' ')));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   const THEMES = await host.evaluate(() => THEMES.filter(t => LIVE[t])).then(all => process.env.QD_THEMES ? all.filter(t => process.env.QD_THEMES.split(',').includes(t)) : all);
   // the share of points that differ between two moments, on the scene and in front of it
   await host.evaluate(() => {
@@ -22,8 +23,9 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const pct = a => a.map(v => v.toFixed(2) + '%').join(' and ');
   const look = async (theme, where) => {
     const before = errs.length; await host.evaluate(t => { loadFonts(themeFonts(t)); applyLook(THEME_COLORS[t], t); }, theme); await host.waitForTimeout(1300);
-    // (lettering in the scenery is painted again once its typeface has arrived, so first let every typeface arrive)
-    await host.evaluate(async () => { for (let n = 0; n < 4;){ await new Promise(r => setTimeout(r, 100)); n = document.fonts.status === 'loaded' ? n + 1 : 0; } });
+    // (lettering is painted again once its typeface has arrived, and the picture within half a second of the
+    // question's words changing place, so first let every typeface arrive)
+    await host.evaluate(async () => { for (let n = 0; n < 7;){ await new Promise(r => setTimeout(r, 100)); n = document.fonts.status === 'loaded' ? n + 1 : 0; } });
     await host.evaluate(() => keep()); await host.waitForTimeout(700); const own = await host.evaluate(() => changed());
     ok(own.every(v => v === 0), `${theme}, ${where}: nothing moves by itself (${pct(own)} changed)`);
     const late = await host.evaluate(() => { keep(); Living.still(); return changed(); });

@@ -6,6 +6,7 @@
 // Beside the picture the banner has little room: in every theme its two lines
 // must still stay on its face, clear of the frame painted round it.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ink = require('./lib/ink.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
@@ -14,7 +15,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   const R = await host.evaluate(() => SAMPLE_RAINBOW);
 
   await host.evaluate(ink);

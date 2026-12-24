@@ -8,6 +8,7 @@
 // run forward four minutes instead, through every place and hour it can
 // show, and every creature in it checked.
 const { chromium } = require('playwright');
+const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witch, .sc-cloud';
 (async () => {
@@ -16,7 +17,7 @@ const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witc
   await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort());
   const host = await ctx.newPage();
   const errs = []; host.on('pageerror', e => errs.push(e.message));
-  await host.goto('http://localhost:8123/index.html');
+  await host.goto('http://localhost:8123/index.html'); await looks(host, true);
   const THEMES = await host.evaluate(() => THEMES).then(all => process.env.QD_THEMES ? all.filter(t => process.env.QD_THEMES.split(',').includes(t)) : all);
   const map = await host.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1100; const g = c.getContext('2d'); g.fillStyle = '#cfe6f5'; g.fillRect(0, 0, 900, 1100); g.fillStyle = '#e8dcc0'; g.fillRect(80, 60, 700, 900); return c.toDataURL('image/jpeg', .8); });
   const Q = "Here's a picture of New England in the USA. Where is Salem, Massachusetts?";
@@ -26,7 +27,7 @@ const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witc
   await host.click('#btn-create'); const sb = await host.$('.savebox'); if (sb) await host.click('.savebox [data-k="skip"]');
   await host.waitForSelector('#s-hlobby.active');
   const phone = await ctx.newPage(); await phone.setViewportSize({ width: 390, height: 844 });
-  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code'));
+  await phone.goto('http://localhost:8123/index.html?room=' + await host.textContent('#hlobby-code')); await looks(phone);
   await phone.fill('#join-name', 'Pat'); await phone.click('#btn-join'); await phone.waitForSelector('#s-plobby.active');
   await host.bringToFront(); await host.click('#btn-start');
   // In the page: step every scene animation through 120 points of its
@@ -89,7 +90,8 @@ const MOVERS = '.sc-sat, .sc-shoot, .sc-rocket, .sc-burst i, .sc-whale, .sc-witc
   // …at the reveal…
   await host.waitForTimeout(500);
   await run(host, '#hq-text', 'revealed', [[1000, 600], [1280, 720], [1920, 1080]]);
-  await host.setViewportSize({ width: 1280, height: 720 }); await host.click('#btn-hq-next'); await host.waitForTimeout(600);
+  await host.setViewportSize({ width: 1280, height: 720 }); await host.click('#btn-hq-next');
+  await host.waitForSelector('#s-hboard.active, #hq-answers .bighint', { timeout: 60000 });
   if (await host.$('#s-hboard.active')){ await host.waitForTimeout(700); await host.click('#btn-hb-next'); }
   // …and with a big picture, where the question sits near the top
   await host.waitForSelector('#hq-answers .bighint'); await host.waitForFunction(() => !document.getElementById('hq-img').hidden); await host.waitForTimeout(600);
