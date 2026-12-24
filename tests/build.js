@@ -72,12 +72,14 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await host.waitForFunction(() => document.getElementById('hq-progress').textContent.startsWith('Q2'));
   const iconTitle = await host.getAttribute('#s-hquestion button.iconly[onclick="goHome()"]', 'title');
   ok(iconTitle === 'Back to editing', 'on a question, the home icon says "Back to editing"');
+  // the card glows only for a moment: write down which one it was when it happens
+  await host.evaluate(() => { window.__glow = []; new MutationObserver(() => { const c = document.querySelector('#qlist .qcard.fresh'); if (c && !__glow.includes(c)) __glow.push(c); }).observe(document.getElementById('qlist'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); });
   await host.click('#s-hquestion button.iconly[onclick="goHome()"]');
   await host.waitForSelector('#s-setup.active', { timeout: 5000 }).catch(() => {});
   await host.waitForTimeout(900);
   const back = await host.evaluate(() => ({ setup: document.getElementById('s-setup').classList.contains('active'), landing: document.getElementById('s-landing').classList.contains('active'),
-    test: Host.testRun, glow: [...document.querySelectorAll('#qlist .qcard.fresh')].map(c => c.querySelector('[data-text]').value),
-    seen: (() => { const c = document.querySelector('#qlist .qcard.fresh'); if (!c) return false; const r = c.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })() }));
+    test: Host.testRun, glow: __glow.map(c => c.querySelector('[data-text]').value),
+    seen: (() => { const c = __glow[0]; if (!c) return false; const r = c.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })() }));
   ok(back.setup && !back.landing && !back.test, 'ending the test run goes back to the questions, not the home page');
   ok(back.glow.join() === 'Inserted?' && back.seen, `…scrolled to the question it reached (Q2: ${JSON.stringify(back.glow)})`);
   await host.screenshot({ path: __dirname + '/out/back-to-edit.png' });
