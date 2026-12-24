@@ -104,6 +104,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok(/You picked the favourite/.test(res[0]) && /2 others picked it too/.test(res[0]) && !/\+\d/.test(res[0]), 'Ana hears: ' + res[0]);
   ok(/You picked blue/.test(res[3]) && /Nobody else/.test(res[3]) && /Red/.test(res[3]), 'Dev hears: ' + res[3]);
   await host.bringToFront(); await host.waitForTimeout(1500);
+  const counted = await host.evaluate(() => Living.game.votes);
+  ok(counted === 5, `the scenery counts votes where nobody is right or wrong (${counted})`);
   await host.screenshot({ path: __dirname + '/out/vote-colour.png' }); await phones[0].screenshot({ path: __dirname + '/out/vote-colour-phone.png' });
   await banner('favourite colour');
 
