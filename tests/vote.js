@@ -50,19 +50,20 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   // ── how it's built ──
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# T\n\n## Where is it? | x2\n![](${R})\n= 40%, 40%\n`); await host.waitForTimeout(500);
-  await host.click('#tab-build');
-  const card = () => host.$eval('#qlist .qcard', c => ({ warn: !c.querySelector('.qwarn').hidden && c.querySelector('.qwarn').textContent, on: [...c.querySelectorAll('.qmini.on')].map(b => b.textContent), x2: !!c.querySelector('[data-x2]'), aim: !!c.querySelector('[data-aimq]'), note: (c.querySelector('[data-bynote]') || {}).textContent || '' }));
-  let c = await card();
-  ok(c.on.includes('Find the spot') && c.aim && c.x2, 'the card starts as "Find the spot", with its target');
-  await host.click('#qlist [data-vote="1"]'); c = await card();
-  ok(c.on.includes('Vote (no right answer)') && c.on.includes('Spot') && !c.aim && !c.x2, 'switched to a vote: no target, no double points, counted by spot');
-  await host.fill('#qlist [data-text]', 'What is your favourite color?'); c = await card();
-  ok(c.on.includes('Colour') && /same colour/.test(c.note), 'asking about colour switches it to counting by colour');
-  await host.click('#qlist [data-by="spot"]'); c = await card();
+  await host.click('#tab-build'); await host.click('#qlist .qcard[data-q="0"]');
+  const kind = async k => { await host.click('#b-q [data-kinds]'); await host.click(`#b-kinds [data-kind="${k}"]`); };
+  const stage = () => host.evaluate(() => { const b = document.getElementById('b-q'); return { kind: b.querySelector('.bkind').textContent, by: [...b.querySelectorAll('[data-by][aria-pressed=true]')].map(x => x.dataset.by).join(), x2: !!b.querySelector('[data-x2]'), ring: !!b.querySelector('.tapwrap .tapring, .tapwrap .tapmark, .tapwrap .taptarget'), close: !!b.querySelector('[data-ring]') }; });
+  let c = await stage();
+  ok(c.kind === 'Find the spot' && c.close && c.x2, 'on the stage it is "Find the spot", with its target');
+  await kind('vote'); c = await stage();
+  ok(c.kind === 'Vote on a picture' && c.by === 'spot' && !c.close && !c.x2, 'switched to a vote: no target, no double points, counted by spot');
+  await host.fill('#b-q [data-text]', 'What is your favourite color?'); c = await stage();
+  ok(c.by === 'colour', 'asking about colour switches it to counting by colour');
+  await host.click('#b-q [data-by="spot"]'); c = await stage();
   const text = await host.$eval('#quiz-input', t => t.value.replace(/\(data:[^)]*\)/g, '(…)'));
-  ok(c.on.includes('Spot') && /\| vote by spot/.test(text) && !/40%/.test(text) && !/x2/.test(text), 'and the host can still say otherwise');
-  await host.click('#qlist [data-vote=""]'); c = await card();
-  ok(c.on.includes('Find the spot') && c.aim, 'switching back keeps the target that was set');
+  ok(c.by === 'spot' && /\| vote by spot/.test(text) && !/40%/.test(text) && !/x2/.test(text), 'and the host can still say otherwise');
+  await kind('spot'); c = await stage();
+  ok(c.kind === 'Find the spot' && c.close && /= 40%, 40%/.test(await host.inputValue('#quiz-input')), 'switching back keeps the target that was set');
 
   // ── played ──
   await host.click('#tab-write');

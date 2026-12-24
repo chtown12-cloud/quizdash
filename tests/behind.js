@@ -19,8 +19,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await host.goto('http://localhost:8123/index.html'); await host.evaluate(words);
   const THEMES = await host.evaluate(() => THEMES.filter(t => LIVE[t])).then(all => process.env.QD_THEMES ? all.filter(t => process.env.QD_THEMES.split(',').includes(t)) : all);
   // In the page: the least readable line of text, over the moments that can
-  // happen on this screen: 'still' ones before a game, 'ask' (every place
-  // and hour, and time running out), 'flash' (every reveal), 'end' (the win)
+  // happen on this screen: 'still' ones before a game, 'write' (every place
+  // and hour), 'ask' (the same, and time running out), 'flash' (every reveal), 'end' (the win)
   const measure = (pg, kind) => pg.evaluate(kind => {
     const w = Living.w, lum = (r, g, b) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
     for (const a of document.getAnimations()) if (a.effect && a.effect.getComputedTiming().endTime !== Infinity) a.finish();
@@ -38,7 +38,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
         const c = x.color, text = lum(c[0] * a + R / k * (1 - a), c[1] * a + G / k * (1 - a), c[2] * a + B / k * (1 - a)), mid = ls[ls.length >> 1];
         const near = text > mid ? ls[Math.floor(ls.length * .9)] : ls[Math.floor(ls.length * .1)], r = (Math.max(text, near) + .05) / (Math.min(text, near) + .05);
         // small print may dip for the second a flash lasts; the question may not
-        const need = /^[hp]q-text$/.test(x.id) ? 4.5 : flash || x.size >= 24 || (x.size >= 18.66 && x.bold) ? 3 : 4.5;
+        const need = /^[hp]q-text$/.test(x.id) || x.id === 'b-q' ? 4.5 : flash || x.size >= 24 || (x.size >= 18.66 && x.bold) ? 3 : 4.5;
         if (!worst || r / need < worst.r / worst.need) worst = { r: Math.round(r * 100) / 100, need, s: x.s, when };
       }
     };
@@ -66,6 +66,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await host.click('#btn-go-host'); await host.click('#tab-write');
   await host.fill('#quiz-input', `# Behind | 240s | read 0s\n\n## Here's a picture of New England in the USA. Where is Salem, Massachusetts?\n- Here\n- There *\n- Nowhere\n- Everywhere\n`);
   await host.waitForTimeout(400);
+  // the builder: the cover, and a question with an answer still to be written
+  await host.click('#tab-build'); await host.evaluate(() => { $('save-nudge').hidden = true; Builder.go(-1); }); await host.waitForTimeout(600);
+  await check(host, 'builder, cover', 'still');
+  await host.evaluate(() => { Builder.go(0); Builder.qs[0].options[3] = ''; Builder.stage(); }); await host.waitForTimeout(600);
+  await check(host, 'builder, question', 'write');
+  await host.evaluate(() => { Builder.qs[0].options[3] = 'Everywhere'; Builder.changed(); }); await host.waitForTimeout(500);
   await host.click('#btn-create'); const sb = await host.$('.savebox'); if (sb) await host.click('.savebox [data-k="skip"]');
   await host.waitForSelector('#s-hlobby.active');
   const phone = await ctx.newPage(); await phone.setViewportSize({ width: 390, height: 844 });
