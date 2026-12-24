@@ -3,7 +3,10 @@
 // rainbow (taps count by the colour under them, wherever they are) and
 // favourite spot (taps close together count as one pick). Nobody scores, the
 // leaderboard is skipped, and each phone hears who else picked the same.
+// Beside the picture the banner has little room: in every theme its two lines
+// must still stay on its face, clear of the frame painted round it.
 const { chromium } = require('playwright');
+const ink = require('./lib/ink.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QD_CHROMIUM || undefined, args: ['--mute-audio'] });
@@ -13,6 +16,26 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const errs = []; host.on('pageerror', e => errs.push(e.message));
   await host.goto('http://localhost:8123/index.html');
   const R = await host.evaluate(() => SAMPLE_RAINBOW);
+
+  await host.evaluate(ink);
+  const THEMES = (await host.evaluate(() => THEMES)).filter(t => !process.env.QD_THEMES || process.env.QD_THEMES.split(',').includes(t));
+  const banner = async what => {
+    const bad = []; let y = 99, x = 99, read = 99;
+    for (const t of THEMES){
+      await host.evaluate(t => applyLook(THEME_COLORS[t], t), t); await host.waitForTimeout(500);
+      const r = await host.evaluate(() => {
+        const el = document.getElementById('hq-reveal'), b = el.getBoundingClientRect(), k = el.currentCSSZoom || 1, lines = [...el.querySelectorAll('.ansbig-t,.ansbig-sub')].map(e => e.getBoundingClientRect());
+        return { tall: document.querySelector('.screen.active').offsetHeight - innerHeight, y: Math.min(...lines.map(l => Math.min(l.top - b.top, b.bottom - l.bottom))) / k, x: Math.min(...lines.map(l => Math.min(l.left - b.left, b.right - l.right))) / k, ink: inkOn('#hq-reveal') };
+      });
+      y = Math.min(y, r.y); x = Math.min(x, r.x); read = Math.min(read, ...r.ink.map(l => l.r));
+      if (r.tall > 1) bad.push(`${t}: page ${r.tall} px too tall`);
+      if (r.y < 12 || r.x < 30) bad.push(`${t}: words ${Math.round(r.y)} px from the edge`);
+      if (r.ink.length < 2) bad.push(`${t}: not painted`);
+      for (const l of r.ink) if (l.r < 4.5) bad.push(`${t}: "${l.text}" ${l.r}:1`);
+    }
+    await host.evaluate(() => applyLook(THEME_COLORS.classic, 'classic'));
+    ok(!bad.length, `${what}: the banner's two lines stay on its face in ${THEMES.length} themes (at least ${Math.round(x)} px from its sides, ${Math.round(y)} px from top and bottom, ${read.toFixed(1)}:1)${bad.length ? ' ' + bad.join('; ') : ''}`);
+  };
 
   // ── how it's written ──
   const read = t => host.evaluate(t => { const p = parseQuiz(t); return { errors: p.errors, qs: p.questions.map(q => ({ type: q.type, vote: !!q.vote, by: voteBy(q), unscored: unscored(q), dur: q.duration, back: null })), back: quizToText(p) }; }, t);
@@ -81,6 +104,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok(/You picked blue/.test(res[3]) && /Nobody else/.test(res[3]) && /Red/.test(res[3]), 'Dev hears: ' + res[3]);
   await host.bringToFront(); await host.waitForTimeout(1500);
   await host.screenshot({ path: __dirname + '/out/vote-colour.png' }); await phones[0].screenshot({ path: __dirname + '/out/vote-colour-phone.png' });
+  await banner('favourite colour');
 
   await host.click('#btn-hq-next'); await phones[4].waitForFunction(() => { const n = document.querySelector('#s-pquestion.active #pq-text'); return n && /sit/.test(n.textContent) && document.querySelector('#pq-answers .tapwrap'); }); await host.waitForTimeout(500);
   await tap(phones[0], 30, 70); await tap(phones[1], 33, 74); await tap(phones[2], 27, 72); await tap(phones[3], 75, 30); await tap(phones[4], 50, 90);
@@ -93,6 +117,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok(/You picked the favourite/.test(res[1]) && /2 others picked the same spot/.test(res[1]), 'Ben hears: ' + res[1]);
   ok(/Vote counted/.test(res[3]) && /Nobody else picked your spot/.test(res[3]), 'Dev hears: ' + res[3]);
   await host.bringToFront(); await host.waitForTimeout(1500); await host.screenshot({ path: __dirname + '/out/vote-spot.png' });
+  await banner('favourite spot');
   const csv = await host.evaluate(() => Host.questionsCSV().map(r => r.join(' ; ')));
   ok(/Vote on a picture ; — ; 5 of 5 ; —/.test(csv[1]) && /top pick: Red \(3\)/.test(csv[1]) && /top pick: around 30%, 72% \(3\)/.test(csv[2]), 'the results file records both: ' + csv[1].replace(/^1 ; [^;]*; /, ''));
   ok(await host.evaluate(() => Host.gradedRows().length === 0), 'and neither counts towards anyone’s accuracy');
