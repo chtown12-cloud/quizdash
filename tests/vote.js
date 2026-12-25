@@ -8,6 +8,7 @@
 const { chromium } = require('playwright');
 const looks = require('./lib/looks.js');
 const ink = require('./lib/ink.js');
+const cuts = require('./lib/cuts.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QD_CHROMIUM || undefined, args: ['--mute-audio'] });
@@ -28,11 +29,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
         const el = document.getElementById('hq-reveal'), b = el.getBoundingClientRect(), k = el.currentCSSZoom || 1, lines = [...el.querySelectorAll('.ansbig-t,.ansbig-sub')].map(e => e.getBoundingClientRect());
         return { tall: document.querySelector('.screen.active').offsetHeight - innerHeight, y: Math.min(...lines.map(l => Math.min(l.top - b.top, b.bottom - l.bottom))) / k, x: Math.min(...lines.map(l => Math.min(l.left - b.left, b.right - l.right))) / k, ink: inkOn('#hq-reveal') };
       });
+      r.ink.push(...await cuts(host, '#hq-reveal'));
       y = Math.min(y, r.y); x = Math.min(x, r.x); read = Math.min(read, ...r.ink.map(l => l.r));
       if (r.tall > 1) bad.push(`${t}: page ${r.tall} px too tall`);
       if (r.y < 12 || r.x < 30) bad.push(`${t}: words ${Math.round(r.y)} px from the edge`);
       if (r.ink.length < 2) bad.push(`${t}: not painted`);
-      for (const l of r.ink) if (l.r < 4.5) bad.push(`${t}: "${l.text}" ${l.r}:1`);
+      for (const l of r.ink) if (l.r < (l.need || 4.5)) bad.push(`${t}: "${l.text}" ${l.r}:1`);
     }
     await host.evaluate(() => applyLook(THEME_COLORS.classic, 'classic'));
     ok(!bad.length, `${what}: the banner's two lines stay on its face in ${THEMES.length} themes (at least ${Math.round(x)} px from its sides, ${Math.round(y)} px from top and bottom, ${read.toFixed(1)}:1)${bad.length ? ' ' + bad.join('; ') : ''}`);

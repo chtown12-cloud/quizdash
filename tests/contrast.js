@@ -4,10 +4,12 @@
 // is checked in its own colours and again recoloured to the other end of
 // the scale (a navy Doodle, a pale Outer Space), as Surprise me or the
 // colour pickers can leave it. Answers and the reveal are painted objects:
-// their words are held against the picture under them (see lib/ink.js).
+// their words are held against the picture under them (see lib/ink.js), and
+// words cut out of paper against that paper (lib/cuts.js).
 const { chromium } = require('playwright');
 const looks = require('./lib/looks.js');
 const ink = require('./lib/ink.js');
+const cuts = require('./lib/cuts.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || process.env.QD_THEMES).split(',') : null;
 (async () => {
@@ -74,7 +76,7 @@ const ONLY = process.argv[2] || process.env.QD_THEMES ? (process.argv[2] || proc
     for (const lk of LOOKS){
       const t = lk[0];
       await look(pg, lk);
-      const rs = await measure(pg, sels);
+      const rs = (await measure(pg, sels)).concat(await cuts(pg));
       const bad = rs.filter(x => x.r < x.need);
       const worst = rs.reduce((a, b) => (b.r / b.need < a.r / a.need ? b : a), rs[0] || { r: 0, need: 1, sel: 'nothing measured' });
       ok(rs.length && !bad.length, `${screen} ${t}: ${rs.length} texts, lowest ${worst.r}:1 (${worst.sel} "${worst.text}", needs ${worst.need})${bad.length ? ' — ' + bad.slice(0, 4).map(b => `${b.sel} "${b.text}" ${b.r}`).join('; ') : ''}`);

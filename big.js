@@ -3098,7 +3098,7 @@ Race = {
   /* The name flies behind its racer: painted once on the theme's own cloth,
      then drawn in slices that lift and fall. */
   tag(r){
-    const w = this.w, m = w.mod, F = m.name || {}, fs = F.snap ? Math.max(F.snap * 2, Math.round(w.fs / F.snap) * F.snap) : w.fs * (F.k || 1), [, q] = layer(null, 1, 1, 1), font = `${F.weight || 700} ${fs}px ${F.body ? w.body : w.font}`; q.font = font; let t = String(r.name); if (F.upper) t = t.toUpperCase();
+    const w = this.w, m = w.mod, F = m.name || {}, fs = F.snap ? Math.max(F.snap * 2, Math.round(w.fs / F.snap) * F.snap) : w.fs * (F.k || 1), [, q] = layer(null, 1, 1, 1), font = `${F.weight || 700} ${fs}px ${F.font || (F.body ? w.body : w.font)}`; q.font = font; let t = String(r.name); if (F.upper) t = t.toUpperCase();
     const max = w.strip ? fs * 8 : Math.min(w.W * .26, fs * 12); if (q.measureText(t).width > max){ while (t.length > 2 && q.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…'; }
     const W = Math.ceil(q.measureText(t).width + fs * (F.pad || 1.5)), H = Math.ceil(fs * (F.h || 1.62)), [cv, g] = layer(null, W + 16, H + 16, w.out * (F.snap ? 1 : 1.15)); g.k = w.out; g.translate(8, 8); g.lineJoin = g.lineCap = 'round';
     const col = m.flag(g, r, w, W, H) || {}, fg = col.fg || textOn(col.bg); g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = fg;
@@ -3305,6 +3305,17 @@ Air = {
       Air.every(a, 6, 15, at => { const f = 1700 + Math.random() * 500; for (let i = 0; i < 2; i++) Air.note(a, at + i * .16, f, .12, { path: [[0, f], [.1, f * .8]], vol: .004, wet: .6 }); });
       Air.every(a, 16, 34, at => Air.puff(a, at, .5, .012, 260, { q: 3, to: 190, rise: .1 }));      // a chair
     },
+    scrapbook(a){        // a bedroom after school: a gel pen, sticky tape, somebody's stereo through the wall, and the modem
+      Air.wash(a, { kind: 'brown', type: 'lowpass', hz: 240, vol: .07, sway: [.05, .3] });
+      Air.wash(a, { type: 'highpass', hz: 6200, vol: .0012, sway: null });
+      Air.every(a, 1.6, 5, at => Air.VOICES.scribble(a, at, .5 + Math.random() * .4));
+      Air.every(a, 7, 17, at => { const d = .28 + Math.random() * .3; Air.puff(a, at, d, .013, 1500, { q: 1.3, to: 4200, rise: d * .7 }); Air.puff(a, at + d + .1, .03, .02, 2900, { q: 2 }); });
+      Air.every(a, 9, 20, at => { Air.puff(a, at, .34, .012, 2100, { q: .7, to: 900, rise: .13 }); Air.puff(a, at + .3, .09, .013, 620, { q: 1 }); });
+      Air.every(a, 24, 50, at => Air.VOICES.ring(a, at, .16));
+      Air.every(a, 38, 80, at => Air.VOICES.modem(a, at, 1));
+      let k = 0; const step = 60 / 98 / 2;
+      a.events.push({ lo: step, hi: step, tune: 1, next: a.c.currentTime + .2, fn: at => { const b = k % 8, root = [82.4, 65.4, 55, 61.7][Math.floor(k / 8) % 4]; if ([0, 3, 4].includes(b)) Air.note(a, at, 0, .16, { path: [[0, 104], [.09, 50]], vol: .06 }); if (b === 2 || b === 6) Air.puff(a, at, .08, .009, 1100, { q: 1.1, wet: .2 }); if (b !== 2 && b !== 6) Air.note(a, at, root * (b === 7 ? 1.5 : 1), .2, { type: 'triangle', vol: .03, lp: 240 }); k++; } });
+    },
     editorial(a){        // the press downstairs, typewriters up here
       Air.wash(a, { kind: 'brown', type: 'lowpass', hz: 150, vol: .14, sway: [.05, .2] });
       let k = 0; a.events.push({ lo: .46, hi: .46, tune: 1, next: a.c.currentTime + .2, fn: at => { Air.puff(a, at, k % 2 ? .07 : .12, k % 2 ? .012 : .024, k % 2 ? 820 : 240, { q: 1.2, wet: .3 }); k++; } });
@@ -3336,6 +3347,30 @@ Air = {
     car(a, at, v){ Air.puff(a, at, 2.8, .05 * v, 300, { q: .8, to: 190, rise: 1.1 }); Air.puff(a, at + .2, 2.4, .02 * v, 2100, { type: 'highpass', rise: 1 }); },
     whistle(a, at, v){ for (const [t, d] of [[0, .16], [.27, .62]]){ for (const f of [622, 784, 932]) Air.note(a, at + t, 0, d, { path: [[0, f * .94], [.05, f], [d, f * .985]], type: 'triangle', vol: .011 * v, wet: .5, rise: .03 }); Air.puff(a, at + t, d, .012 * v, 2600, { q: .8, rise: .03, wet: .3 }); } },
     clack(a, at, v){ Air.puff(a, at, .03, .05 * v, 1900, { q: 4 }); Air.puff(a, at + .05, .05, .04 * v, 700, { q: 2 }); },
+    // glue, gel pens, telephones and the rest of the scrapbook
+    paste(a, at, v){ Air.puff(a, at, .05, .32 * v, 460, { q: 1.1 }); Air.puff(a, at + .004, .03, .2 * v, 2700, { q: 1.4 }); Air.puff(a, at + .07, .11, .05 * v, 1700, { q: 1.2, to: 2600, rise: .05 }); },
+    scribble(a, at, v){ let t = at; const n = 4 + Math.floor(Math.random() * 6); for (let i = 0; i < n; i++){ const d = .035 + Math.random() * .085; Air.puff(a, t, d, .05 * v * (.6 + Math.random() * .6), 3000 + Math.random() * 1500, { q: 1.7, to: 3000 + Math.random() * 1800, rise: d * .35 }); t += d + .008 + (Math.random() < .2 ? .09 : 0); } },
+    roar(a, at, v){ Air.puff(a, at, 4.2, .24 * v, 1400, { kind: 'clap', q: .3, wet: .4 }); for (const [hz, to, q] of [[620, 900, 1.3], [1050, 1500, 1.6], [2100, 2700, 1.5]]) Air.puff(a, at + .03, 3.6, .05 * v, hz, { q, to, rise: .5, wet: .45 }); for (let i = 0; i < 9; i++){ const f = 880 + Math.random() * 700, d = .7 + Math.random() * .9; Air.note(a, at + .1 + Math.random() * 1.1, 0, d, { path: [[0, f * .8], [.16, f * 1.25], [d, f * 1.05]], type: 'triangle', vol: .0034 * v, vib: [6.4, 26], wet: 1, rise: .12 }); } },
+    skip(a, at, v){ for (let i = 0; i < 8; i++){ const t = at + i * .094; for (const f of [659, 988]) Air.note(a, t, f, .06, { type: 'sawtooth', lp: 2600, vol: .011 * v, rise: .002 }); Air.puff(a, t + .062, .008, .05 * v, 3600, { q: 1 }); } for (const r of [1, 1.5]) Air.note(a, at + .78, 0, .8, { path: [[0, 659 * r], [.3, 400 * r], [.76, 60 * r]], type: 'sawtooth', lp: 1900, vol: .015 * v }); },
+    ring(a, at, v){ for (const q of [0, .52]) for (let i = 0; i < 9; i++) Air.note(a, at + q + i * .042, i % 2 ? 1244 : 988, .05, { type: 'square', lp: 3400, vol: .017 * v, wet: .35, rise: .004 }); },
+    squeal(a, at, v){ for (let i = 0; i < 5; i++){ const f = 760 + i * 95 + Math.random() * 130, d = .6 + Math.random() * .5; Air.note(a, at + i * .07 + Math.random() * .05, 0, d, { path: [[0, f], [.14, f * 1.75], [.34, f * 1.6], [d, f * 1.25]], type: 'triangle', vol: .0075 * v, vib: [7, 34], wet: .6, rise: .05 }); } Air.puff(a, at + .15, 1.8, .13 * v, 1700, { kind: 'clap', q: .4, wet: .2 }); },
+    hangup(a, at, v){ Air.puff(a, at, .03, .09 * v, 1500, { q: 2 }); Air.puff(a, at + .05, .08, .1 * v, 420, { q: 1.4 }); Air.note(a, at + .03, 0, .12, { path: [[0, 210], [.1, 120]], type: 'triangle', vol: .05 * v }); for (let i = 0; i < 5; i++) for (const f of [480, 620]) Air.note(a, at + .5 + i * .5, f, .26, { vol: .013 * v, rise: .008 }); },
+    tada(a, at, v){ [784, 988, 1175, 1568, 1175, 1568].forEach((f, i) => { const t = at + [0, .08, .16, .24, .4, .48][i], d = i === 5 ? .7 : .09; Air.note(a, t, f, d, { type: 'square', lp: 3800, vol: .011 * v, wet: .3, rise: .003 }); Air.note(a, t, f / 2, d, { type: 'triangle', vol: .013 * v, rise: .003 }); }); },
+    shutter(a, at, v){ let t = at; for (let i = 0; i < 24; i++){ const e = Math.min(1, .35 + i * .05); Air.puff(a, t, .028, .09 * v * e, 1500 + (i % 3) * 420, { q: 3.2, wet: .25 }); Air.puff(a, t + .012, .03, .035 * v * e, 480, { q: 1.6 }); t += .075 - i * .0021; } Air.puff(a, t, .3, .13 * v, 300, { q: .7, to: 130, wet: .4 }); Air.note(a, t, 0, .3, { path: [[0, 120], [.24, 48]], vol: .055 * v }); for (let i = 0; i < 4; i++) Air.puff(a, t + .07 + i * .06, .03, .03 * v * (1 - i * .2), 2100, { q: 5, wet: .3 }); },
+    jam(a, at, v){ Air.note(a, at, 0, .09, { path: [[0, 420], [.07, 250]], type: 'triangle', vol: .045 * v, rise: .002 }); Air.puff(a, at, .025, .05 * v, 1900, { q: 2.4 }); },
+    unlock(a, at, v){ for (const [t, hz] of [[0, 2600], [.13, 1900], [.21, 3100]]) Air.puff(a, at + t, .022, .06 * v, hz, { q: 4 }); Air.note(a, at + .3, 0, .24, { path: [[0, 380], [.05, 980], [.22, 820]], type: 'triangle', vol: .02 * v }); [1319, 1661, 1976, 2637].forEach((f, i) => Air.note(a, at + .42 + i * .065, f, .8, { vol: .011 * v, wet: .7, rise: .003 })); },
+    slam(a, at, v){ Air.puff(a, at, .12, .05 * v, 700, { q: .8, to: 300, rise: .09 }); Air.note(a, at + .11, 0, .34, { path: [[0, 150], [.28, 42]], vol: .075 * v, rise: .004 }); Air.puff(a, at + .11, .22, .16 * v, 360, { q: .6, to: 150, wet: .3 }); for (let i = 0; i < 3; i++) Air.puff(a, at + .2 + i * .055, .02, .04 * v * (1 - i * .25), 2700, { q: 6 }); },
+    beep(a, at, v){ [1865, 2217, 1865].forEach((f, i) => Air.note(a, at + i * .1, f, .06, { type: 'square', lp: 4200, vol: .01 * v, rise: .002 })); },
+    // somebody goes online: seven digits, a long tone, and two machines being rude to each other
+    modem(a, at, v){ const L = [697, 770, 852, 941], H = [1209, 1336, 1477]; for (let i = 0; i < 7; i++){ const t = at + i * .1; Air.note(a, t, L[Math.floor(Math.random() * 4)], .07, { vol: .0042 * v }); Air.note(a, t, H[Math.floor(Math.random() * 3)], .07, { vol: .0042 * v }); } Air.note(a, at + 1.1, 2100, .6, { vol: .004 * v, lp: 3000 }); for (let i = 0; i < 16; i++) Air.note(a, at + 1.75 + i * .035, i % 2 ? 1180 : 980, .036, { type: 'triangle', vol: .005 * v, rise: .003 }); Air.puff(a, at + 2.35, .3, .016 * v, 1300, { q: 3, to: 2500 }); Air.puff(a, at + 2.62, 1.1, .013 * v, 1800, { q: .9, to: 2200, rise: .05 }); },
+    // the shutter and its flash, a little motor, a pen, a good shake while the picture comes up
+    sweep_scrapbook(a, at, v){
+      Air.puff(a, at + .05, .025, .11 * v, 2700, { q: 2.2 }); Air.puff(a, at + .1, .03, .08 * v, 1500, { q: 2 }); Air.note(a, at + .06, 0, 1.1, { path: [[0, 2600], [1, 7800]], vol: .0016 * v, rise: .1 });
+      Air.note(a, at + .16, 0, .42, { path: [[0, 120], [.07, 212], [.4, 200]], type: 'sawtooth', lp: 1300, vol: .022 * v, rise: .02 }); Air.puff(a, at + .16, .4, .03 * v, 2300, { q: 1.4, rise: .05 });
+      for (let i = 0, t = at + .5; i < 9; i++){ const d = .03 + Math.random() * .035; Air.puff(a, t, d, .045 * v, 3100 + Math.random() * 1500, { q: 1.7, rise: d * .3 }); t += d + .012; }
+      for (let i = 0; i < 8; i++) Air.puff(a, at + .94 + i * .077, .062, .11 * v * Math.sin(Math.PI * (i + 1) / 9), i % 2 ? 700 : 900, { q: .9, to: i % 2 ? 1100 : 600, rise: .02 });
+      Air.puff(a, at + 1.5, .62, .045 * v, 420, { q: .7, to: 1900, rise: .4, wet: .2 });
+    },
     sweep_classic(a, at, v){ Air.puff(a, at, .5, .05 * v, 700, { q: .6, to: 2400, rise: .3 }); Air.puff(a, at + .5, .6, .04 * v, 2200, { q: .6, to: 600, rise: .1 }); },
     sweep_deepsea(a, at, v){ Air.VOICES.splash(a, at, 1.2 * v); },
     sweep_space(a, at, v){ Air.note(a, at, 0, 1.1, { path: [[0, 60], [.45, 900], [1.1, 90]], type: 'sawtooth', lp: 900, vol: .035 * v, wet: .6, rise: .3 }); Air.puff(a, at, 1, .05 * v, 300, { q: .5, to: 5000, rise: .42 }); },

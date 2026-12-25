@@ -7,6 +7,7 @@
 // colour), little of the scenery touches them.
 // Words being typed (the builder's stage) are found in the hidden copy that
 // lies under every field (.echo) and look like the field.
+// Words cut out of paper (.cut) bring their own background: see lib/cuts.js.
 // Used as page.evaluate(words).
 module.exports = () => {
   const rgb = c => { const m = c.match(/-?[\d.]+/g); if (!m) return [0, 0, 0, 0]; const k = /^color\(/.test(c) ? 255 : 1; const v = m.map(Number); return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
@@ -23,7 +24,7 @@ module.exports = () => {
         if (e === scr) continue;
         const edge = c.filter.match(/drop-shadow\((rgba?\([^)]*\)|color\([^)]*\))/g);
         if (edge && edge.length > 1){ const h = rgb(edge[0].slice(12)); for (let i = 0; i < 3; i++) add[i] += h[i] * h[3] * .6 * thru; thru *= 1 - .6 * h[3]; }
-        if (c.backgroundImage !== 'none') thru = 0;
+        if (c.backgroundImage !== 'none' || e.classList.contains('cut')) thru = 0;
         for (let i = 0; i < 3; i++) add[i] += b[i] * b[3] * thru; thru *= 1 - b[3];
       }
       if (op < .2) continue;

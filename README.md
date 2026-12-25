@@ -37,7 +37,7 @@ one is refused. `tests/run.sh` checks everything, that included.
 - **Firebase's free Spark plan lets 100 devices in at once** (the big screen
   counts as one). For a bigger room, switch the Firebase project to the Blaze
   plan, which is paid by use and takes up to 200,000 per database.
-- A phone downloads the page and one theme once, 140 to 180 KB together, and
+- A phone downloads the page and one theme once, 140 to 200 KB together, and
   from then on about 2 KB per question.
 - Tried out with 5,000 pretend players logging in within a minute: the big
   screen showed all of them 0.3 seconds after the last one, and every answer

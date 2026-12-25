@@ -5,8 +5,8 @@
 # Usage: tests/run.sh [name ...]   (no names: run them all)
 # Tests run side by side, one per processor (at most 4; QD_JOBS=1 for one at
 # a time). The long ones that go through every theme are split into parts.
-# Tests that time something (how fast a tap is saved, when the music starts)
-# run on their own at the end.
+# Tests that time something (how fast a tap is saved, when the music starts,
+# whether the clock keeps time) run on their own at the end.
 cd "$(dirname "$0")"
 # this machine's own Chromium and Playwright, where they live outside the project
 [ -z "$QD_CHROMIUM" ] && [ -x /opt/pw-browsers/chromium ] && export QD_CHROMIUM=/opt/pw-browsers/chromium
@@ -15,7 +15,7 @@ mkdir -p out
 names=("$@"); [ ${#names[@]} -eq 0 ] && names=($(ls *.js | sed 's/\.js$//'))
 cpus=$(nproc 2>/dev/null || echo 2); jobs=${QD_JOBS:-$((cpus > 4 ? 4 : cpus))}
 themes=($(grep -m1 '^const THEMES = ' ../index.html | grep -o "'[a-z]*'" | tr -d "'"))
-TIMED=" switch music "
+TIMED=" switch music timer "
 
 one(){ # name, part, themes for this part (-: all)
   local start=$SECONDS list=$3; [ "$list" = - ] && list=

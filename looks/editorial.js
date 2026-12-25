@@ -682,7 +682,7 @@ LIVE.editorial = {
   update(w, dt){
     w.dtl = dt; this.travel(w, dt); this.count(w); w.age += dt; w.tk = w.calm ? 0 : Math.floor(w.t * 12) / 12; w.bq = Math.floor(w.beat * 6) / 6; w.boost = Math.max(0, w.boost - dt * .5); const sc = w.here, g = Living.game;
     if (this.asking()){ if (!sc.known) this.fresh(w, sc); for (const a of g.cast.values()) if (a.inn && !sc.known.has(a)) this.hear(w, sc, a); } if (g.phase === 'lobby') for (const a of g.cast.values()){ if (!w.met2) w.met2 = new Set(); if (!w.met2.has(a.id)){ w.met2.add(a.id); if (w.age > 1.2) this.report(w, 'join', a); if (sc.join) sc.join(a); } }
-    this.wire(w, dt); this.fly(w, dt); if (sc.tick) sc.tick(dt);
+    if (sc.tick) sc.tick(dt); this.wire(w, dt); this.fly(w, dt);
     if (w.party > .3 && w.rnd() < dt * 8) this.bit(w, { x: w.rnd() * w.W, y: -12, vy: 70 + w.rnd() * 60, vx: (w.rnd() - .5) * 70, g: 20, max: 6, s: 8 + w.rnd() * 8, r: w.rnd() * 6, vr: (w.rnd() - .5) * 5 });
   },
   // bits that fly: loose letters and signs out of the type case, and snippets of paper
