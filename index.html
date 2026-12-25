@@ -466,7 +466,8 @@ html[data-theme=editorial] #b-cover{max-width:min(1160px,max(74vw,900px))}
 /* the wall of looks: a poster for every theme, the chosen one in a frame
    whose rainbow keeps turning (a still one where motion is reduced) */
 .looks{width:100%;display:flex;flex-direction:column;gap:12px}
-.wall{display:grid;grid-template-columns:repeat(7,1fr);gap:11px}
+.wall{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:11px 5.5px}
+.lk{grid-column:span 2;margin-inline:2.75px}.lk:nth-child(9){grid-column:2/span 2}
 .lk{position:relative;aspect-ratio:16/10;padding:0;background:var(--k0,#223);border-radius:7px;box-shadow:0 5px 16px rgba(0,0,0,.4);transition:transform .16s}
 .lk img{position:absolute;inset:0;width:100%;height:100%;border-radius:7px;object-fit:cover;display:block}
 .lk b{position:absolute;inset:auto 0 0 0;padding:14px 6px 6px;font-size:.86rem;line-height:1.1;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 7px 7px}
@@ -571,7 +572,7 @@ html[data-theme=editorial] #b-cover{max-width:min(1160px,max(74vw,900px))}
 @media (max-width:1100px){.bmix{display:none}}
 @media (min-width:901px) and (max-width:1400px){html[data-theme=editorial] .faces{display:grid;gap:3px;flex:0 1 190px}html[data-theme=editorial] #s-setup .faces select{width:100%;min-height:27px;height:27px;padding-block:0;font-size:.86rem}}
 @media (max-width:900px){.bpaint{flex-wrap:wrap}.faces{flex:0 0 330px}}
-@media (max-width:900px){.wall{grid-template-columns:repeat(5,1fr)}.btools .bt span.w{display:none}.bwrite{grid-template-columns:1fr;overflow:auto;max-width:820px}.bsheet{overflow:visible}.bsheet .editor{min-height:46vh}}
+@media (max-width:900px){.wall{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.lk,.lk:nth-child(9){grid-column:auto;margin-inline:0}.btools .bt span.w{display:none}.bwrite{grid-template-columns:1fr;overflow:auto;max-width:820px}.bsheet{overflow:visible}.bsheet .editor{min-height:46vh}}
 /* on a phone the page scrolls; the first line of tools goes with it, and
    the row of questions stays at the bottom */
 @media (max-width:760px),(max-height:520px){
@@ -605,11 +606,11 @@ html[data-theme=editorial] #b-cover{max-width:min(1160px,max(74vw,900px))}
   .btools [data-dup],.btools [data-del]{order:1}
   .btools hr:first-of-type{display:block;order:2;flex:0 0 100%;height:1.5px;width:auto;margin:3px 0}
   #s-setup .btools .bt:not(.bkind,[data-dup],[data-del]){order:3;flex:1 1 auto;justify-content:center;padding:0 7px;font-size:.92rem}
-  .wall{grid-template-columns:repeat(3,1fr);gap:9px}
+  .wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 }
 /* a phone held sideways: one line of tools, and small posters */
 @media (max-width:380px){#s-setup .btools .bt:not(.bkind,[data-dup],[data-del]){padding:0 4px;font-size:.84rem}#s-setup .bhead .bt{padding:0 8px}.bgo .btn{padding:0 15px}}
-@media (max-height:520px) and (min-width:761px){.bhead{padding:3px 12px}.wall{grid-template-columns:repeat(7,1fr);gap:8px}}
+@media (max-height:520px) and (min-width:761px){.bhead{padding:3px 12px}.wall{gap:8px 4px}}
 @media (max-height:520px){.qcard{--u:.62px}.qc-t{font-size:.68rem;-webkit-line-clamp:2}.qc-a{display:none}}
 body:has(#s-setup.active) .snapbtn{display:none}
 @media (max-width:760px),(max-height:520px){body:has(#s-setup.active) .mutebtn{display:none}}
@@ -633,6 +634,7 @@ html[data-theme=winter] .qcard{--ql:42;--qt:16;--qr:19;--nx:11;--nw:26;--ny:18;-
 html[data-theme=deepsea] .qcard{--ql:45;--qt:15;--qr:15;--nx:13;--nw:27;--ny:16;--ns:18;--ax:18;--ay:17;--qc:#0c2b3c;--qn:var(--at)}
 html[data-theme=space] .qcard{--ql:47;--qt:14;--qr:15;--nx:12;--nw:26;--ny:16;--ns:18;--ax:18;--ay:16;--qc:#f3f5ff;--qn:var(--at)}
 html[data-theme=disco] .qcard{--ql:51;--qt:17;--qr:16;--nx:5;--nw:30;--ny:39;--ns:22;--ax:51;--ay:20;--qc:#2d1440;--qn:#3a1a4e}
+html[data-theme=scrapbook] .qcard{--n2:.8;--ql:43;--qt:16;--qr:12;--nx:8;--nw:28;--ny:16;--ns:19;--ax:43;--ay:13;--qc:#2b1030;--qn:var(--at)}
 html:is([data-theme=arcade],[data-theme=terminal]) .qc-a i{border-radius:0}
 html[data-theme=arcade] .qcover .qc-t{font-size:.76rem;line-height:1.1}
 html[data-theme=arcade] #s-setup.spread .qcover .qc-t{font-size:1.1rem}
@@ -1354,6 +1356,114 @@ html[data-theme=disco] .bigmark{background:rgba(18,5,31,.5);color:#fff4e6;box-sh
 html[data-theme=disco] .steps li{background:rgba(18,5,31,.86)}
 
 
+/* 2000s Scrapbook — everything on the page is glued in: words cut out of
+   magazines (see Letters and SKINS.scrapbook.glue), tape from the label
+   maker, stickers with a white rim, photos that hang a little crooked */
+html[data-theme=scrapbook]{--r-s:4px;--r-m:7px;--r-l:12px;--r-pill:4px;--ledge:none;font-synthesis-weight:none;
+  --lift:0 1px 1px rgba(60,0,50,.22),0 3px 7px rgba(60,0,50,.26);--elev-1:var(--lift);--elev-1h:0 2px 2px rgba(60,0,50,.2),0 7px 13px rgba(60,0,50,.3);--elev-2:0 2px 2px rgba(60,0,50,.18),0 10px 26px rgba(60,0,50,.28);--shadow:var(--elev-2);--card-ink:#2b1030;
+  --lime:color-mix(in srgb,var(--c4) 86%,#fff);--b0-ink:color-mix(in srgb,var(--c2) 62%,#3a0030);
+  --label:"Overpass Mono",ui-monospace,Menlo,"Roboto Mono",monospace;--pen:"Gochi Hand","Bradley Hand","Marker Felt","Comic Sans MS",cursive}
+html[data-theme=scrapbook] body{background:radial-gradient(circle,rgba(255,255,255,.5) 2px,transparent 2.6px) 0 0/24px 24px,var(--c1);background-attachment:fixed}
+/* a word, cut out: a slip of white paper, the print on it, the letters */
+.cut{display:inline-block;position:relative;isolation:isolate;white-space:nowrap;line-height:1;padding:.17em .26em .16em;margin:.05em -.02em;rotate:var(--r);translate:0 var(--y);font-size:calc(1em*var(--z,1)*var(--cz,1));letter-spacing:0;text-transform:none;text-shadow:none;color:var(--f);filter:drop-shadow(.02em .05em .035em rgba(50,0,45,.45))}
+.cut::before,.cut::after{content:"";position:absolute;inset:0;z-index:-1}
+.cut::before{background:#fffdf6;clip-path:var(--p)}
+.cut::after{background:linear-gradient(100deg,rgba(255,255,255,.2),rgba(255,255,255,0) 42%,rgba(40,0,50,.08)),var(--g);clip-path:var(--i)}
+.cut.one{padding-inline:.11em}
+.cutw{display:inline-block;max-width:100%}
+.glued>.grow>.echo{visibility:visible}
+.glued>.grow>textarea{color:transparent!important;caret-color:transparent}
+html[data-theme=scrapbook] :is(.qtext,.hero):not(.glued)>.grow{background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,0) 60%),#fffdf6;border-radius:2px;box-shadow:var(--lift);color:#2b1030}
+html[data-theme=scrapbook] #s-setup :is(.qtext,.hero)>.grow>*{padding-inline:.2em}
+.cut.run{display:inline;rotate:none;translate:none;white-space:normal;background:#fffdf6;padding:.08em .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cut.run::before,.cut.run::after{content:none}
+.glued{line-height:1.32!important;text-shadow:none!important;opacity:1!important}
+@media (max-width:600px){.cut{filter:none}.cut::before{background:linear-gradient(#fffdf6 88%,rgba(50,0,45,.4))}}
+
+/* everybody's words, cut out and stuck on */
+html[data-theme=scrapbook] .wc-w{opacity:1!important}
+html[data-theme=scrapbook] .wc-w i{background:linear-gradient(100deg,rgba(255,255,255,.4),rgba(255,255,255,0) 42%,rgba(40,0,50,.07)),var(--slip,#fffdf6);padding:.05em .2em .07em;text-shadow:none;box-shadow:0 1px 1px rgba(60,0,50,.3),0 3px 7px rgba(60,0,50,.3);rotate:-1.2deg}
+html[data-theme=scrapbook] .wc-w:nth-child(2n) i{rotate:1.4deg}
+html[data-theme=scrapbook] .wc-w:nth-child(4n+2){color:#1b1020!important;--slip:#ffd93f}
+html[data-theme=scrapbook] .wc-w:nth-child(5n+3){color:#fff!important;--slip:#1d1522}
+html[data-theme=scrapbook] .wc-w:nth-child(7n+4){color:#2b1030!important;--slip:#ffc6e0}
+html[data-theme=scrapbook] .wc-w:nth-child(7n+6){color:#1b1020!important;--slip:var(--lime)}
+
+/* tape from the label maker */
+html[data-theme=scrapbook] :is(.pill,.demo-pill){--tape:#221a29;border:0;border-radius:2px;color:#fff;font-family:var(--label);font-weight:700;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:none;
+  background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.1) 13%,rgba(255,255,255,0) 40%,rgba(0,0,0,.2) 88%,rgba(0,0,0,.42)),var(--tape);
+  text-shadow:0 0 1px rgba(255,255,255,.7),0 1px 1px rgba(0,0,0,.7),0 -1px 1px rgba(0,0,0,.5);box-shadow:0 1px 1px rgba(60,0,50,.3),0 3px 6px rgba(60,0,50,.26)}
+html[data-theme=scrapbook] .pill{font-size:.84rem;padding:7px 14px 6px}
+html[data-theme=scrapbook] .pill :is(b,strong){font-weight:700;color:#ffe45c}
+/* stickers: glossy, with a white rim */
+html[data-theme=scrapbook] .btn{border:3px solid #fff;border-radius:14px;font-family:var(--font-display);font-weight:400;letter-spacing:.01em;color:var(--t0);background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.1) 9%,rgba(255,255,255,0) 40%,rgba(60,0,60,.16)),var(--c2);box-shadow:0 1px 2px rgba(60,0,50,.4),0 4px 9px rgba(60,0,50,.28)}
+html[data-theme=scrapbook] .btn.ghost{color:#2b1030;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.2) 42%,rgba(255,255,255,0) 44%),#ffd9ee;border:3px solid #fff}
+html[data-theme=scrapbook] .btn:active{transform:translateY(2px) rotate(-.6deg);box-shadow:0 1px 2px rgba(60,0,50,.4)}
+html[data-theme=scrapbook] .btn:disabled{opacity:1;filter:grayscale(1);color:#4b4450;background:#d8d2da}
+html[data-theme=scrapbook] .chip{border:0;border-radius:5px;background:linear-gradient(90deg,var(--c3) 0 7px,#fff 7px);color:#2b1030;box-shadow:0 1px 1px rgba(60,0,50,.25),0 2px 5px rgba(60,0,50,.22);rotate:-.7deg}
+html[data-theme=scrapbook] .chip:nth-child(3n+1){background:linear-gradient(90deg,var(--c2) 0 7px,#fff 7px);rotate:.8deg}
+html[data-theme=scrapbook] .chip:nth-child(3n+2){background:linear-gradient(90deg,var(--c4) 0 7px,#fff 7px);rotate:.1deg}
+/* photos and paper, held by tape */
+html[data-theme=scrapbook] :is(.qrcard,.demo,.guessbox){position:relative}
+html[data-theme=scrapbook] :is(.qrcard,.demo)::before{content:"";position:absolute;left:50%;top:-13px;width:104px;height:26px;margin-left:-52px;rotate:-2.4deg;opacity:.9;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0) 40%,rgba(0,0,0,.06)),repeating-linear-gradient(45deg,var(--c4) 0 7px,#fff 7px 14px);
+  clip-path:polygon(0 0,100% 0,98.5% 17%,100% 33%,98.5% 50%,100% 67%,98.5% 83%,100% 100%,0 100%,1.5% 83%,0 67%,1.5% 50%,0 33%,1.5% 17%)}
+html[data-theme=scrapbook] .qrcard{border-radius:3px;rotate:-1.1deg;padding:15px 15px 8px;background:linear-gradient(135deg,#fff,#f7f2f4);box-shadow:0 1px 2px rgba(60,0,50,.3),0 9px 22px rgba(60,0,50,.3)}
+html[data-theme=scrapbook] .demo{border:0;border-radius:3px;color:#2b1030;rotate:.5deg;background:linear-gradient(90deg,transparent 33px,rgba(245,38,142,.42) 33px 34.5px,transparent 34.5px),repeating-linear-gradient(#fffefb 0 25px,#cfe3fb 25px 26px);box-shadow:0 1px 2px rgba(60,0,50,.3),0 9px 24px rgba(60,0,50,.3)}
+html[data-theme=scrapbook] .demo-text{color:#2b1030}
+html[data-theme=scrapbook] .demo-bar{background:#fff;box-shadow:inset 0 0 0 1px rgba(60,0,50,.2)}
+html[data-theme=scrapbook] .card{background:linear-gradient(90deg,transparent 15px,rgba(245,38,142,.3) 15px 16.5px,transparent 16.5px),#fffdfa;border-radius:5px}
+html[data-theme=scrapbook] .roomcode{background:none;box-shadow:none;border:0;padding:0;color:#2b1030;letter-spacing:0}
+html[data-theme=scrapbook] .roomcode.glued{line-height:1.12!important}
+html[data-theme=scrapbook] .roomcode .cut{padding-block:.07em .08em}
+/* (the whole code to scan has to fit on a small projector) */
+html[data-theme=scrapbook] #s-hlobby .center.stack{gap:14px!important}
+html[data-theme=scrapbook] #hlobby-title{font-size:clamp(1.8rem,5vw,3.1rem)!important;margin-block:-6px -4px}
+html[data-theme=scrapbook] .joinurl{background:#fffdf6;color:#2b1030;border-radius:2px;font-family:var(--label);box-shadow:var(--lift)}
+html[data-theme=scrapbook] .steps li{background:#fff3a8;color:#2b1030;border-radius:2px;box-shadow:var(--lift);rotate:-.8deg}
+html[data-theme=scrapbook] .steps li:nth-child(2){background:#ffd0e6;rotate:.7deg}
+html[data-theme=scrapbook] .steps li:nth-child(3){background:#cdeaff;rotate:-.3deg}
+html[data-theme=scrapbook] .steps li span{background:#2b1030;color:#fff}
+/* a tube of glitter gel, and the seconds on a price sticker */
+html[data-theme=scrapbook] .timerbar{height:19px;padding:3px;border-radius:12px;overflow:hidden;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.5) 40%,rgba(230,215,240,.85));box-shadow:inset 0 0 0 1px rgba(60,0,50,.28),0 2px 5px rgba(60,0,50,.25)}
+html[data-theme=scrapbook] .timerbar>div{border-radius:9px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 60%,rgba(60,0,50,.22)),radial-gradient(circle,rgba(255,255,255,.95) .7px,transparent 1.3px) 0 0/9px 7px,radial-gradient(circle,rgba(255,236,120,.95) .8px,transparent 1.4px) 4px 3px/13px 9px,var(--c2)}
+html[data-theme=scrapbook] .timerbar.low>div{background-color:#ff3b30}
+html[data-theme=scrapbook] .timernum{color:#2b1030;background:var(--lime);border:3px solid #fff;border-radius:999px;padding:.12em .42em;min-width:2.6ch;rotate:-3deg;line-height:1.05;box-shadow:0 1px 2px rgba(60,0,50,.35),0 4px 8px rgba(60,0,50,.25);text-shadow:none}
+html[data-theme=scrapbook] .timernum.low{color:#fff;background:#d3102f}
+/* after the reveal: letters that bring their own paper need less size to be as big, and the vote columns want their place */
+html[data-theme=scrapbook] .ansbig-t{--cz:.8;line-height:.95}
+html[data-theme=scrapbook] .vccount{filter:none;align-self:center;background:#fffdf6;color:#2b1030;padding:0 .36em;border-radius:3px;rotate:-2deg;box-shadow:var(--lift)}
+html[data-theme=scrapbook] .vccol:nth-child(even) .vccount{rotate:2.5deg}
+html[data-theme=scrapbook] .ansbig-t .ic{width:.58em;height:.58em}
+html[data-theme=scrapbook] .revealed .qtext{--cz:.86}
+html[data-theme=scrapbook] .revealed .timernum{font-size:1.9rem}
+html[data-theme=scrapbook] .bigmark{background:#fff;color:#2b1030;box-shadow:0 0 0 5px #fff,0 5px 14px rgba(60,0,50,.4)}
+html[data-theme=scrapbook] .bigmark.good{background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0) 50%),var(--c4);color:var(--t2,#2b1030)}
+html[data-theme=scrapbook] .anschip{border:3px solid #fff;border-radius:6px;rotate:-1.2deg;box-shadow:var(--elev-1h)}
+html[data-theme=scrapbook] .x2badge{border:3px solid #fff;border-radius:999px;color:#2b1030;background:linear-gradient(100deg,#ffd1ec,#c5f0ff 18%,#e9ffc6 34%,#fff4b8 50%,#ffc9e6 66%,#d5d1ff 82%,#c5f0ff);background-size:200% 100%;box-shadow:0 2px 3px rgba(60,0,50,.35),0 6px 14px rgba(60,0,50,.28)}
+/* the leaderboard: a pile of CDs, seen from their spines */
+html[data-theme=scrapbook] .boardrow{border:0;border-radius:3px;color:#2b1030;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0) 16%,rgba(255,255,255,0) 82%,rgba(60,0,50,.16)),linear-gradient(90deg,rgba(60,0,50,.28) 0 2px,rgba(255,255,255,.55) 2px 13px,rgba(60,0,50,.22) 13px 14px,transparent 14px),#fff7fb;box-shadow:inset 0 0 0 1px rgba(60,0,50,.2),0 1px 2px rgba(60,0,50,.3),0 4px 8px rgba(60,0,50,.22)}
+html[data-theme=scrapbook] .boardrow:nth-child(3n+1){background-color:color-mix(in srgb,var(--c2) 26%,#fff)}
+html[data-theme=scrapbook] .boardrow:nth-child(3n+2){background-color:color-mix(in srgb,var(--c3) 28%,#fff)}
+html[data-theme=scrapbook] .boardrow:nth-child(3n){background-color:color-mix(in srgb,var(--c4) 42%,#fff)}
+html[data-theme=scrapbook] .boardrow .rank{color:#2b1030}
+html[data-theme=scrapbook] .guessbox input{background:repeating-linear-gradient(#fffefb 0 25px,#cfe3fb 25px 26px);border-radius:4px;color:#2b1030}
+html[data-theme=scrapbook] :is(#react-bar,#react-bar2) button{background:none;border:0;box-shadow:none;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 2px 1.6px rgba(50,0,45,.5))}
+html[data-theme=scrapbook] :is(#react-bar,#react-bar2) button:nth-child(odd){rotate:-7deg}
+html[data-theme=scrapbook] :is(#react-bar,#react-bar2) button:nth-child(even){rotate:6deg}
+html[data-theme=scrapbook] .answers .answer{animation-name:stuck}
+@keyframes stuck{from{opacity:0;transform:translateY(-26px) rotate(3deg) scale(1.12)}60%{opacity:1;transform:rotate(-.6deg) scale(.985)}}
+html[data-theme=scrapbook] .cut{animation:glued .32s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--n,0)*38ms)}
+@keyframes glued{from{opacity:0;scale:1.5}}
+@media (prefers-reduced-motion:reduce){html[data-theme=scrapbook] .cut{animation:none}}
+/* every guess on a sheet of squared paper, along a plastic ruler */
+html[data-theme=scrapbook] .scatter{color:#2b1030;--ink:#2b1030;border-radius:3px;background:repeating-linear-gradient(90deg,#bfe0f6 0 1px,transparent 1px 22px),repeating-linear-gradient(#bfe0f6 0 1px,transparent 1px 22px),#fffefb;box-shadow:0 1px 0 #fff inset,0 6px 14px rgba(43,16,48,.34)}
+html[data-theme=scrapbook] .scatter::after{left:0;right:0;bottom:0;height:17px;opacity:1;border-radius:0;background:repeating-linear-gradient(90deg,rgba(43,16,48,.62) 0 1px,transparent 1px 9px) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,rgba(43,16,48,.8) 0 1.5px,transparent 1.5px 45px) 0 0/100% 10px no-repeat,linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0) 22% 78%,rgba(255,255,255,.4)),rgba(214,255,63,.86);box-shadow:0 -1px 3px rgba(43,16,48,.25)}
+html[data-theme=scrapbook] :is(.starget,.srange) span{background:#c40c66;color:#fff;padding:2px 9px 3px;border-radius:2px;rotate:-2deg;box-shadow:0 2px 5px rgba(43,16,48,.35)}
+html[data-theme=scrapbook] .starget{background:#ec0f7d;width:4px;margin-left:-2px;opacity:1}
+html[data-theme=scrapbook] .srange{background:rgba(214,255,63,.42);border-color:#ec0f7d}
+
+
 /* ▼ OBJECTS */
 /* ── Painted objects ──────────────────────────────────────────────────────
    Answers, the reveal and the podium are things from each theme's world,
@@ -1536,6 +1646,18 @@ html[data-theme=doodle] .vccol.win{--rise:28px}
 html[data-theme=winter] .vccol.win{--rise:34px}
 html[data-theme=deepsea] .vccol.win{--rise:32px}
 html[data-theme=classic] .vccol.win{--rise:20px}
+
+html[data-theme=scrapbook]{--fit:34px;--fit-s:22px;--in:2px}
+html[data-theme=scrapbook] .answers{gap:17px 18px}
+html[data-theme=scrapbook] .answers.many{gap:13px}
+html[data-theme=scrapbook] .answer:not(.many *,.demo *){padding-left:74px}
+html[data-theme=scrapbook] .answer.dim{color:#2f2a33}
+html[data-theme=scrapbook] .answer .dist{bottom:16px}
+html[data-theme=scrapbook] .answers.many .answer .dist{bottom:10px}
+html[data-theme=scrapbook] .ansbig{--padt:17px;--pads:52px;--padb:33px;gap:3px}
+html[data-theme=scrapbook] .revealed:has(.votebox) .ansbig{padding-block:14px 31px}
+html[data-theme=scrapbook] .pbar{padding-inline:12%}
+html[data-theme=scrapbook] :is(.pname,.pscore){color:#2b1030}
 /* ▲ OBJECTS */
 
 /* The painted scenes are busy, so see-through buttons and pills lying on
@@ -1746,6 +1868,7 @@ html[data-theme=disco] .tapwrap{border:6px solid var(--c2);border-radius:22px;bo
           <option value="deepsea">Under the Sea</option>
           <option value="space">Outer Space</option>
           <option value="disco">Disco Night</option>
+          <option value="scrapbook">2000s Scrapbook</option>
         </select>
         <div class="bpaint">
           <button type="button" class="bt" id="btn-random" title="A random theme with random colours and fonts">Surprise me</button>
@@ -2065,7 +2188,7 @@ const Pack = {
   V: {
 /* ▼ PACK */
     'band.js': 'zykNEJp/zMjlz70zLN+70fnSeNuZCyxRVKwz002x2vI=',
-    'big.js': '6ZpzPFzlXn82TdOKk7TGtWx0IWCovNHgZR4FwvX3fJ4=',
+    'big.js': 'apjkYQzM70T4sW/QCUGgDDBQ+x5vFnJf/5LkYFABebo=',
     'looks/arcade.big.js': 'FcHntUpgXD6jMEEORVK2vAFf8VToISb/397BYWDJSzA=',
     'looks/arcade.js': 'Ab2JQGt9QvHza2z51B62VOFKCSwb5ksNDQbXFVdhu3Q=',
     'looks/blueprint.big.js': 'E6K53M+Da+P09fwa6vx6wALF7N+ZB4Kw1FlDz5/SZEc=',
@@ -2073,19 +2196,21 @@ const Pack = {
     'looks/brutalist.big.js': 'ne/6tzQzF4kZ6Y6dSuXUapPLpEMdlgIYBOvSvEPe8zA=',
     'looks/brutalist.js': 'J3zbgXm2av4I8IXEljJh0WWl67AtB6RfPRtBntk0c1s=',
     'looks/candy.big.js': 'bz3I5vnqZviXCGUx8tJFrMaVXWqtalIqxGNY1pKfgUU=',
-    'looks/candy.js': 'S0CH9Cup/NsJpemUbouzm6b9KRBEQxHjSYoxEsPKkTY=',
+    'looks/candy.js': 'iAgFESH2IzItmPJUESLXgwe8bmADUYWyIRQc/79Zlyw=',
     'looks/classic.big.js': '0BECy/2v9C8ZzEU5NIEqShNz+52Yzdfkl6UAhNL9c0A=',
-    'looks/classic.js': 'RsK0P7JyHuThjxIzxiecm/KpYaEgLKDWaMMAWs1r94k=',
+    'looks/classic.js': 'G3yNeWL8cjO9Mm7C49DS9SQnNmYTPTYSD3SesmhfEbY=',
     'looks/deepsea.big.js': '8xPKKjFi+nCaCXna6u6mtURH2xFdPfNZQs8Jtfe6lwQ=',
     'looks/deepsea.js': '4T+lDS/dl8np7njlkfrVAHbDUezpDWCwpvb9/5AKqcM=',
     'looks/disco.big.js': 'abK9bhm6T5Uo9CnUGGVasq7uj1X9B5vLSnJtP9X/NCo=',
-    'looks/disco.js': '6i4ZVZpEZ0t52YoZDmmxd7jItyu/n+1BRLtus+qwI4s=',
+    'looks/disco.js': '/xaM1RTDbeCRvjg+f2H/xm0Yirgr0iVsjAT1WFKPFkA=',
     'looks/doodle.big.js': 'gDHeDNro33K77ymce+fyFag86b+X8y/3NtNQU1E6S5s=',
     'looks/doodle.js': 'dOX9UQQa7xtcr6D/xXXOufTTTDehxzlnbEQxCeopTRQ=',
     'looks/editorial.big.js': 'blm1eJ2HvgNdfsyW3bv29EFd/sP7AHE21wyJO3oV87U=',
-    'looks/editorial.js': 'rgEYF7qizmIdRtr3dpX+PGmsCTyU/NdbCdHYxWgTzog=',
+    'looks/editorial.js': 'ovBOsiWICJvytfdDuZfvzKGbv13DaVX9DfjQFgjDax0=',
     'looks/noir.big.js': 'G26DFniGowFfN8E8nUC5bcek/XNRyHK9cSCfNFjKbD0=',
-    'looks/noir.js': '+JjNTgde2afWtPDRbKGjtWpYeHJVoel738PPJez4Yqc=',
+    'looks/noir.js': 'OoS5EJimYNH/d/nS8pXOnBhlqyPElpSDuNQHnKZDtfw=',
+    'looks/scrapbook.big.js': 'hw9pQDgHyI3GtcUmbv8K7jKXi9C+GrQ54kbjQ/+uT9U=',
+    'looks/scrapbook.js': 'nvlLsxO1ccTWLwsEVKSegpY25L3MMeV9zwQUsBctpoY=',
     'looks/space.big.js': 'ejWTMjDY3jXmhtLNlOUF2NzpG4AODBiyRhcNYMdLE0Y=',
     'looks/space.js': 'r81RGGicHO2/fl1ixFiZhcRNiKQcdFKy6YusV/gD4ys=',
     'looks/spooky.big.js': 'sAG8IPTXSNttTr4/dSjclVGwjfjVBHtzjrQxezLhOUo=',
@@ -2615,14 +2740,15 @@ const THEME_COLORS = {
   winter:    ['#13284A','#F4C04E','#C42F3E','#2E9E6E'],
   deepsea:   ['#06395A','#3FE0C5','#FF7A5C','#FFD45E'],
   space:     ['#0D1033','#FF8A3D','#8E7BFF','#3FD8C2'],
-  disco:     ['#24103F','#FFB627','#FF4D9D','#16D1C1']
+  disco:     ['#24103F','#FFB627','#FF4D9D','#16D1C1'],
+  scrapbook: ['#F4DBFF','#DF107A','#35B6F4','#C9F23C']
 };
 const DEFAULT_COLORS = THEME_COLORS.classic;
 
 /* Structural skins (see the THEMES CSS block). Colors and fonts from the
    pickers keep applying inside every theme. Whitelist-validated because
    the name travels through the database to players. */
-const THEMES = ['classic','editorial','doodle','brutalist','blueprint','noir','arcade','terminal','candy','spooky','winter','deepsea','space','disco'];
+const THEMES = ['classic','editorial','doodle','brutalist','blueprint','noir','arcade','terminal','candy','spooky','winter','deepsea','space','disco','scrapbook'];
 /* Retired themes: rooms, links and saved choices that still name one get
    the closest current theme instead of falling back to classic. */
 const THEME_ALIASES = { nintendo:'arcade', aurora:'noir', vapor:'arcade', stadium:'classic', western:'editorial' };
@@ -2635,7 +2761,7 @@ const THEME_INK = {
   arcade: '#f2f6ff', doodle: '#1f2a44', editorial: '#111111', candy: '#3d3354',
   spooky: '#f2e9d8', blueprint: '#eaf3ff', noir: '#f5f5f5',
   winter: '#f6f2ea', deepsea: '#eafbff', space: '#eef0ff', disco: '#fff4e6',
-  brutalist: '#000000'
+  brutalist: '#000000', scrapbook: '#2b1030'
 };
 /* Every theme but Classic is drawn for a dark stage or a light one: its
    ink, scenery, tiles and glows all assume it. A background from the
@@ -2662,6 +2788,7 @@ function applyLook(colors, theme){
   applyTheme(c);
   currentTheme = theme;
   document.documentElement.dataset.theme = theme;
+  if (loadFonts.names && (KIT_FONTS[theme] || loadFonts.kit)) loadFonts(loadFonts.names);   // its other typefaces come and go with it
   // Themes with fixed-brightness backgrounds need their own ink color —
   // it must be set here because applyTheme wrote --ink as an inline style.
   const r = document.documentElement.style;
@@ -2801,7 +2928,7 @@ const STAGE_WORDS = '.screen.active :is(.qtext,.hero,h1.display,h2.display,.drum
 const FRONT_BOXES = '.screen.active :is(.btn,.pill,.roomcode,.chip,.anschip,.badge-online,.logo,.count-badge,.x2badge,.peekdot,.tapwrap,.qimg,.guessbox,.steps li,.bar,.bigmark,.racetrack,.pcol,.votebox,.vccol,input,select)';
 const FRONT_LINES = '.screen.active :is(.qtext,.hero,h1,h2,p,.drum,.timernum,.points-pop,.pulse,.answer>span:not(.shape),.ansbig-t,.ansbig-sub,.boardrow>*,.demo,label)';
 // Small print lying loose on the scenery: it gets a soft patch of plain stage behind it
-const PRINT = '.screen.active :is(p,.small,.pname,.pscore,.count-badge,.timernum,.row>span:not([class]))', BOXED = '.card,.qrcard,.answer,.ansbig,.boardrow,.btn,.chip,.pill,.guessbox,.racetrack,.roomcode,.anschip';
+const PRINT = '.screen.active :is(p,.small,.pname,.pscore,.count-badge,.timernum,.row>span:not([class]),.bor>span:not([class]))', BOXED = '.card,.qrcard,.answer,.ansbig,.boardrow,.btn,.chip,.pill,.racetrack,.roomcode,.anschip';
 // Things with a body that the players step aside for
 const SOLID = '.screen.active :is(.qrcard,.answer,.ansbig,.boardrow,.card,.demo)';
 // The screens that get scenery in front of them. Pages for typing don't.
@@ -2818,7 +2945,7 @@ const Places = {
     return this.LAST && g.n > 1 && g.q >= g.n - 1 ? this.LAST : this.TOUR[g.q % this.TOUR.length];
   },
   // call it from layout()
-  settle(w){ const name = w.here ? w.here.name : this.where(Living.game); w.charts = new Map(); w.jobs = []; w.here = w.dip = null; this.go(w, name); },
+  settle(w){ const name = w.dip ? w.dip.to.name : w.here ? w.here.name : this.where(Living.game); w.charts = new Map(); w.jobs = []; w.here = w.dip = null; this.go(w, name); },
   phase(w, what){
     const g = Living.game; this.go(w, this.where(g));
     if (what === 'open') this.chart(w, this.where(g.q >= g.n - 1 ? { phase: 'win' } : { phase: 'read', q: g.q + 1, n: g.n }));
@@ -2872,7 +2999,7 @@ const Living = {
     w.onvis = () => document.hidden ? this.pause() : this.play();
     w.onptr = e => { if (e.pointerType !== 'touch') this.ptr = [e.clientX / w.W * 2 - 1, e.clientY / w.H * 2 - 1]; };
     // lettering painted into the scenery is painted again when its typeface has arrived
-    w.onfont = e => { if (mod.FONT && [...(e.fontfaces || [])].some(f => f.family.replace(/["']/g, '') === mod.FONT)) this.recolor(); };
+    w.onfont = e => { const own = [].concat(mod.FONT || []); if ([...(e.fontfaces || [])].some(f => own.includes(f.family.replace(/["']/g, '')))) this.recolor(); };
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', w.onfont);
     addEventListener('resize', w.onresize);
     addEventListener('pointermove', w.onptr, { passive: true });
@@ -2941,7 +3068,7 @@ const Living = {
   // something painted once per look and stamped after that: draw(g) works in
   // W×H units, and the picture is kept until the colours change
   sprite(key, W, H, draw, k = 2){
-    const w = this.w, S = w.spr || (w.spr = {});
+    const w = this.w || this.none || (this.none = {}), S = w.spr || (w.spr = {});
     if (!S[key]){ const [cv, g] = layer(null, W, H, k); g.k = k; draw(g, W, H); S[key] = cv; }
     return S[key];
   },
@@ -2976,9 +3103,12 @@ const Living = {
     for (const b of lines){ const W = b.r - b.l, H = b.b - b.t; c.drawImage(cv, b.l - W * .3, b.t - H * .55, W * 1.6, H * 2.1); }
     c.globalAlpha = 1;
   },
+  // (a look with slips of paper to write on puts one under every line that has nothing of its own)
+  papered(el){ if (el.classList.contains('glued')) return true; const s = getComputedStyle(el); return s.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor); },
+  slips(){ const w = this.w, c = w.ctx; c.setTransform(w.dpr, 0, 0, w.dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const same = (a, p) => p.l < a.r && p.r > a.l && Math.min(a.b, p.b) - Math.max(a.t, p.t) > .6 * Math.min(a.b - a.t, p.b - p.t); for (const b of [...w.clear.filter(b => !b.own).map(b => ({ l: b.l + 6, r: b.r - 6, t: b.t + 8, b: b.b - 8 })).filter(b => !w.print.some(p => same(b, p))), ...w.print]) w.mod.backing(w, c, b); },
   // the same for small print, each line on a strip with soft ends
   strips(col, a){
-    const w = this.w, c = w.ctx; if (!w.print.length) return;
+    const w = this.w, c = w.ctx; if (w.mod.backing) return this.slips(); if (!w.print.length) return;
     const cv = this.sprite('strip' + col.map(Math.round), 96, 48, g => { g.shadowColor = rgba(col); g.shadowBlur = 13; g.shadowOffsetX = 200; g.fillStyle = '#000'; g.beginPath(); g.roundRect(-200 + 18, 15, 60, 18, 8); g.fill(); g.fill(); }, 1);
     c.setTransform(w.dpr, 0, 0, w.dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = a;
     for (const b of w.print){ const h = (b.b - b.t) * 2.5, y = (b.t + b.b - h) / 2, e = h * .75, x0 = b.l - h * .4, x1 = b.r + h * .4, m = Math.max(0, x1 - x0 - e * 2); c.drawImage(cv, 0, 0, 36, 48, x0, y, e, h); if (m) c.drawImage(cv, 36, 0, 24, 48, x0 + e - .3, y, m + .6, h); c.drawImage(cv, 60, 0, 36, 48, x0 + e + m, y, e, h); }
@@ -3014,7 +3144,7 @@ const Living = {
       }
       for (const id of [...g.cast.keys()]) if (!list[id]) g.cast.delete(id);
       let top = null; for (const a of g.cast.values()) if (a.score > 0 && (!top || a.score > top.score)) top = a;
-      g.lead = top ? top.id : '';
+      if (top || g.phase !== 'win') g.lead = top ? top.id : '';
       g.dirty = true;
       return;
     }
@@ -3039,7 +3169,11 @@ const Living = {
       for (const a of g.cast.values()){ a.mood = !right ? .6 : right.has(a.id) ? 1 : -1; a.moodFor = 3; a.inn = false; }
       if (w) w.cam.shake = 1;
     }
-    if (what === 'win') for (const a of g.cast.values()){ a.mood = 1; a.moodFor = 9; }
+    if (what === 'win'){
+      // (when nobody has a single point, the first place is still somebody's)
+      const one = document.getElementById('pcol-1'); if (!g.lead && one && g.cast.has(one.dataset.id)) g.lead = one.dataset.id;
+      for (const a of g.cast.values()){ a.mood = 1; a.moodFor = 9; }
+    }
     if (what === 'idle'){ g.cast.clear(); g.host = false; }
     this.hook('phase', what);
     if (w && w.calm) for (const ms of [80, 900]) setTimeout(() => { if (this.w === w) this.still(); }, ms);
@@ -3091,23 +3225,30 @@ const Living = {
   // And everything that has to stay readable from in front.
   zones(){
     const w = this.w, out = [], safe = [];
-    const lines = (el, f) => { const range = document.createRange(); range.selectNodeContents(el.querySelector('.echo') || el); for (const r of range.getClientRects()) if (r.width >= 3 && r.height >= 3 && r.bottom >= 0 && r.top <= w.H) f(r); };
+    const lines = (el, f) => {
+      let run = null; const put = r => { if (r.width >= 3 && r.height >= 3 && r.bottom >= 0 && r.top <= w.H) f(r); };
+      // (words glued in one by one: the line they make)
+      if (el.classList.contains('glued')){ for (const k of el.querySelectorAll('.cut')){ const r = k.getBoundingClientRect(); if (run && r.top < run.bottom - run.height * .45 && r.bottom > run.top + run.height * .45){ const l = Math.min(run.left, r.left), t = Math.min(run.top, r.top); run = new DOMRect(l, t, Math.max(run.right, r.right) - l, Math.max(run.bottom, r.bottom) - t); } else { if (run) put(run); run = r; } } if (run) put(run); return; }
+      const range = document.createRange(); range.selectNodeContents(el.querySelector('.echo') || el); for (const r of range.getClientRects()) put(r);
+    };
     const shown = el => el.offsetParent && getComputedStyle(el).visibility !== 'hidden';
     for (const el of document.querySelectorAll(STAGE_WORDS)){
       if (el.closest('.card') || !el.offsetParent) continue;
-      lines(el, r => out.push({ l: r.left - 16, r: r.right + 16, t: r.top - 14, b: r.bottom + 14 }));
+      const own = w.mod.backing && this.papered(el); lines(el, r => out.push({ l: r.left - 16, r: r.right + 16, t: r.top - 14, b: r.bottom + 14, own }));
     }
     if (this.fronted()){
       for (const el of document.querySelectorAll(FRONT_BOXES)) if (shown(el)){ const r = el.getBoundingClientRect(); if (r.width > 3 && r.bottom > 0 && r.top < w.H) safe.push({ l: r.left - 4, r: r.right + 4, t: r.top - 4, b: r.bottom + 4 }); }
       for (const el of document.querySelectorAll(FRONT_LINES)) if (shown(el)) lines(el, r => safe.push({ l: r.left - 7, r: r.right + 7, t: r.top - 5, b: r.bottom + 5 }));
     }
     w.print = [];
-    for (const el of document.querySelectorAll(PRINT)) if (shown(el) && !el.closest(BOXED)){
+    for (const el of document.querySelectorAll(PRINT)) if (shown(el) && !el.closest(BOXED) && !(w.mod.backing && this.papered(el))){
       let last = null;       // a line in several pieces (bold words, keys) gets one strip
       lines(el, r => { if (r.height >= 72) return; if (last && r.top < last.b - 4 && r.bottom > last.t + 4){ last.l = Math.min(last.l, r.left - 6); last.r = Math.max(last.r, r.right + 6); last.t = Math.min(last.t, r.top - 2); last.b = Math.max(last.b, r.bottom + 2); } else w.print.push(last = { l: r.left - 6, r: r.right + 6, t: r.top - 2, b: r.bottom + 2 }); });
     }
     // (in the builder the question stands higher than in a game, over other parts of the scene)
-    w.desk = !!document.querySelector('#s-setup.active'); w.clear = out; w.safe = safe; w.zonesAt = w.T; w.solid = safe.slice(); { const el = document.querySelector('.screen.active .votechart:not(:empty)'), r = el && el.offsetParent && el.getBoundingClientRect(); w.floor = r ? r.bottom : 0; }
+    w.desk = !!document.querySelector('#s-setup.active'); w.clear = out; w.safe = safe; w.zonesAt = w.T; w.solid = safe.slice(); 
+    // (where the row of players has to stay under after the reveal: the vote chart, or the last answers)
+    { let f = 0; for (const el of document.querySelectorAll('.screen.active :is(.votechart:not(:empty),.answers>.answer)')) if (el.offsetParent) f = Math.max(f, el.getBoundingClientRect().bottom); w.floor = f < w.H * .92 ? f : 0; }
     if (this.fronted()) for (const el of document.querySelectorAll(SOLID)) if (el.offsetParent){ const r = el.getBoundingClientRect(); if (r.width > 3 && r.bottom > w.H * .7 && r.top < w.H) w.solid.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
     const low = w.solid.filter(b => b.b > w.H * .7).map(b => Math.round(b.l / 12) + ',' + Math.round(b.r / 12) + ',' + Math.round(b.t / 12)).join();
     if (low !== w.lowKey){ w.lowKey = low; this.game.dirty = true; }
@@ -3144,7 +3285,7 @@ const Living = {
     if (!at){
       k.a = Math.max(0, k.a - dt * 5); k.mem = null; k.hop = 0;
       if (!k.a && list.length && (k.wait -= dt) <= 0) for (let n = 0; n < 8; n++){
-        const t = list[Math.floor(Math.random() * list.length)], u = Math.random() < .5 ? .08 : .92;
+        const t = list[Math.floor(Math.random() * list.length)], [lo, hi] = w.mod.PERCH || [.08, .92], u = Math.random() < .5 ? lo : hi;
         if (clearAt(t, u)){ k.mem = t.mem; k.u = u; k.dir = u < .5 ? 1 : -1; k.x = t.l + t.w * u; k.y = t.t; k.go = 1 + Math.random() * 2; break; }
       }
       if (!list.length) k.wait = 1.5 + Math.random() * 2;
@@ -3226,7 +3367,9 @@ const Living = {
       let on = g.phase === 'idle' || (w.small && ['read', 'open', 'hush'].includes(g.phase)) ? [] : up.length ? all.filter(a => !up.includes(a.id)) : all;
       if (late) on = on.slice().sort((a, b) => b.score - a.score);
       // where along the strip no button, chip or line of text stands in the way
-      const spans = this.gaps(x0, w.W - x0, y0 - S * tall + 12, y0 - 4, S * .52), step1 = S * G;
+      // (if there is no such place, one where only their heads are behind something)
+      let spans = []; for (let u = 0; u < .7 && !spans.length; u += .2) spans = this.gaps(x0, w.W - x0, y0 - S * tall * (1 - u) + 12, y0 - 4, S * .52); if (!spans.length) spans = [[x0, w.W - x0]];
+      const step1 = S * G;
       const slots = k => spans.reduce((n, [l, r]) => n + Math.floor((r - l) / (step1 * k)) + 1, 0);
       // one row at full size, then smaller, then two rows; beyond that they take turns, question by question
       let k = 1, rows = 1;
@@ -3265,7 +3408,7 @@ const Living = {
     let x = x0;
     for (const [l, r] of cuts){ if (l > x + 1) out.push([x, Math.min(l, x1)]); x = Math.max(x, r); if (x >= x1) break; }
     if (x < x1) out.push([x, x1]);
-    return out.length ? out : [[x0, x1]];
+    return out;
   },
   // n places along those stretches: shared out by length, evenly spaced, middle first
   spread(spans, n, step){
@@ -3454,7 +3597,7 @@ const Living = {
   // one finished frame, for reduced motion, a resize or new colours
   still(){
     const w = this.w; if (!w) return; this.ready();
-    if (w.calm){ this.zones(); this.lineup(1); Object.assign(w, { prog: this.game.n > 1 && this.game.phase !== 'idle' ? this.game.q / (this.game.n - 1) : 0 }); w.mod.update(w, 0); }
+    if (w.calm){ this.zones(); if (w.mod.decor) w.tiles = this.dressed(); this.lineup(1); Object.assign(w, { prog: this.game.n > 1 && this.game.phase !== 'idle' ? this.game.q / (this.game.n - 1) : 0 }); w.mod.update(w, 0); }
     this.paint();
   },
   // Tests: every place or hour a scene can show, each with a way to get there
@@ -3659,10 +3802,11 @@ const Brush = {
   rub(g, p, kind, a, op = 'source-over', sx = 1, sy = sx, ox = 0, oy = 0, rot = 0){
     g.save(); g.clip(p); g.globalAlpha *= a; g.globalCompositeOperation = op; g.fillStyle = g.createPattern(this.tex(kind), 'repeat'); g.translate(ox, oy); g.rotate(rot); g.scale(sx, sy); g.fillRect(-900 / sx, -900 / sy, 3200 / sx, 3200 / sy); g.restore();
   },
-  // light or shade creeping in from the edge of p
+  // light or shade creeping in from the edge of p. (The frame around it isn't
+  // quite straight: a browser blurs one rectangle in another the long way)
   inside(g, p, col, blur, dx = 0, dy = 0){
     const k = g.k; g.save(); g.clip(p); g.shadowColor = col; g.shadowBlur = blur * k; g.shadowOffsetX = (4000 + dx) * k; g.shadowOffsetY = dy * k; g.translate(-4000, 0);
-    const o = new Path2D(); o.rect(-900, -900, 3800, 3200); o.addPath(p); g.fillStyle = '#000'; g.fill(o, 'evenodd'); g.restore();
+    const o = new Path2D('M-900-900L2900-901V2300L-900 2301Z'); o.addPath(p); g.fillStyle = '#000'; g.fill(o, 'evenodd'); g.restore();
   },
   // fill p with a shadow under it
   drop(g, p, fill, col, blur, dx = 0, dy = 0){ const k = g.k; g.save(); g.shadowColor = col; g.shadowBlur = blur * k; g.shadowOffsetX = dx * k; g.shadowOffsetY = dy * k; g.fillStyle = fill; g.fill(p); g.restore(); },
@@ -3696,6 +3840,41 @@ const Brush = {
   // something stamped, on a layer of its own so that the wear stays in the ink
   stampOn(g, x, y, w, h, rot, q, u, draw){ const [cv, c] = layer(null, Math.ceil(w), Math.ceil(h), Math.min(4, g.k * 1.2)); c.k = 1; c.lineJoin = c.lineCap = 'round'; draw(c, w / 2, h / 2); this.inked(c, 0, 0, w, h, q, u); g.save(); g.translate(x, y); g.rotate(rot); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .92; g.drawImage(cv, -w / 2, -h / 2, w, h); g.restore(); }
 };
+// A look can set the big words in letters of its own, say cut out of
+// magazines: SKINS.<theme>.glue(text, el) returns one stretch of text in
+// pieces, each a span.cut (and .tint(style) sets the colours those need).
+// The words stay what they were, for whoever reads
+// or copies them, and lie there plainly again once another look is worn
+const Letters = {
+  WHERE: '.qtext,.hero,h1.display,h2.display,.drum,.ansbig-t,#hlobby-code', mo: null,
+  wear(){
+    const mod = SKINS[currentTheme], on = !!(mod && mod.glue);
+    if (!on){ if (this.mo){ this.mo.disconnect(); this.mo = null; for (const el of document.querySelectorAll('.glued')) this.peel(el); } return; }
+    if (mod.tint) mod.tint(document.documentElement.style);
+    if (!this.mo){ this.mo = new MutationObserver(ms => this.heard(ms)); if (!this.ears){ this.ears = true; for (const k of ['focusin', 'focusout']) document.addEventListener(k, e => { const el = this.mo && e.target.closest && e.target.closest('.qtext'); if (el) setTimeout(() => { this.set(el); this.quiet(); }); }); } }
+    for (const el of document.querySelectorAll(this.WHERE)) this.set(el);
+    this.quiet(); this.mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  },
+  quiet(){ if (this.mo) this.mo.takeRecords(); },
+  heard(ms){
+    const all = new Set();
+    for (const m of ms){ const t = m.target.nodeType === 1 ? m.target : m.target.parentElement, el = t && t.closest(this.WHERE); if (el) all.add(el); else for (const n of m.addedNodes) if (n.nodeType === 1){ if (n.matches(this.WHERE)) all.add(n); for (const e of n.querySelectorAll(this.WHERE)) all.add(e); } }
+    let n = 0; for (const el of all) n += this.set(el); if (n){ this.quiet(); scheduleFit(); }
+  },
+  // (a field somebody is writing in shows what they write, nothing else)
+  set(el){
+    if (!el.isConnected || el.closest('.card')) return 0; const field = el.querySelector('textarea,input'), text = el.textContent, mod = SKINS[currentTheme];
+    if (field && (field.tagName === 'INPUT' || !field.value || el.contains(document.activeElement)) || !text.trim()) return this.peel(el);
+    if (el.glued === text && el.classList.contains('glued') && el.querySelector('.cut')) return 0;
+    this.peel(el); const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('textarea,svg') || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), all = []; while (walk.nextNode()) all.push(walk.currentNode);
+    for (const n of all) n.replaceWith(mod.glue(n.data, el)); el.glued = text; el.classList.add('glued');
+    if (!el.hasAttribute('aria-label') && !field){ el.setAttribute('aria-label', text.trim()); if (el.tagName === 'DIV') el.setAttribute('role', 'heading'); el.dataset.said = ''; } return 1;
+  },
+  peel(el){
+    if (!el.classList.contains('glued')) return 0; for (const c of ['.cut', '.cutw']) for (const k of [...el.querySelectorAll(c)]) k.replaceWith(k.textContent); el.normalize(); el.classList.remove('glued'); el.glued = null;
+    if (el.dataset.said !== undefined){ el.removeAttribute('aria-label'); if (el.tagName === 'DIV') el.removeAttribute('role'); delete el.dataset.said; } return 1;
+  }
+};
 const Skins = {
   WHERE: ['hq-answers', 'hq-reveal', 'hq-chart', 'pq-answers', 'demo-body', 's-hpodium', 'b-q', 'qlist'],
   BLEED: { tile: 18, banner: 26, step: 46, bar: 60, foot: 16, card: 16 },
@@ -3708,7 +3887,7 @@ const Skins = {
     addEventListener('resize', () => this.all());
     this.all();
   },
-  all(again){ if (this.mo) for (const id of this.WHERE){ const el = $(id); if (el) this.sweep(el, again); } },
+  all(again){ Letters.wear(); if (this.mo) for (const id of this.WHERE){ const el = $(id); if (el) this.sweep(el, again); } },
   sweep(root, again){ for (const el of [root, ...root.querySelectorAll('.answer,.pbar,.ansbig,.vccol,.qcard')]) if (el.matches('.answer,.pbar,.ansbig,.vccol,.qcard')) this.check(el, again); },
   // a long name is set smaller, so that it stays on one line
   fitName(el){
@@ -3734,7 +3913,7 @@ const Skins = {
     const kind = el.classList.contains('answer') ? 'tile' : el.classList.contains('pbar') ? 'step' : el.classList.contains('qcard') ? 'card' : 'banner', mod = SKINS[currentTheme], W = el.offsetWidth, H = el.offsetHeight;
     let cv = el.firstElementChild; if (!cv || !cv.classList.contains('skin')){ cv = this.canvas(el, kind); this.ro.observe(el); }
     // no look yet, or not this part of it: a plain card in the same colours
-    if (!mod || kind === 'card' && !mod.card){ el.dataset.bare = 'plain'; return; }
+    if (!mod || (kind === 'card' || kind === 'step') && !mod[kind]){ el.dataset.bare = 'plain'; return; }
     if (!W || !H) return;
     if (kind === 'card' && !el.classList.contains('fly')){ const r = el.getBoundingClientRect(); if (r.right < -240 || r.left > innerWidth + 240 || r.bottom < -240 || r.top > innerHeight + 240) return; }   // painted when it comes into sight
     if (kind === 'step') this.fitName(el.querySelector('.pname'));
@@ -4050,7 +4229,8 @@ const BODY_FONTS = [
   ['Barlow',     'Barlow:wght@400;500;600;700'],
   ['Libre Franklin', 'Libre+Franklin:wght@400;500;600;700'],
   ['Archivo',    'Archivo:wght@400;500;600;700'],
-  ['Chakra Petch', 'Chakra+Petch:wght@400;500;600;700']
+  ['Chakra Petch', 'Chakra+Petch:wght@400;500;600;700'],
+  ['Rubik',      'Rubik:ital,wght@0,400;0,500;0,600;0,700;0,900;1,900']
 ];
 // Each theme's signature pairing (display, body), drawn from the lists
 // above: the theme peek shows it, and picking a theme in Look & feel sets
@@ -4072,9 +4252,14 @@ const THEME_FONTS = {
   winter:    ['Fraunces', 'Nunito'],
   deepsea:   ['Baloo 2', 'Quicksand'],
   space:     ['Exo 2', 'Space Grotesk'],
-  disco:     ['Righteous', 'Poppins']
+  disco:     ['Righteous', 'Poppins'],
+  scrapbook: ['Titan One', 'Rubik']
 };
 const themeFonts = t => THEME_FONTS[themeId(t)];
+// A look whose headlines are cut out of all kinds of magazines needs more
+// typefaces than two. They come to the big screen; a phone, which has to be
+// quick, makes do with the ones it was born with
+const KIT_FONTS = { scrapbook: ['Abril+Fatface', 'Alfa+Slab+One', 'Anton', 'Bowlby+One', 'Gochi+Hand', 'Overpass+Mono:wght@700', 'Playfair+Display:ital,wght@1,900', 'Shrikhand', 'Special+Elite'] };
 // Warm the browser up with a pairing before it's shown: the stylesheet plus
 // a hidden sample, so the font files are already here on the next hover.
 function prefetchFonts(names){
@@ -4091,7 +4276,8 @@ function prefetchFonts(names){
 function loadFonts(names){
   const d = DISPLAY_FONTS.find(f => f[0] === (names && names[0])) || DISPLAY_FONTS[0];
   const b = BODY_FONTS.find(f => f[0] === (names && names[1])) || BODY_FONTS[0];
-  const url = 'https://fonts.googleapis.com/css2?family=' + d[1] + '&family=' + b[1] + '&display=swap';
+  const kit = innerWidth > 600 && KIT_FONTS[currentTheme] || []; loadFonts.names = names; loadFonts.kit = kit.length > 0;
+  const url = 'https://fonts.googleapis.com/css2?family=' + [d[1], b[1], ...kit].join('&family=') + '&display=swap';
   let link = $('dyn-fonts');
   if (!link){ link = document.createElement('link'); link.id = 'dyn-fonts'; link.rel = 'stylesheet'; document.head.appendChild(link); }
   if (link.href !== url) link.href = url;
@@ -4208,24 +4394,34 @@ function renderWordCloud(container, tally, opts = {}){
   };
   fit();
 }
+// The number and the bar go by the clock, not by counting ticks: a phone that
+// was in another app comes back to the time that is really left.
 function startTimerUI(numEl, barEl, duration, onDone){
-  let remaining = duration;
-  const bar = barEl.parentElement;
-  numEl.textContent = remaining;
+  const bar = barEl.parentElement, t0 = Date.now(), steps = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const left = () => Math.min(duration, Math.max(0, duration - (Date.now() - t0) / 1000));
+  let shown = duration;
+  numEl.textContent = shown;
   numEl.classList.remove('low'); bar.classList.remove('low');
-  barEl.style.transition = 'none'; barEl.style.width = '100%';
-  void barEl.offsetWidth; // reflow
-  barEl.style.transition = `width ${duration}s linear`; barEl.style.width = '0%';
-  const int = setInterval(() => {
-    remaining--;
-    numEl.textContent = Math.max(0, remaining);
-    if (remaining <= 5 && remaining > 0){
+  const run = () => {
+    barEl.style.transition = 'none'; barEl.style.width = left() / duration * 100 + '%';
+    if (steps) return;
+    void barEl.offsetWidth; // reflow
+    barEl.style.transition = `width ${left()}s linear`; barEl.style.width = '0%';
+  };
+  const tick = () => {
+    const now = Math.round(left()); if (now >= shown) return;
+    shown = now; numEl.textContent = now; if (steps) run();
+    if (now <= 5 && now > 0){
       if (!(Band && Band.busy('think'))) SFX.play('tick');
       numEl.classList.add('low'); bar.classList.add('low');
     }
-    if (remaining <= 0){ clearInterval(int); if (onDone) onDone(); }
-  }, 1000);
-  return () => { clearInterval(int); numEl.classList.remove('low'); bar.classList.remove('low'); };
+    if (now <= 0){ stop(); if (onDone) onDone(); }
+  };
+  const back = () => { if (!document.hidden){ run(); tick(); } };
+  const int = setInterval(tick, 1000), stop = () => { clearInterval(int); document.removeEventListener('visibilitychange', back); };
+  document.addEventListener('visibilitychange', back);
+  run();
+  return () => { stop(); numEl.classList.remove('low'); bar.classList.remove('low'); };
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -4500,8 +4696,8 @@ const Player = {
       });
     }
     if (this.stopTimer) this.stopTimer();
+    show('s-pquestion');           // first, for a bar that isn't on the screen has nothing to run down from
     this.stopTimer = startTimerUI($('pq-timer'), $('pq-timerbar'), s.q.duration, () => this.lockOut());
-    show('s-pquestion');
   },
 
   // Seconds from the question opening to the touch that answers it. A busy

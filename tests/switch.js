@@ -32,7 +32,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await pat.waitForSelector('#pq-answers button.answer'); await sam.waitForSelector('#pq-answers button.answer');
   const t0 = Date.now();
   await until(t0, 1000);
-  await pat.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {}))));
+  await pat.evaluate(() => Promise.all(document.getElementById('pq-answers').getAnimations({ subtree: true }).filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {}))));
   const before = await (await tile(pat, 'Mars')).boundingBox();   // after the tiles' entrance animation
   // timed on Pat's own phone, so a slow machine doesn't look like a slow save
   const asked = await pat.evaluate(() => (Date.now() - Player.receivedAt) / 1000);

@@ -21,7 +21,7 @@ module.exports = () => {
       const cv = skin(el); if (!cv || !el.offsetParent) continue;
       const g = cv.getContext('2d'), b = cv.getBoundingClientRect(), kx = cv.width / b.width, ky = cv.height / b.height, base = under(el.parentElement), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n; (n = walk.nextNode());){
-        const p = n.parentElement, s = n.nodeValue.trim(); if (!/[\p{L}\p{N}]/u.test(s)) continue;
+        const p = n.parentElement, s = n.nodeValue.trim(); if (!/[\p{L}\p{N}]/u.test(s) || p.closest('.cut')) continue;      // (those have paper of their own: lib/cuts.js)
         const cs = getComputedStyle(p), color = rgb(cs.color); let op = color[3]; for (let e = p; e && e !== el.parentElement; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
         if (op < .2 || cs.visibility === 'hidden') continue;
         const range = document.createRange(), size = parseFloat(cs.fontSize), need = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700) ? 3 : 4.5; range.selectNodeContents(n);

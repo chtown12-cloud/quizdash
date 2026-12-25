@@ -21,7 +21,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     for (const a of document.getAnimations()) if (a.effect && a.effect.getComputedTiming().endTime !== Infinity) a.finish();
     await new Promise(r => setTimeout(r, 60));
     const list = wordsOnScreen(), btns = [...document.querySelectorAll('.screen.active .btn')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).map(r => ({ s: 'a button', l: r.left, r: r.right, t: r.top, b: r.bottom }));
-    Living.pause(); Living.game.dirty = true;
+    Living.pause(); Living.zones(); Living.game.dirty = true;
     const look = () => {
       Living.zones(); Living.paint();
       const A = w.fx.getImageData(0, 0, w.front.width, w.front.height), W = A.width, d = A.data; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 30) drawn++;

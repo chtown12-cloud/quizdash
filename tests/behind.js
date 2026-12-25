@@ -53,13 +53,14 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       if (kind === 'flash' || kind === 'end'){ w.mod.flare(w); for (let k = 0; k < 4; k++){ run(.17); look(name + ', reveal', true); } }
     }
     Living.force = null; Living.play();
-    return { texts: list.length, worst };
+    return { texts: list.length, worst, cut: document.querySelectorAll('.screen.active .cut').length };
   }, kind);
   const check = async (pg, screen, kind) => {
     await pg.bringToFront();
     for (const t of THEMES){
       await pg.evaluate(t => applyLook(THEME_COLORS[t], t), t); await pg.waitForTimeout(220);
-      const { texts, worst: x } = await measure(pg, kind);
+      const { texts, worst: x, cut } = await measure(pg, kind);
+      if (!texts && cut){ ok(true, `${screen} ${t}: every word is cut out of paper (tests/contrast.js reads those)`); continue; }
       ok(x && x.r >= x.need, `${screen} ${t}: ${texts} lines of text read over the painted scene (lowest "${x && x.s}" ${x && x.r}:1 at ${x && x.when}, needs ${x && x.need})`);
     }
   };

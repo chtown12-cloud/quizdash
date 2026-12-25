@@ -13,6 +13,7 @@
 // nobody sits in front of, and fit the screen.
 const { chromium } = require('playwright');
 const looks = require('./lib/looks.js');
+const cuts = require('./lib/cuts.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const LONG = ['Final lap. They drop out in pairs.', '5th & 4th: 🤖 Unstoppable Lena  &  🍕 Maximilian Ottos'];
 
@@ -81,7 +82,10 @@ const play = async (browser, theme, mode, leave) => {
   const game = play(browser, themes[0], all.indexOf(themes[0]) % 3).then(e => errs.push(...e));
   for (const t of themes){
     const look = c1 => wide.evaluate(async ([t, c1]) => { const C = [...THEME_COLORS[t]]; if (c1) C[0] = c1; applyLook(C, t); if (!c1){ loadFonts(themeFonts(t)); await new Promise(r => setTimeout(r, 250)); await Promise.all([...document.fonts].map(f => f.load().catch(() => 0))); } }, [t, c1]);
-    const words = () => wide.evaluate(async L => { const w = T.open(), el = [$('hp-title'), $('hp-drum')]; el.forEach((e, i) => { e.textContent = L[i]; }); Race.words(); T.go(3); Race.draw(); await new Promise(r => setTimeout(r, 330)); const at = el.map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), n = new Set([...r.getClientRects()].filter(q => q.width > 5).map(q => Math.round(q.top / 12))).size; return { l: b.left, r: innerWidth - b.right, b: b.bottom, n, size: parseFloat(getComputedStyle(e).fontSize) }; }); let ink = [99, 99]; for (let k = 0; k < 4; k++){ T.go(.7); Race.draw(); ink = el.map((e, i) => Math.min(ink[i], T.ink(e))); } const y0 = w.y0; T.close(); return { at, ink, y0 }; }, LONG);
+    const words = async () => { const got = await wide.evaluate(async L => { const w = T.open(), el = [$('hp-title'), $('hp-drum')]; el.forEach((e, i) => { e.textContent = L[i]; }); Race.words(); T.go(3); Race.draw(); await new Promise(r => setTimeout(r, 330)); const at = el.map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), n = [...r.getClientRects()].filter(q => q.width > 5).sort((a, b) => a.top - b.top).reduce((o, q) => q.top + q.height / 2 > o.b ? { n: o.n + 1, b: q.bottom } : o, { n: 0, b: -1e9 }).n; return { l: b.left, r: innerWidth - b.right, b: b.bottom, n, size: parseFloat(getComputedStyle(e).fontSize) }; }); let ink = [99, 99]; for (let k = 0; k < 4; k++){ T.go(.7); Race.draw(); ink = el.map((e, i) => Math.min(ink[i], T.ink(e))); } return { at, ink, y0: w.y0, cut: !!document.querySelector('#hp-title .cut') }; }, LONG);
+      // (words cut out of paper are held against that paper; 3 is what large ones need, small ones need more)
+      if (got.cut){ got.ink = []; for (const id of ['#hp-title', '#hp-drum']) got.ink.push(Math.min(...(await cuts(wide, id)).map(c => c.r * 3 / c.need))); }
+      await wide.evaluate(() => T.close()); return got; };
     await look(''); const own = await words(), low = {}; for (const c of ['#FFFFFF', '#1F6E4F', '#9ED3F5']){ await look(c); low[c] = (await words()).ink; } await look('');
     ok(own.at.every(a => a.l >= 8 && a.r >= 8 && a.n <= 2 && a.size >= 14 && a.b < own.y0 * .62), `${t}: title and status fit above the track (${own.at.map(a => Math.round(a.size) + 'px').join(', ')}, down to ${Math.round(own.at[1].b)} of ${own.y0})`);
     const worst = Math.min(...own.ink, ...Object.values(low).flat()); ok(worst >= 3, `${t}: and can be read there (${own.ink.map(v => v.toFixed(1)).join(', ')}:1; recoloured ${Object.entries(low).map(([c, v]) => c + ' ' + Math.min(...v).toFixed(1)).join(', ')})`);

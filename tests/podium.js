@@ -46,6 +46,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     }));
     ok(cols.length === 3 && cols.every(c => c.op > .98 && c.in && c.h > 60), `${t}: all three podium columns are in view and fully drawn (${cols.map(c => `opacity ${c.op}${c.in ? '' : ', off screen'}`).join('; ')})`);
   }
+  const won = await host.evaluate(() => ({ lead: Living.game.lead, first: document.getElementById('pcol-1').dataset.id, pts: document.querySelector('#pcol-1 .pscore').textContent }));
+  ok(won.first && won.lead === won.first, `the scenery knows who has won (with ${won.pts})`);
   // every theme, in its own colours, with an ordinary, a long and a short name
   await host.waitForFunction(() => document.querySelectorAll('#s-hpodium .pcol.shown').length >= 3); await host.waitForTimeout(1500);
   // (Space before each: its astronauts must not be left standing on another theme's podium)
