@@ -825,7 +825,7 @@ button.answer:active{transform:translateY(3px) scale(.985);filter:brightness(.94
 canvas.race{display:block;width:100%;height:100%}
 .racing .center.stack{justify-content:flex-start;gap:10px!important}
 #hp-title,#hp-drum{transition:opacity .25s}
-.racing.sprint :is(#hp-title,#hp-drum){opacity:0}
+.racing.sprint :is(#hp-title,#hp-drum){opacity:0!important}
 .racing :is(#hp-title,#hp-drum){white-space:nowrap}
 .racing :is(#hp-title,#hp-drum).two{white-space:normal;text-wrap:balance;max-width:max(63vw,min(100vw - 28px,600px))}
 .racing #hp-title{font-size:calc(clamp(1.8rem,5vw,3rem)*var(--fit,1))!important}
@@ -1286,7 +1286,7 @@ html[data-theme=candy] .chip{box-shadow:var(--clay)}
 html[data-theme=candy] .demo{background:#fff;color:#3d3354;border:0;box-shadow:var(--clay)}
 html[data-theme=candy] .bigmark{background:#fff;color:#3d3354;box-shadow:var(--clay)}
 html[data-theme=candy] .bigmark.good{background:var(--c2);color:var(--t0)}
-html:is([data-theme=classic],[data-theme=candy],[data-theme=spooky],[data-theme=winter],[data-theme=deepsea],[data-theme=space],[data-theme=disco],[data-theme=noir]) .muted{opacity:.82}
+html:is([data-theme=classic],[data-theme=candy],[data-theme=spooky],[data-theme=winter],[data-theme=deepsea],[data-theme=space],[data-theme=disco],[data-theme=noir],[data-theme=doodle],[data-theme=blueprint]) .muted{opacity:.82}
 html[data-theme=candy] :is(.steps li,.joinurl){background:#fff;color:#3d3354;box-shadow:var(--clay)}
 html[data-theme=candy] .steps li span{background:#3d3354;color:#fff}
 html[data-theme=candy] .x2badge{box-shadow:var(--clay)}
@@ -2246,12 +2246,12 @@ const Pack = {
   V: {
 /* ▼ PACK */
     'band.js': 'zykNEJp/zMjlz70zLN+70fnSeNuZCyxRVKwz002x2vI=',
-    'big.js': 'ddrvOrTsZ3SwLw/JxdeEOcRRsIN2z6CugS6wnMLYjmo=',
-    'looks/arcade.big.js': 'FcHntUpgXD6jMEEORVK2vAFf8VToISb/397BYWDJSzA=',
-    'looks/arcade.js': 'Ab2JQGt9QvHza2z51B62VOFKCSwb5ksNDQbXFVdhu3Q=',
-    'looks/blueprint.big.js': 'E6K53M+Da+P09fwa6vx6wALF7N+ZB4Kw1FlDz5/SZEc=',
+    'big.js': 'wpY1SvXGkLymaLFw3YibDe7F/kzZfPYkClp5cWdre68=',
+    'looks/arcade.big.js': 'IsOqbwUelYgQg+pCTutJMyfz900hYobGvvcmrmohPoA=',
+    'looks/arcade.js': 'LjiwvRg8nqvcXNfn+z9AUfeY3d2OqdnyZoQUDvZDF2Y=',
+    'looks/blueprint.big.js': 'u6DcoyLqtDyQ7GrnvDhf/qxjhnvK9WAsk7mHQaLXNoc=',
     'looks/blueprint.js': 'qdfU1VyHJq26PHqLRI0CXGggq4PY4M+KBfPe45ezBBo=',
-    'looks/brutalist.big.js': 'ne/6tzQzF4kZ6Y6dSuXUapPLpEMdlgIYBOvSvEPe8zA=',
+    'looks/brutalist.big.js': 'qJENZKS7Jjvn1IAIyLJbQynql1ac9rTD882zQB3isqQ=',
     'looks/brutalist.js': 'J3zbgXm2av4I8IXEljJh0WWl67AtB6RfPRtBntk0c1s=',
     'looks/candy.big.js': 'g9T5bvrHpEjPOaNyl5xdnDYUj7eVxVyOdugavzdca/I=',
     'looks/candy.js': 'NALXYyq9S11o+OH4MnRmR57YNwY2hrITnDfLM2wP1fg=',
@@ -2261,19 +2261,19 @@ const Pack = {
     'looks/deepsea.js': 'tYrb80iYMPZgGrIgkswDb83xBEZNVAmq3yp3fRbemhs=',
     'looks/disco.big.js': '4l80VS82GkJl2G0IUWPQJthh4glUKXMkhyoDD841CiM=',
     'looks/disco.js': '/xaM1RTDbeCRvjg+f2H/xm0Yirgr0iVsjAT1WFKPFkA=',
-    'looks/doodle.big.js': 'gDHeDNro33K77ymce+fyFag86b+X8y/3NtNQU1E6S5s=',
-    'looks/doodle.js': 'dOX9UQQa7xtcr6D/xXXOufTTTDehxzlnbEQxCeopTRQ=',
-    'looks/editorial.big.js': 'blm1eJ2HvgNdfsyW3bv29EFd/sP7AHE21wyJO3oV87U=',
+    'looks/doodle.big.js': 'yyuOy72ylHodxfzj2BKmy19p3tcPtmuCJPz5FL08Vf8=',
+    'looks/doodle.js': '4tsMR1ehHMlYFDUze9fIomyc7a6rIN+0VMBGDqy1hwU=',
+    'looks/editorial.big.js': '9s+nEu9whSr2YkweYV5D3MNHLEAkCzfqbZA0qrufvIg=',
     'looks/editorial.js': 'ovBOsiWICJvytfdDuZfvzKGbv13DaVX9DfjQFgjDax0=',
-    'looks/noir.big.js': 'G26DFniGowFfN8E8nUC5bcek/XNRyHK9cSCfNFjKbD0=',
+    'looks/noir.big.js': '8y312zxX2fXbkavBGb75bugYnhOP9J+yqTMuHo+K9uU=',
     'looks/noir.js': 'OoS5EJimYNH/d/nS8pXOnBhlqyPElpSDuNQHnKZDtfw=',
-    'looks/scrapbook.big.js': 'hw9pQDgHyI3GtcUmbv8K7jKXi9C+GrQ54kbjQ/+uT9U=',
+    'looks/scrapbook.big.js': '5QzuUHquyI23bDhtO/c7zC8uSHskAUV2xZuCr9x5/J0=',
     'looks/scrapbook.js': 'nvlLsxO1ccTWLwsEVKSegpY25L3MMeV9zwQUsBctpoY=',
     'looks/space.big.js': '0Wm+eGwyVO5qaksNmJlwIQXceEIpCwA42L/uGfsm/ek=',
     'looks/space.js': 'r81RGGicHO2/fl1ixFiZhcRNiKQcdFKy6YusV/gD4ys=',
     'looks/spooky.big.js': 'sAG8IPTXSNttTr4/dSjclVGwjfjVBHtzjrQxezLhOUo=',
     'looks/spooky.js': '4JygLmv+JMsy6dAaS0RZBLbk3vgZad88rcRJ2Phgwww=',
-    'looks/terminal.big.js': 'KP9VbuVRmaQQruK1oLHsTeWZ8/B8R+8QWovxbJ9di6w=',
+    'looks/terminal.big.js': 'rfC+XZVbYnF+s4+NHZbpYJ8VjAVyEByfwxWjqtWOOKM=',
     'looks/terminal.js': 'MFPlhVHoM4cyrMWYZolz4D9wMf9ns6PC7G7oaFahZPs=',
     'looks/winter.big.js': 'GopFIKdo1rOzK17uWbUlKRHOilhny4DQaS1jI+HWJTA=',
     'looks/winter.js': '1xvnDMk0H0bDzJLXPKce06ZrQOv2f/rPIh9s7mfDTs4='
@@ -3093,8 +3093,9 @@ const Living = {
     this.stand();
   },
   // reduced motion: one still picture, painted again once something it stands on or shows has changed
+  // (but not for the countdown: hardly two of its numbers are equally wide)
   stand(){
-    const w = this.w; this.still(); w.eye = setInterval(() => { if (document.hidden) return; this.zones(); const now = this.spots() + w.clear.map(b => [b.l, b.r, b.t, b.b].map(Math.round)).join(); if (now !== w.stood){ w.stood = now; this.still(); } }, 400);
+    const w = this.w; this.still(); w.eye = setInterval(() => { if (document.hidden) return; this.zones(); const now = this.spots() + w.clear.filter(b => !b.tick).map(b => [b.l, b.r, b.t, b.b].map(Math.round)).join(); if (now !== w.stood){ w.stood = now; this.still(); } }, 400);
   },
   spots(){ const g = this.game, s = document.querySelector('.screen.active'); return [s && s.id, g.phase, g.cast.size, [...g.cast.values()].filter(a => a.inn).length, ...this.dressed().map(t => [t.l, t.t, t.w, t.h].map(Math.round) + (t.win ? 'w' : t.dim ? 'd' : ''))].join(); },
   stop(){
@@ -3321,7 +3322,7 @@ const Living = {
     const shown = el => el.offsetParent && getComputedStyle(el).visibility !== 'hidden';
     for (const el of document.querySelectorAll(STAGE_WORDS)){
       if (el.closest('.card') || !el.offsetParent) continue;
-      const own = w.mod.backing && this.papered(el); lines(el, r => out.push({ l: r.left - 16, r: r.right + 16, t: r.top - 14, b: r.bottom + 14, own }));
+      const own = w.mod.backing && this.papered(el), tick = el.classList.contains('timernum'); lines(el, r => out.push({ l: r.left - 16, r: r.right + 16, t: r.top - 14, b: r.bottom + 14, own, tick }));
     }
     if (this.fronted()){
       for (const el of document.querySelectorAll(FRONT_BOXES)) if (shown(el)){ const r = el.getBoundingClientRect(); if (r.width > 3 && r.bottom > 0 && r.top < w.H) safe.push({ l: r.left - 4, r: r.right + 4, t: r.top - 4, b: r.bottom + 4 }); }

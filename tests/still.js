@@ -1,7 +1,8 @@
 // For people who have asked their computer for less motion, the painted
 // themes stand still: one picture, painted again only when something on the
 // page has changed. So in every painted theme, on the front page and with a
-// question open: nothing moves by itself; what lies on the answers lies where
+// question open: nothing moves by itself, and nothing is painted again just
+// because the clock is ticking; what lies on the answers lies where
 // they are now, not where they were while the page was still coming in; painted
 // twice, it is the same picture (after the reveal too); a new answer shows; and
 // none of it raises an error.
@@ -30,8 +31,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     // (lettering is painted again once its typeface has arrived, and the picture within half a second of the
     // question's words changing place, so first let every typeface arrive)
     await host.evaluate(async () => { for (let n = 0; n < 7;){ await new Promise(r => setTimeout(r, 100)); n = document.fonts.status === 'loaded' ? n + 1 : 0; } });
-    await host.evaluate(() => keep()); await host.waitForTimeout(700); const own = await host.evaluate(() => changed());
-    ok(own.every(v => v === 0), `${theme}, ${where}: nothing moves by itself (${pct(own)} changed)`);
+    await host.evaluate(() => { keep(); const L = Living, own = L.paint; window.again = 0; L.paint = function(...a){ again++; return own.apply(this, a); }; window.enough = () => { L.paint = own; return again; }; }); await host.waitForTimeout(1100); const own = await host.evaluate(() => changed()), again = await host.evaluate(() => enough());
+    ok(own.every(v => v === 0) && !again, `${theme}, ${where}: nothing moves by itself (${pct(own)} changed${again ? `, but PAINTED ${again} times` : ''})`);
     const late = await host.evaluate(() => { keep(); Living.still(); return changed(); });
     ok(late.every(v => v < .1), `${theme}, ${where}: the picture is up to date (${pct(late)} behind)`);
     await twice(theme, where);

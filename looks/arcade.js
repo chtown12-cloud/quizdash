@@ -61,6 +61,7 @@ const Dots = {
    dragon on its gold, a road into the sunset), and the last question is
    the last boss: a machine that has come to life. */
 LIVE.arcade = {
+  Dots,
   ...Places, ...Beat,
   TOUR: ['hills', 'crypt', 'road'], LAST: 'boss', HOME: 'hall', BPM: 150, SWEEP: [.66, .5],
   init(w){ w.rnd = sceneRand(4711); w.beat = 64; w.kick = 0; w.bits = []; w.boost = 0; w.hits = 0; w.frame = 0; w.van = { wait: 5, x: 0, dir: 1, ids: [] }; w.led = { txt: '', n: 0 }; w.stack = []; },

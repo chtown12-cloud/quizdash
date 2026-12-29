@@ -21,7 +21,7 @@ players join on their phones with a 4-letter room code.
 | `index.html` | every screen, and all a phone needs to play | everyone |
 | `looks/<theme>.js` | a theme's world and its painted answers | everyone, but only the theme in use |
 | `big.js`, `band.js` | hosting, the quiz builder, the last lap, the music | the big screen |
-| `looks/<theme>.big.js` | what a theme adds there: its race, its tune | the big screen |
+| `looks/<theme>.big.js` | what a theme adds there: its contest, its tune | the big screen |
 | `looks/<theme>.webp` | the little posters for choosing a theme | the builder |
 
 The game never waits for scenery: until a theme has arrived (or if it never
