@@ -1,9 +1,18 @@
 /* Winter Holidays, on the big screen only: the last lap, the tune, the vote chart, the builder's cards */
 "use strict";
 {
-/* Winter Holidays: sledges down a groomed run, by the northern lights */
+/* Winter Holidays: sledges downhill, over jumps, by the northern lights */
 RACE.winter = {
-  y0: .43, wide: 64, shade: 'rgba(40,70,150,.36)', hitch: [-32, -47], head: [-10, -72], name: { h: 1.62, pad: 2.6 }, chequer: ['#f7faff', '#c02f3e'],
+  say: {
+    title: { solo: ['The great sledge run', 'Downhill, and nobody brakes', 'Last run of the day', 'Sledges out, hats on'], pairs: ['Downhill. They tumble in pairs.', 'Last run: two go at a time'], photo: ['The sledge run, neck and neck', 'All of them reach the line together'] },
+    sub: { solo: n => [`${n} sledges, one finish`, `${n} still on their sledges`, `${n} left on the hill`], pairs: n => [`${n} on the hill. Two tumble each round.`, `${n} sledges, and soon far fewer`], photo: n => [n > 2 ? `All ${n} level on the last slope` : 'Level on the last slope', 'Not a mitten between them'] }
+  },
+  tilt: [.15, .02], pace: 8.5, leap: 62,
+  ramps: { gap: 15, W: 92, H: 24, col: [240, 246, 255], draw(g, W, H, w, i){
+    const top = new Path2D(), side = new Path2D(); top.moveTo(-W, -3); top.quadraticCurveTo(-W * .4, -4, 4, -H - 6); top.lineTo(-4, -H + 3); top.quadraticCurveTo(-W * .4, 3, -W - 6, 4); top.closePath(); side.moveTo(-W - 6, 4); side.quadraticCurveTo(-W * .4, 3, -4, -H + 3); side.quadraticCurveTo(3, -H * .4, 0, 6); side.closePath();
+    g.fillStyle = 'rgba(40,70,150,.3)'; g.beginPath(); g.ellipse(-W * .4, 5, W * .72, 7, 0, 0, TAU); g.fill(); g.fillStyle = Brush.grad(g, -W, 0, 0, 0, [0, '#dbe7fc'], [1, '#93abdf']); g.fill(side); g.fillStyle = Brush.grad(g, -W, 0, 4, 0, [0, '#eef4ff'], [1, '#ffffff']); g.fill(top); g.strokeStyle = 'rgba(72,116,214,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(1, -H - 4); g.lineTo(-6, -H + 2); g.stroke();
+    g.strokeStyle = '#8a5a34'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-2, -H - 4); g.lineTo(-2, -H - 28); g.stroke(); g.fillStyle = i ? '#e23c4a' : '#ffcf4a'; g.beginPath(); g.moveTo(-3, -H - 28); g.lineTo(-20, -H - 23); g.lineTo(-3, -H - 17); g.fill(); } },
+  y0: .44, y1: .92, wide: 64, shade: 'rgba(40,70,150,.36)', hitch: [-32, -47], head: [-10, -72], name: { h: 1.62, pad: 2.6 }, chequer: ['#f7faff', '#c02f3e'],
   sky(g, w){
     const { W, y0, cols } = w, b = cols[0], r = sceneRand(5), h = y0 + 30, nz = noiseFn(9);
     g.fillStyle = Brush.grad(g, 0, 0, 0, h, [0, mixRgb(b, [3, 6, 26], .62)], [.55, mixRgb(b, [30, 58, 130], .3)], [1, mixRgb(b, [128, 160, 228], .62)]); g.fillRect(0, 0, W, w.H);
@@ -20,13 +29,13 @@ RACE.winter = {
     const far = mixRgb(w.cols[0], [120, 150, 222], .55);
     return [
       // the mountains of the winter scene, in the moon (so far off that they never repeat)
-      { len: 2300, h: 190, v: .03, draw(g, L, H){ if (this.done) return; this.done = true; const S = LIVE.winter, f = { W: L * .62, H: L * .34, small: true, nz: noiseFn(7), gH: H * .66, hor: H * .62 - H * .066 }, R = S.relief(f); for (let i = 0; i < R.h.length; i++) R.h[i] *= .72; g.save(); g.translate(0, H * .24); g.scale(1 / .62, .76 / .62); S.peaks(f, g, R, { dim: mixRgb(far, [56, 84, 160], .6), lit: [226, 236, 255], hz: far }, mixRgb(far, [40, 56, 110], .6)); g.restore(); } },
+      { len: 2300, h: 190, v: .03, flat: true, y: w => w.y0 + w.dip * .25, draw(g, L, H){ if (this.done) return; this.done = true; const S = LIVE.winter, f = { W: L * .62, H: L * .34, small: true, nz: noiseFn(7), gH: H * .66, hor: H * .62 - H * .066 }, R = S.relief(f); for (let i = 0; i < R.h.length; i++) R.h[i] *= .72; g.save(); g.translate(0, H * .24); g.scale(1 / .62, .76 / .62); S.peaks(f, g, R, { dim: mixRgb(far, [56, 84, 160], .6), lit: [226, 236, 255], hz: far }, mixRgb(far, [40, 56, 110], .6)); g.restore(); } },
       { len: 1900, h: 120, v: .14, draw(g, L, H){      // the wood, tree behind tree in the mist
         const r = sceneRand(8), rows = [[.55, 46, mixRgb(far, [40, 70, 120], .55), 60], [.3, 62, mixRgb([20, 58, 72], far, .3), 44]];
         for (const [sn, h, col, n] of rows){ for (let i = 0; i < n; i++) LIVE.winter.pine(g, (i + r()) / n * L, H + 4, h * (.7 + r() * .7), col, sn, r); g.fillStyle = Brush.grad(g, 0, H - 40, 0, H, [0, rgba(far, 0)], [1, rgba(far, .8)]); g.fillRect(0, H - 40, L, 40); }
       } },
       { len: 1700, h: 200, v: .42, y: w => w.y0 + 5, draw(g, L, H, w){      // firs and cabins at the edge of the run
-        const r = sceneRand(21); for (let i = 0; i < 17; i++){ const x = (i + r() * .7) / 17 * L; if (i === 4 || i === 12){ const f = { c: w.cols }; LIVE.winter.cabin(f, g, x, H - 6, .78, r); stamp(g, [255, 196, 96], f.cab.win[0], f.cab.win[1], 60, .5); g.globalAlpha = 1; } else LIVE.winter.pine(g, x, H - r() * 5, 78 + r() * 92, [18, 62, 56], .9, r); }
+        const r = sceneRand(21); for (let i = 0; i < 17; i++){ const x = (i + r() * .7) / 17 * L; if (i === 4 || i === 12){ const f = { c: w.cols }; LIVE.winter.cabin(f, g, x, H - 6, .78, r); stamp(g, [255, 196, 96], f.cab.win[0], f.cab.win[1], 60, .5); g.globalAlpha = 1; } else LIVE.winter.pine(g, x, H - r() * 5, 70 + r() * 66, [18, 62, 56], .9, r); }
       } }
     ];
   },
@@ -45,7 +54,7 @@ RACE.winter = {
     for (let i = 0; i < 26; i++) Race.round(g, L, (i + r()) / 26 * L, 90 * U, g => { const s = (30 + r() * 46) * U; g.fillStyle = Brush.grad(g, 0, -s * .3, 0, s * .42, [0, '#f6f9ff'], [1, '#aabfec']); g.beginPath(); g.ellipse(0, 0, s * 1.5, s * .36, 0, 0, TAU); g.fill(); });
   },
   light(g, w){
-    const { W, H, y0 } = w; g.fillStyle = Brush.grad(g, 0, y0, 0, H, [0, 'rgba(96,130,214,.5)'], [.16, 'rgba(110,142,220,.18)'], [.5, 'rgba(120,150,226,.05)'], [1, 'rgba(20,34,104,.36)']); g.fillRect(0, y0, W, H - y0);
+    const { W, y0 } = w, H = y0 + w.D; g.fillStyle = Brush.grad(g, 0, y0, 0, H, [0, 'rgba(96,130,214,.5)'], [.16, 'rgba(110,142,220,.18)'], [.5, 'rgba(120,150,226,.05)'], [1, 'rgba(20,34,104,.36)']); g.fillRect(0, y0, W, H - y0);
     const q = g.createRadialGradient(W / 2, y0 + (H - y0) * .4, W * .25, W / 2, y0 + (H - y0) * .4, W * .7); q.addColorStop(0, 'rgba(18,34,100,0)'); q.addColorStop(1, 'rgba(14,26,86,.42)'); g.fillStyle = q; g.fillRect(0, y0, W, H - y0);
   },
   far: [
