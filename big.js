@@ -3186,7 +3186,7 @@ Object.assign(Race, {
   },
   // one of the theme's own people, feet at x, y; a person is about 2.4 s high
   person(c, r, x, y, s, o = {}){
-    const w = this.w, L = Living.w, M = LIVE[w.theme]; if (!L || !M || !M.actor || !L.here && M.where){ c.save(); c.translate(x, y); const d = s * 1.3; c.drawImage(Living.emo(r.emoji), -d / 2, -s * 1.9 - d / 2, d, d); c.restore(); return { fx: x, fy: y - s * 1.9, fs: s }; }
+    const w = this.w, L = Living.w, M = LIVE[w.theme]; if (!L || L.theme !== w.theme || !M || !M.actor || !L.here && M.where){ c.save(); c.translate(x, y); const d = s * 1.3; c.drawImage(Living.emo(r.emoji), -d / 2, -s * 1.9 - d / 2, d, d); c.restore(); return { fx: x, fy: y - s * 1.9, fs: s }; }
     if (!r.a){ let h = 7; for (const ch of String(r.id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; r.a = { id: r.id, seed: h, emoji: av(r.emoji), name: r.name, hv: 0, inn: false, mood: 0, moodFor: 0, show: 1, row: 0, p: h * .37, place: 0, press: 0 }; }
     // (their world has its own clock: it can stand still for a photo finish)
     if (!w.P || Object.getPrototypeOf(w.P) !== L) w.P = Object.create(L); const P = w.P; P.ctx = c; if (w.show){ P.beat = w.beat; P.kick = w.kick; P.t = w.calm ? 0 : w.T; } P.hush = 0; P.rnd = Math.random; P.calm = w.calm; if (P.dtl !== undefined) P.dtl = 1 / 60; if (w.mod.world) w.mod.world(P, w);

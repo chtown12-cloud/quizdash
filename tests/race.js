@@ -9,7 +9,8 @@
 // line and can be read, in the theme's own colours and in others; each racer
 // is painted, with a name that can be read and stays on a narrow screen;
 // whoever drops out is gone after three seconds, also when the world stands
-// still (reduced motion); the picture has no holes on a whole lap; and the
+// still (reduced motion); the picture has no holes on a whole lap; it is the
+// same picture on a screen with twice as many points, only sharper; and the
 // standings show the first fifteen in the order of the scores, each with a name
 // nobody sits in front of, and fit the screen.
 const { chromium } = require('playwright');
@@ -35,6 +36,8 @@ const tools = () => {
     name(r){ const N = r.name1, a = lum(flat(N.fg)) + .05, b = lum(flat(N.bg)) + .05; return Math.max(a / b, b / a); },
     // how much of the picture changes when one racer isn't there
     parts(r){ const w = Race.w, all = w.riders, g = w.cv.getContext('2d'); const rnd = Math.random; Math.random = () => .5; Race.draw(); const a = g.getImageData(0, 0, w.cv.width, w.cv.height).data; w.riders = all.filter(q => q !== r); Race.draw(); const b = g.getImageData(0, 0, w.cv.width, w.cv.height).data; w.riders = all; Math.random = rnd; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++; return n / w.out ** 2; },
+    // the picture in cells of ten by ten points, however sharp the screen
+    cells(){ const a = document.createElement('canvas'), b = document.createElement('canvas'); a.width = 1280; a.height = 720; b.width = 128; b.height = 72; const g = a.getContext('2d'), h = b.getContext('2d'); g.imageSmoothingQuality = h.imageSmoothingQuality = 'high'; g.drawImage(view(), 0, 0, 1280, 720); h.drawImage(a, 0, 0, 128, 72); return [...h.getImageData(0, 0, 128, 72).data]; },
     holes(){ const w = Race.w; let n = 0; for (let k = 0; k < 7; k++){ w.show ? T.go(.4) : w.cam += w.L * .143; Race.draw(); const d = view().getContext('2d').getImageData(0, 0, w.cv.width, w.cv.height).data; for (let i = 3; i < d.length; i += 68) if (d[i] < 250) n++; } return n; }
   };
 };
@@ -82,6 +85,8 @@ const play = async (browser, theme, mode, leave) => {
   const page = async o => { const ctx = await browser.newContext(o); await ctx.route('**/gstatic.com/firebasejs/**', r => r.abort()); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8123/index.html'); await looks(p, true); await p.evaluate(tools); return p; };
   const wide = await page({ viewport: { width: 1280, height: 720 } }), all = await wide.evaluate(() => THEMES), themes = process.env.QD_THEMES ? process.env.QD_THEMES.split(',') : all;
   const calm = await page({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  // (an ordinary and a sharp screen, both held still, with the same luck)
+  const twins = await Promise.all([1, 2].map(k => page({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: k, reducedMotion: 'reduce' }))); for (const p of twins) await p.evaluate(() => { let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; window.deal = () => { s = 7; }; });
   const game = play(browser, themes[0], all.indexOf(themes[0]) % 3).then(e => errs.push(...e));
   for (const t of themes){
     const look = c1 => wide.evaluate(async ([t, c1]) => { const C = [...THEME_COLORS[t]]; if (c1) C[0] = c1; applyLook(C, t); if (!c1){ loadFonts(themeFonts(t)); await new Promise(r => setTimeout(r, 250)); await Promise.all([...document.fonts].map(f => f.load().catch(() => 0))); } }, [t, c1]);
@@ -100,6 +105,9 @@ const play = async (browser, theme, mode, leave) => {
     const c = await calm.evaluate(async t => { applyLook(THEME_COLORS[t], t); loadFonts(themeFonts(t)); await new Promise(r => setTimeout(r, 250)); await Promise.all([...document.fonts].map(f => f.load().catch(() => 0))); const w = T.open(), cam = w.cam; Race.draw(); for (const q of w.riders) Race.to(q.rank, .1, 4); T.go(3); Race.draw(); const off = w.riders.filter(q => q.tag.x < 2 || q.tag.x + q.tag.w > innerWidth).map(q => q.name), moved = w.cam !== cam; Race.out(4); Race.out(3); T.go(3); w.bits = []; const left = [3, 4].map(k => Math.round(T.parts(Race.rider(k)))), still = w.cv.width; T.close(); return { off, left, moved, bits: w.bits.length }; }, t);
     ok(!r.left.some(n => n > 40) && !c.left.some(n => n > 40), `${t}: whoever dropped out is gone three seconds later${[...r.left, ...c.left].some(n => n > 40) ? ` (LEFT: ${[...r.left, ...c.left].join(', ')} pixels)` : ''}`);
     ok(!c.off.length && !c.moved, `${t}: on a narrow screen every name stays in view${c.off.length ? `, except ${c.off.join(', ')}` : ''}; with less motion the world stands still`);
+    const [one, two] = await Promise.all(twins.map(p => p.evaluate(async t => { deal(); applyLook(THEME_COLORS[t], t); loadFonts(themeFonts(t)); await new Promise(r => setTimeout(r, 250)); await Promise.all([...document.fonts].map(f => f.load().catch(() => 0))); await new Promise(r => setTimeout(r, 450)); const X = [.5, .34, .72, .22, .6], out = [], shot = s => { T.go(s); Race.draw(); out.push(T.cells()); }; deal(); T.open(); for (const q of Race.w.riders) Race.to(q.rank, X[q.rank], 2.4); shot(4); Race.out(4); shot(.6); for (const k of [3, 2, 1]) Race.out(k); T.go(1.5); Race.sprint(0, 1500); shot(4); T.close(); return out; }, t)));
+    const slip = one.map((a, i) => { let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - two[i][k]) + Math.abs(a[k + 1] - two[i][k + 1]) + Math.abs(a[k + 2] - two[i][k + 2]) > 60) n++; return n; });
+    ok(Math.max(...slip) <= 24, `${t}: a sharper screen shows the same picture (${slip.join(', ')} of 9216 cells differ: under way, one out, the winner)`);
     // the standings, from a handful to a full room
     const b = await wide.evaluate(async () => { const out = []; for (const n of [3, 24, 70]){ const st = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, emoji: [...'🦊🐸🦄🍕🤖🐙🐼'][i % 7], name: 'Player ' + i, score: 9000 - i * 120, last: 100 }));
       Host.room = 'ABCD'; $('hb-rows').dataset.all = ''; $('hb-rows').innerHTML = st.slice(0, 8).map((p, r) => `<div class="boardrow"><span class="rank">${r + 1}</span><span class="bname">${p.emoji} ${p.name}</span><span class="bscore">${p.score}</span></div>`).join(''); show('s-hboard'); Race.close(); Host.renderRace(st); await new Promise(r => { const t0 = performance.now(), f = () => Race.w || performance.now() - t0 > 3000 ? r() : requestAnimationFrame(f); f(); }); const w = Race.w; if (!w) { out.push({ n, none: 1 }); continue; } cancelAnimationFrame(w.raf); for (let i = 0; i < 260; i++) Race.step(.034); await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 20; i++) Race.step(.034); Race.draw(); const tag = r => r.tag, hid = w.riders.filter(r => !tag(r) || tag(r).x < 0 || w.riders.some(q => q.y > r.y + 4 && Math.max(0, Math.min(tag(r).x + tag(r).w, q.sx + w.U * .3) - Math.max(tag(r).x, q.sx - w.U * .3)) * Math.max(0, Math.min(tag(r).y + tag(r).h, q.y - w.U * .4) - Math.max(tag(r).y, q.y - w.U * .9)) > tag(r).w * tag(r).h * .3)).map(r => r.name), x = w.riders.map(r => r.sx), d = w.cv.getContext('2d').getImageData(0, 0, w.cv.width, w.cv.height).data; let ink = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 200) ink++;
