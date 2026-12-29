@@ -1,8 +1,9 @@
-// The last lap at the end of a game, and the track on the standings.
+// The finale at the end of a game (a race, or whatever contest suits the theme),
+// and the track on the standings.
 // A real game is played to the end, once per part of this test, each in
-// another of the three formats: the racers drop out in the order of the final
-// scores, last place first, and only once they're announced; the winner
-// crosses the line; the podium comes when the phones were told it would; and
+// another of the three formats: the finalists drop out in the order of the
+// final scores, last place first, and only once they're announced; the winner
+// gets there; the podium comes when the phones were told it would; and
 // nothing keeps running afterwards, not even when the host leaves halfway.
 // Then in every theme: the title and the longest status line stand on one
 // line and can be read, in the theme's own colours and in others; each racer
@@ -21,7 +22,9 @@ const LONG = ['Final lap. They drop out in pairs.', '5th & 4th: 🤖 Unstoppable
 const tools = () => {
   const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, lum = c => .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]);
   const flat = c => { const q = document.createElement('canvas'); q.width = q.height = 1; const g = q.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
-  const box = (x, y, W, H) => { const w = Race.w, a = Math.max(0, Math.round(x * w.out)), b = Math.max(0, Math.round(y * w.out)); return w.cv.getContext('2d').getImageData(a, b, Math.max(1, Math.min(w.cv.width - a, Math.round(W * w.out))), Math.max(1, Math.min(w.cv.height - b, Math.round(H * w.out)))).data; };
+  // what there is to see: a contest is painted over the theme's own world
+  const view = () => { const w = Race.w; if (!w.live) return w.cv; const q = document.createElement('canvas'); q.width = w.cv.width; q.height = w.cv.height; const g = q.getContext('2d'); g.drawImage(Living.w.cv, 0, 0, q.width, q.height); g.drawImage(w.cv, 0, 0); return q; };
+  const box = (x, y, W, H) => { const w = Race.w, a = Math.max(0, Math.round(x * w.out)), b = Math.max(0, Math.round(y * w.out)); return view().getContext('2d').getImageData(a, b, Math.max(1, Math.min(w.cv.width - a, Math.round(W * w.out))), Math.max(1, Math.min(w.cv.height - b, Math.round(H * w.out)))).data; };
   window.T = {
     open(n = 5, o = {}){ const s = $('s-hpodium'); if (!s.classList.contains('active')) show('s-hpodium'); s.classList.add('racing'); s.classList.remove('sprint'); s.querySelector('.podium').style.display = 'none'; $('hp-drum').style.display = '';
       const N = ['Unstoppable Lena', 'QuizWizard', 'Björn', 'Maximilian Ottos', 'Bo']; return Race.open($('hp-race'), N.slice(0, n).map((name, i) => ({ id: 'x' + i, emoji: [...'🦊🐸🦄🍕🤖'][i], name, score: 9, rank: i, lane: (i * 2) % n, col: i, x: o.x ?? -.2 })), { still: true }); },
@@ -32,7 +35,7 @@ const tools = () => {
     name(r){ const N = r.name1, a = lum(flat(N.fg)) + .05, b = lum(flat(N.bg)) + .05; return Math.max(a / b, b / a); },
     // how much of the picture changes when one racer isn't there
     parts(r){ const w = Race.w, all = w.riders, g = w.cv.getContext('2d'); const rnd = Math.random; Math.random = () => .5; Race.draw(); const a = g.getImageData(0, 0, w.cv.width, w.cv.height).data; w.riders = all.filter(q => q !== r); Race.draw(); const b = g.getImageData(0, 0, w.cv.width, w.cv.height).data; w.riders = all; Math.random = rnd; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++; return n / w.out ** 2; },
-    holes(){ const w = Race.w, g = w.cv.getContext('2d'); let n = 0; for (let k = 0; k < 7; k++){ w.cam += w.L * .143; Race.draw(); const d = g.getImageData(0, 0, w.cv.width, w.cv.height).data; for (let i = 3; i < d.length; i += 68) if (d[i] < 250) n++; } return n; }
+    holes(){ const w = Race.w; let n = 0; for (let k = 0; k < 7; k++){ w.show ? T.go(.4) : w.cam += w.L * .143; Race.draw(); const d = view().getContext('2d').getImageData(0, 0, w.cv.width, w.cv.height).data; for (let i = 3; i < d.length; i += 68) if (d[i] < 250) n++; } return n; }
   };
 };
 
@@ -53,7 +56,7 @@ const play = async (browser, theme, mode, leave) => {
         S.frames++; const t = $('hp-drum').textContent; if (t !== was){ was = t; if (/^\d/.test(t) && t.includes(':')) S.said.push(t); }
         const out = w.riders.filter(r => r.out).map(r => r.rank), told = (S.order || []).filter(n => S.said.some(t => t.includes(n))).length; if (out.length > told || out.includes(0)) S.early++;
         const b = w.cv.getBoundingClientRect(); if (getComputedStyle(s).opacity === '1' && (b.left > .5 || b.top > .5 || b.right < innerWidth - .5 || b.bottom < innerHeight - .5)){ S.bare++; S.where = `${[b.left, b.top, b.right, b.bottom].map(v => v.toFixed(2)).join(' ')} at picture ${S.frames}`; }
-        if (w.crossed && w.hero && w.hero.sx > Race.sx(w.gateX, w.hero.y)) S.front = w.hero.name;
+        if (w.crossed && w.hero && (w.show || w.hero.sx > Race.sx(w.gateX, w.hero.y))) S.front = w.hero.name;
       }
       if (document.querySelectorAll('#s-hpodium .pcol.shown').length){ S.podium = performance.now() - S.at; S.left = s.classList.contains('racing'); }
     }; look();
@@ -82,7 +85,7 @@ const play = async (browser, theme, mode, leave) => {
   const game = play(browser, themes[0], all.indexOf(themes[0]) % 3).then(e => errs.push(...e));
   for (const t of themes){
     const look = c1 => wide.evaluate(async ([t, c1]) => { const C = [...THEME_COLORS[t]]; if (c1) C[0] = c1; applyLook(C, t); if (!c1){ loadFonts(themeFonts(t)); await new Promise(r => setTimeout(r, 250)); await Promise.all([...document.fonts].map(f => f.load().catch(() => 0))); } }, [t, c1]);
-    const words = async () => { const got = await wide.evaluate(async L => { const w = T.open(), el = [$('hp-title'), $('hp-drum')]; el.forEach((e, i) => { e.textContent = L[i]; }); Race.words(); T.go(3); Race.draw(); await new Promise(r => setTimeout(r, 330)); const at = el.map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), n = [...r.getClientRects()].filter(q => q.width > 5).sort((a, b) => a.top - b.top).reduce((o, q) => q.top + q.height / 2 > o.b ? { n: o.n + 1, b: q.bottom } : o, { n: 0, b: -1e9 }).n; return { l: b.left, r: innerWidth - b.right, b: b.bottom, n, size: parseFloat(getComputedStyle(e).fontSize) }; }); let ink = [99, 99]; for (let k = 0; k < 4; k++){ T.go(.7); Race.draw(); ink = el.map((e, i) => Math.min(ink[i], T.ink(e))); } return { at, ink, y0: w.y0, cut: !!document.querySelector('#hp-title .cut') }; }, LONG);
+    const words = async () => { const got = await wide.evaluate(async L => { const w = T.open(), el = [$('hp-title'), $('hp-drum')]; el.forEach((e, i) => { e.textContent = L[i]; }); Race.words(); T.go(3); Race.draw(); await new Promise(r => setTimeout(r, 330)); const at = el.map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), n = [...r.getClientRects()].filter(q => q.width > 5).sort((a, b) => a.top - b.top).reduce((o, q) => q.top + q.height / 2 > o.b ? { n: o.n + 1, b: q.bottom } : o, { n: 0, b: -1e9 }).n; return { l: b.left, r: innerWidth - b.right, b: b.bottom, n, size: parseFloat(getComputedStyle(e).fontSize) }; }); let ink = [99, 99]; for (let k = 0; k < 4; k++){ T.go(.7); Race.draw(); ink = el.map((e, i) => Math.min(ink[i], T.ink(e))); } return { at, ink, y0: w.show ? w.top / .62 : w.y0, cut: !!document.querySelector('#hp-title .cut') }; }, LONG);
       // (words cut out of paper are held against that paper; 3 is what large ones need, small ones need more)
       if (got.cut){ got.ink = []; for (const id of ['#hp-title', '#hp-drum']) got.ink.push(Math.min(...(await cuts(wide, id)).map(c => c.r * 3 / c.need))); }
       await wide.evaluate(() => T.close()); return got; };

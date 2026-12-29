@@ -2246,7 +2246,7 @@ const Pack = {
   V: {
 /* ▼ PACK */
     'band.js': 'zykNEJp/zMjlz70zLN+70fnSeNuZCyxRVKwz002x2vI=',
-    'big.js': '36MzhflXucNAqYm/Ir7um8tCYYy3BcwsJLZcGYwJQYo=',
+    'big.js': '5iTmZE1KOOMLrB9J4q1VQXUymf/v0xQd33S7wUvbVS8=',
     'looks/arcade.big.js': 'FcHntUpgXD6jMEEORVK2vAFf8VToISb/397BYWDJSzA=',
     'looks/arcade.js': 'Ab2JQGt9QvHza2z51B62VOFKCSwb5ksNDQbXFVdhu3Q=',
     'looks/blueprint.big.js': 'E6K53M+Da+P09fwa6vx6wALF7N+ZB4Kw1FlDz5/SZEc=',
@@ -2259,7 +2259,7 @@ const Pack = {
     'looks/classic.js': 'G3yNeWL8cjO9Mm7C49DS9SQnNmYTPTYSD3SesmhfEbY=',
     'looks/deepsea.big.js': '8xPKKjFi+nCaCXna6u6mtURH2xFdPfNZQs8Jtfe6lwQ=',
     'looks/deepsea.js': '4T+lDS/dl8np7njlkfrVAHbDUezpDWCwpvb9/5AKqcM=',
-    'looks/disco.big.js': 'abK9bhm6T5Uo9CnUGGVasq7uj1X9B5vLSnJtP9X/NCo=',
+    'looks/disco.big.js': '4l80VS82GkJl2G0IUWPQJthh4glUKXMkhyoDD841CiM=',
     'looks/disco.js': '/xaM1RTDbeCRvjg+f2H/xm0Yirgr0iVsjAT1WFKPFkA=',
     'looks/doodle.big.js': 'gDHeDNro33K77ymce+fyFag86b+X8y/3NtNQU1E6S5s=',
     'looks/doodle.js': 'dOX9UQQa7xtcr6D/xXXOufTTTDehxzlnbEQxCeopTRQ=',
@@ -2275,7 +2275,7 @@ const Pack = {
     'looks/spooky.js': '4JygLmv+JMsy6dAaS0RZBLbk3vgZad88rcRJ2Phgwww=',
     'looks/terminal.big.js': 'KP9VbuVRmaQQruK1oLHsTeWZ8/B8R+8QWovxbJ9di6w=',
     'looks/terminal.js': 'MFPlhVHoM4cyrMWYZolz4D9wMf9ns6PC7G7oaFahZPs=',
-    'looks/winter.big.js': '1EUJZfigGSuu1t/yub/aJsj1XXvt3V9RBUJelpUQp+c=',
+    'looks/winter.big.js': 'GopFIKdo1rOzK17uWbUlKRHOilhny4DQaS1jI+HWJTA=',
     'looks/winter.js': '1xvnDMk0H0bDzJLXPKce06ZrQOv2f/rPIh9s7mfDTs4='
 /* ▲ PACK */
   },
@@ -3238,7 +3238,7 @@ const Living = {
       return;
     }
     // (a game that opens while the builder is still on its way to some question)
-    clearTimeout(this.off);
+    clearTimeout(this.off); if (what !== 'podium') this.guests(null);
     const was = g.phase;
     g.phase = what; g.dirty = true;
     if (d.q !== undefined){ g.q = d.q; g.n = Math.max(1, d.n || 1); }
@@ -3262,6 +3262,9 @@ const Living = {
     // the big screen sounds like the place it shows
     if (Air && g.host && what !== 'idle'){ if (!Air.live && w) Air.play(w.theme); } else if (Air && what === 'idle') Air.stop();
   },
+  // The finale is played in this very world: these few are up on the stage
+  // (and paint themselves), and the others leave the front to them
+  guests(ids){ const g = this.game; if (!ids && !g.guests) return; g.guests = ids ? new Set(ids) : null; g.dirty = true; },
   // In the builder: off to the place where question q of n will be asked (home
   // for the cover, -1), once somebody has stayed on it and it has been painted
   scout(q, n){
@@ -3447,7 +3450,7 @@ const Living = {
       const all = [...g.cast.values()], late = ['board', 'podium', 'win'].includes(g.phase), G = st.gap || 1.62;
       const up = g.phase === 'win' && w.mod.actor ? this.steps().map(el => el.dataset.id) : [];
       let on = g.phase === 'idle' || (w.small && ['read', 'open', 'hush'].includes(g.phase)) ? [] : up.length ? all.filter(a => !up.includes(a.id)) : all;
-      if (late) on = on.slice().sort((a, b) => b.score - a.score);
+      if (g.guests) on = []; if (late) on = on.slice().sort((a, b) => b.score - a.score);
       // where along the strip no button, chip or line of text stands in the way
       // (if there is no such place, one where only their heads are behind something)
       let spans = []; for (let u = 0; u < .7 && !spans.length; u += .2) spans = this.gaps(x0, w.W - x0, y0 - S * tall * (1 - u) + 12, y0 - 4, S * .52); if (!spans.length) spans = [[x0, w.W - x0]];
@@ -3469,6 +3472,7 @@ const Living = {
     }
     w.cast.length = 0;
     for (const a of g.cast.values()){
+      if (g.guests && g.guests.has(a.id)){ a.on = true; a.show = 1; continue; }
       a.show = clamp01(a.show + (a.on ? dt * 2.2 : -dt * 4)); a.col = w.team[a.seed % w.team.length]; a.p = a.seed * .37;
       if (!a.show) continue;
       if (isNaN(a.x) || a.show < .06){ a.x = a.tx; a.y = a.ty; a.s = a.ts; }
@@ -3637,8 +3641,8 @@ const Living = {
   },
   paint(){
     const w = this.w;
-    // the last lap has the whole window; only the sweep passes over it
-    w.away = !!(Race && Race.w && !Race.w.strip && Race.w.box.closest('.racing'));
+    // the last lap has the whole window, and only the sweep passes over it; a contest is played in here
+    const R = Race && Race.w && !Race.w.strip && Race.w.box.closest('.racing') ? Race.w : null; w.away = !!R && !R.live; w.stage = !!R && R.live;
     if (w.away) return this.paintFront();
     w.peopled = false;
     w.mod.draw(w);
@@ -3655,7 +3659,7 @@ const Living = {
     f.setTransform(1, 0, 0, 1, 0, 0);
     if (w.fronts || w.sweep) f.clearRect(0, 0, w.front.width, w.front.height);
     w.fronts = false;
-    if (this.fronted() && !w.away){
+    if (this.fronted() && !w.away && !w.stage){
       w.fronts = true;
       f.globalAlpha = 1; f.globalCompositeOperation = 'source-over';
       if (m.front) m.front(w, f);
