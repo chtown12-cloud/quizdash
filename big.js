@@ -2903,13 +2903,13 @@ Race = {
   run(s){ for (let left = Math.min(.4, s); left > .0005; left -= .034) this.step(Math.min(.034, left)); },
   size(){
     const w = this.w, m = w.mod, W = w.W = Math.max(100, w.strip ? w.box.clientWidth : innerWidth), H = w.H = Math.max(60, w.strip ? w.box.clientHeight : innerHeight);
-    w.px = m.pixel ? w.strip ? 2 : Math.max(2, Math.round(innerHeight / 250)) : 0; w.out = w.fine || Math.min(1.5, devicePixelRatio || 1); w.dpr = w.px ? 1 / w.px : w.out;
+    w.px = m.pixel ? w.strip || W < 640 ? 2 : Math.max(2, Math.round(innerHeight / (w.show ? 320 : 250))) : 0; w.out = w.fine || Math.min(1.5, devicePixelRatio || 1); w.dpr = w.px ? 1 / w.px : w.out;
     // on a hillside (tilt: how steep, in the race and on the leaderboard) everything is shifted down the further right it is
     w.tan = m.tilt ? m.tilt[w.strip ? 1 : 0] : 0; w.pivot = W * .6; w.dip = Math.ceil(w.tan * w.pivot); w.V = 0;
     w.cv.width = Math.round(W * w.out); w.cv.height = Math.round(H * w.out); w.oc = w.cv.getContext('2d'); if (w.px) [w.low, w.c] = layer(null, W, H, w.dpr); else w.c = w.oc;
     if (w.show) return this.places();
     // the ground: from its far edge y0 to its near edge y1, the lanes in between
-    w.y0 = Math.round(w.strip ? H * .235 : H * (m.y0 || .42)); w.y1 = w.strip ? H - Math.max(18, H * .15) : H * (m.y1 || .95); if (w.strip && w.tan){ w.y0 += w.dip * .5; w.y1 -= (W - w.pivot) * w.tan * .8; } w.mid = (w.y0 + w.y1) / 2; w.small = W < 640;
+    w.y0 = Math.round(w.strip ? H * (m.brim || .235) : H * (m.y0 || .42)); w.y1 = w.strip ? H - Math.max(18, H * .15) : H * (m.y1 || .95); if (w.strip && w.tan){ w.y0 += w.dip * .5; w.y1 -= (W - w.pivot) * w.tan * .8; } w.mid = (w.y0 + w.y1) / 2; w.small = W < 640;
     const n = w.strip ? w.lanes : w.riders.length, h = w.y1 - w.y0, a = w.y0 + h * (w.strip ? .2 : .2), b = w.y1 - h * (w.strip ? .03 : .05), gap = w.gap = n > 1 ? (b - a) / (n - 1) : h * .5;
     w.U = w.strip ? Math.min(H * .37, W * .12, Math.max(36, gap * 1.45)) : Math.min(H * .185, W * .2, n > 3 ? gap * 1.75 : H); w.k = w.U / 100;
     w.fs = w.strip ? Math.max(12.5, Math.min(24, H * .054)) : Math.max(12, Math.min(27, H * .0235, W * .042)); if (w.strip) this.deal();
@@ -3108,14 +3108,15 @@ Race = {
      then drawn in slices that lift and fall. */
   tag(r){
     const w = this.w, m = w.mod, F = m.name || {}, [, q] = layer(null, 1, 1, 1); let fs = F.snap ? Math.max(F.snap * 2, Math.round(w.fs / F.snap) * F.snap) : w.fs * (F.k || 1); const face = () => `${F.weight || 700} ${fs}px ${F.font || (F.body ? w.body : w.font)}`; let font = face(); q.font = font; let t = String(r.name); if (F.upper) t = t.toUpperCase();
-    const n = w.riders.length, max = w.strip ? fs * 8 : w.show ? (w.small && n > 2 ? (w.W - 12) / Math.ceil(n / 2) - 4 : w.gap * .97) - fs * (F.pad || 1.5) : Math.min(w.W * .26, fs * 12);
+    const n = w.riders.length, max = w.strip ? fs * 8 : r.whole ? w.W * .72 - fs * (F.pad || 1.5) : w.show ? (w.small && n > 2 ? (w.W - 12) / Math.ceil(n / 2) - 4 : w.gap * .97) - fs * (F.pad || 1.5) : Math.min(w.W * .26, fs * 12);
     // (side by side there's less room: smaller letters rather than half a name)
     if (w.show && !F.snap) for (let k = 0; k < 6 && q.measureText(t).width > max; k++){ fs *= .96; font = face(); q.font = font; }
-    if (q.measureText(t).width > max){ while (t.length > 2 && q.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…'; }
+    if (w.show && F.snap) while (fs > F.snap * 1.5 && q.measureText(t).width > max){ fs -= F.snap / 2; font = face(); q.font = font; }
+    let cut = false; if (q.measureText(t).width > max){ cut = true; while (t.length > 2 && q.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…'; }
     const W = Math.ceil(q.measureText(t).width + fs * (F.pad || 1.5)), H = Math.ceil(fs * (F.h || 1.62)), [cv, g] = layer(null, W + 16, H + 16, w.out * (F.snap ? 1 : 1.15)); g.k = w.out; g.translate(8, 8); g.lineJoin = g.lineCap = 'round';
     const col = m.flag(g, r, w, W, H) || {}, fg = col.fg || textOn(col.bg); g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = fg;
     g.fillText(t, W / 2 + (F.dx || 0) * fs, H / 2 + (g.measureText('H').actualBoundingBoxAscent || fs * .7) / 2 + (F.dy || 0) * fs);
-    r.name1 = { cv, W, H, t, bg: col.bg, fg };
+    r.name1 = { cv, W, H, t, bg: col.bg, fg, cut };
   },
   flag(c, r){
     if (!r.name1) this.tag(r); const w = this.w, m = w.mod, F = m.name || {}, N = r.name1, s = 1 / r.s, [hx, hy0] = r.hitch || m.hitch || [-54, -58], hy = w.strip ? Math.max(hy0, -30) : hy0, amp = (F.wave ?? 1) * 2.4 * (w.calm ? 0 : .35 + .65 * r.go), n = F.wave === 0 ? 1 : 14, sw = (N.W + 16) / n;
@@ -3189,7 +3190,8 @@ Object.assign(Race, {
     if (!r.a){ let h = 7; for (const ch of String(r.id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; r.a = { id: r.id, seed: h, emoji: av(r.emoji), name: r.name, hv: 0, inn: false, mood: 0, moodFor: 0, show: 1, row: 0, p: h * .37, place: 0, press: 0 }; }
     // (their world has its own clock: it can stand still for a photo finish)
     if (!w.P || Object.getPrototypeOf(w.P) !== L) w.P = Object.create(L); const P = w.P; P.ctx = c; if (w.show){ P.beat = w.beat; P.kick = w.kick; P.t = w.calm ? 0 : w.T; } P.hush = 0; P.rnd = Math.random; P.calm = w.calm; if (P.dtl !== undefined) P.dtl = 1 / 60; if (w.mod.world) w.mod.world(P, w);
-    const a = Object.assign(r.a, { x, y, s, hop: r.hop * (o.leap ?? 1), sag: r.out ? 1 : r.sag, joy: r.out ? 0 : r.joy, inn: false, col: w.team[r.a.seed % w.team.length] }, o);
+    const a = Object.assign(r.a, { id: 0, x, y, s, hop: r.hop * (o.leap ?? 1), sag: r.out ? 1 : r.sag, joy: r.out ? 0 : r.joy, inn: false, col: w.team[r.a.seed % w.team.length] }, o);
+    // (id 0: in some worlds the leader wears a crown, and here that would give it away)
     c.save(); M.actor(P, c, a); c.restore(); return a;
   },
   // a picture W×H pixels large, painted once
@@ -3216,7 +3218,9 @@ Object.assign(Race, {
   fleck(c, b){ c.globalAlpha = Math.min(1, (b.max - b.life) * 2); c.translate(b.x, b.z); c.rotate(b.a); c.scale(1, Math.cos(b.a * 1.7)); c.fillStyle = rgba(b.col); c.fillRect(-b.r, -b.r * .6, b.r * 2, b.r * 1.2); },
   // The name on the theme's own cloth, below its owner; on a narrow window every other one a line lower
   plate(c, r){
-    const w = this.w, m = w.mod; if (!r.name1) this.tag(r); const N = r.name1, v = r.out ? clamp01(1 - r.u / .6) : r.in, two = w.small && w.riders.length > 2, win = w.crossed && r === w.hero ? w.calm ? 1 : sstep(0, .35, w.t - w.crossed) : 0, z = 1 + win * (w.small ? .1 : .3);
+    const w = this.w, m = w.mod; if (!r.name1) this.tag(r);
+    // (with the window to themselves, the winner gets their whole name)
+    if (w.crossed && r === w.hero && r.name1.cut && !r.whole){ r.whole = 1; this.tag(r); } const N = r.name1, v = r.out ? clamp01(1 - r.u / .6) : r.in, two = w.small && w.riders.length > 2, win = w.crossed && r === w.hero ? w.calm ? 1 : sstep(0, .35, w.t - w.crossed) : 0, z = 1 + win * (w.small ? .1 : .3);
     let [x, y] = m.plateAt ? m.plateAt(r, w) : [r.sx, w.nameY]; if (two) y += (r.lane % 2 ? .6 : -.6) * N.H; x = Math.max(N.W * z / 2 + 4, Math.min(w.W - N.W * z / 2 - 4, x)); y = Math.min(w.H - N.H * z / 2 - 4, y) + (1 - v) * N.H * .8; r.tag = { x: x - N.W * z / 2, y: y - N.H * z / 2, w: N.W * z, h: N.H * z };
     if (v < .01) return; c.globalAlpha = v; if (m.rope && !r.out) m.rope(c, r, w, N, x, y); c.drawImage(N.cv, x - (N.W / 2 + 8) * z, y - (N.H / 2 + 8) * z, (N.W + 16) * z, (N.H + 16) * z); c.globalAlpha = 1;
   }
