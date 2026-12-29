@@ -23,7 +23,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   });
   const pct = a => a.map(v => v.toFixed(2) + '%').join(' and ');
   // (what eases from one state to the next would otherwise be caught halfway, and move on with every repaint)
-  const twice = async (theme, where) => { const two = await host.evaluate(() => { Living.still(); keep(); Living.still(); return changed(); }); ok(two.every(v => v === 0), `${theme}, ${where}: painted twice, it is the same picture (${pct(two)} changed)`); };
+  // (and Terminal's wall has a real clock on it: for these two pictures its hands are held)
+  const twice = async (theme, where) => { const two = await host.evaluate(() => { const own = Date, now = own.now(); window.Date = class extends own { constructor(...a){ super(...(a.length ? a : [now])); } }; Living.still(); keep(); Living.still(); window.Date = own; return changed(); }); ok(two.every(v => v === 0), `${theme}, ${where}: painted twice, it is the same picture (${pct(two)} changed)`); };
   const look = async (theme, where) => {
     const before = errs.length; await host.evaluate(t => { loadFonts(themeFonts(t)); applyLook(THEME_COLORS[t], t); }, theme); await host.waitForTimeout(1300);
     // (lettering is painted again once its typeface has arrived, and the picture within half a second of the
