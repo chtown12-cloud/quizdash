@@ -3093,8 +3093,9 @@ const Living = {
     this.stand();
   },
   // reduced motion: one still picture, painted again once something it stands on or shows has changed
+  // (but not for the countdown: hardly two of its numbers are equally wide)
   stand(){
-    const w = this.w; this.still(); w.eye = setInterval(() => { if (document.hidden) return; this.zones(); const now = this.spots() + w.clear.map(b => [b.l, b.r, b.t, b.b].map(Math.round)).join(); if (now !== w.stood){ w.stood = now; this.still(); } }, 400);
+    const w = this.w; this.still(); w.eye = setInterval(() => { if (document.hidden) return; this.zones(); const now = this.spots() + w.clear.filter(b => !b.tick).map(b => [b.l, b.r, b.t, b.b].map(Math.round)).join(); if (now !== w.stood){ w.stood = now; this.still(); } }, 400);
   },
   spots(){ const g = this.game, s = document.querySelector('.screen.active'); return [s && s.id, g.phase, g.cast.size, [...g.cast.values()].filter(a => a.inn).length, ...this.dressed().map(t => [t.l, t.t, t.w, t.h].map(Math.round) + (t.win ? 'w' : t.dim ? 'd' : ''))].join(); },
   stop(){
@@ -3321,7 +3322,7 @@ const Living = {
     const shown = el => el.offsetParent && getComputedStyle(el).visibility !== 'hidden';
     for (const el of document.querySelectorAll(STAGE_WORDS)){
       if (el.closest('.card') || !el.offsetParent) continue;
-      const own = w.mod.backing && this.papered(el); lines(el, r => out.push({ l: r.left - 16, r: r.right + 16, t: r.top - 14, b: r.bottom + 14, own }));
+      const own = w.mod.backing && this.papered(el), tick = el.classList.contains('timernum'); lines(el, r => out.push({ l: r.left - 16, r: r.right + 16, t: r.top - 14, b: r.bottom + 14, own, tick }));
     }
     if (this.fronted()){
       for (const el of document.querySelectorAll(FRONT_BOXES)) if (shown(el)){ const r = el.getBoundingClientRect(); if (r.width > 3 && r.bottom > 0 && r.top < w.H) safe.push({ l: r.left - 4, r: r.right + 4, t: r.top - 4, b: r.bottom + 4 }); }
