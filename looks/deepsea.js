@@ -693,7 +693,7 @@ LIVE.deepsea = {
       const dk = c.createLinearGradient(0, w.bedTop, 0, H); dk.addColorStop(0, rgba([2, 8, 24], 0)); dk.addColorStop(.45, rgba([2, 8, 24], .66 * night)); dk.addColorStop(1, rgba([2, 8, 24], .5 * night));
       c.fillStyle = dk; c.fillRect(-20, w.bedTop, W + 40, H - w.bedTop + 20);
     }
-    this.drawChest(w, loom);
+    if (!w.stage) this.drawChest(w, loom);      // (in the finale they dive for one of their own)
     V.at(.6);
     for (const j of w.jellies) this.drawJelly(w, j, night);
     this.drawAngler(w);
@@ -727,17 +727,17 @@ LIVE.deepsea = {
       const gr = g.createLinearGradient(0, 2, 0, 32); gr.addColorStop(0, '#9a6a3c'); gr.addColorStop(1, '#4a2d18'); g.fillStyle = gr; g.beginPath(); g.moveTo(4, 32); g.quadraticCurveTo(4, 4, 40, 4); g.quadraticCurveTo(76, 4, 76, 32); g.fill();
       g.strokeStyle = 'rgba(30,16,8,.5)'; g.lineWidth = 1; for (const y of [14, 23]){ g.beginPath(); g.moveTo(6, y); g.quadraticCurveTo(40, y - 7, 74, y); g.stroke(); }
       g.strokeStyle = '#d8a544'; g.lineWidth = 4; for (const x of [15, 65]){ g.beginPath(); g.moveTo(x, 32); g.lineTo(x + (x < 40 ? 3 : -3), 9); g.stroke(); } g.lineWidth = 3; g.beginPath(); g.moveTo(4, 31); g.lineTo(76, 31); g.stroke();
-    });
+    }, 4);
     c.save(); c.translate(0, -30); c.scale(1, 1 - open * .55); c.translate(0, -open * 30); c.drawImage(lid, -40, -32, 80, 34); c.restore();
     if (open > .05){       // gold, heaped to the rim
-      const heap = Living.sprite('heap', 72, 26, g => { const r = sceneRand(8); for (let i = 0; i < 90; i++){ const x = 6 + r() * 60, y = 24 - (1 - ((x - 36) / 34) ** 2) * 18 * r(); g.fillStyle = ['#ffd75e', '#f3b833', '#ffe9a0', '#c98a1c'][i % 4]; g.beginPath(); g.ellipse(x, y, 3.6, 2, (r() - .5), 0, TAU); g.fill(); g.strokeStyle = 'rgba(120,70,0,.45)'; g.lineWidth = .5; g.stroke(); } g.fillStyle = '#e0405a'; g.beginPath(); g.arc(24, 13, 3, 0, TAU); g.fill(); g.fillStyle = '#46d3a0'; g.beginPath(); g.arc(47, 10, 2.8, 0, TAU); g.fill(); });
+      const heap = Living.sprite('heap', 72, 26, g => { const r = sceneRand(8); for (let i = 0; i < 90; i++){ const x = 6 + r() * 60, y = 24 - (1 - ((x - 36) / 34) ** 2) * 18 * r(); g.fillStyle = ['#ffd75e', '#f3b833', '#ffe9a0', '#c98a1c'][i % 4]; g.beginPath(); g.ellipse(x, y, 3.6, 2, (r() - .5), 0, TAU); g.fill(); g.strokeStyle = 'rgba(120,70,0,.45)'; g.lineWidth = .5; g.stroke(); } g.fillStyle = '#e0405a'; g.beginPath(); g.arc(24, 13, 3, 0, TAU); g.fill(); g.fillStyle = '#46d3a0'; g.beginPath(); g.arc(47, 10, 2.8, 0, TAU); g.fill(); }, 4);
       c.drawImage(heap, -36, -34 - open * 9, 72, 26);
     }
     c.drawImage(Living.sprite('box', 80, 34, g => {
       const gr = g.createLinearGradient(0, 0, 0, 34); gr.addColorStop(0, '#8a5b32'); gr.addColorStop(1, '#3a2212'); g.fillStyle = gr; g.beginPath(); g.roundRect(4, 0, 72, 33, 3); g.fill();
       g.strokeStyle = 'rgba(30,16,8,.5)'; g.lineWidth = 1; for (const y of [11, 22]){ g.beginPath(); g.moveTo(5, y); g.lineTo(75, y); g.stroke(); }
       g.fillStyle = '#d8a544'; for (const x of [13, 62]) g.fillRect(x, 0, 5, 33); g.fillRect(4, 0, 72, 3.4); g.fillStyle = '#f2ca6a'; g.beginPath(); g.roundRect(34, -2, 12, 14, 3); g.fill(); g.fillStyle = '#3a2212'; g.beginPath(); g.arc(40, 5, 1.8, 0, TAU); g.fill(); g.fillRect(39.2, 5, 1.6, 4);
-    }), -40, -32, 80, 34);
+    }, 4), -40, -32, 80, 34);
     c.globalCompositeOperation = 'lighter'; c.fillStyle = '#fff';
     for (let i = 0; i < 5; i++){ const v = Math.max(0, Math.sin(t * 1.7 + i * 2.1)) ** 10 * open; if (v > .05){ const x = -24 + i * 12, y = -40 - (i % 2) * 6; c.globalAlpha = v; c.fillRect(x - 6 * v, y - .5, 12 * v, 1); c.fillRect(x - .5, y - 6 * v, 1, 12 * v); } }
     c.restore(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
