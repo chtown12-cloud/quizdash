@@ -743,7 +743,7 @@ function tapVoteHTML(url, taps, tops, tall, byColour){
     // a bar for each colour, painted in the colour itself
     const show = tops.slice(0, tops.length > 7 ? 6 : 7), rest = tops.slice(show.length).reduce((a, g) => a + g.n, 0), most = tops[0].n;
     const bar = (hex, name, n, i) => `<li style="animation-delay:${.5 + i * .12}s"><span class="cvname">${esc(name)}</span><span class="cvtrack"><span class="cvbar" style="width:${Math.max(7, n / most * 100).toFixed(1)}%;background:${hex};animation-delay:${.6 + i * .12}s"></span></span><b>${n}</b><small>${Math.round(n / total * 100)}%</small></li>`;
-    return `<div class="${box}"><div class="tapwrap done"><img src="${url}" alt="">${dots}</div><ol class="votecols">`
+    return `<div class="${box}"><div class="tapwrap done"><img src="${url}" alt="">${dots}</div><ol class="votecols sheet">`
       + show.map((g, i) => bar(g.hex, g.name, g.n, i)).join('') + (rest ? bar('#9a9aa6', 'Other', rest, show.length) : '') + `</ol></div>`;
   }
   const rings = tops.map((t, i) => `<span class="voterings${t.y * tall < 17 ? ' low' : ''}" style="left:${t.x}%;top:${t.y}%;width:${VOTE_RADIUS * 2}%;animation-delay:${1.1 + i * .25}s"><b>${i + 1}</b></span>`).join('');
@@ -752,7 +752,7 @@ function tapVoteHTML(url, taps, tops, tall, byColour){
   const glass = tops.map((t, i) => `<li style="animation-delay:${1.2 + i * .25}s"><span class="loupe"><img src="${url}" alt="" style="width:${(z * 100).toFixed(1)}%;left:${(50 - t.x * z).toFixed(1)}%;top:${(50 - t.y * z * tall).toFixed(1)}%"></span>`
     + `<span><b>${i + 1}</b> ${t.n} tap${t.n === 1 ? '' : 's'}<small>${Math.round(t.n / total * 100)}%</small></span></li>`).join('');
   return `<div class="${box}"><div class="tapwrap done"><img src="${url}" alt=""><canvas class="tapheat"></canvas>${dots}${rings}</div>`
-    + (glass ? `<ol class="votetops">${glass}</ol>` : '') + `</div>`;
+    + (glass ? `<ol class="votetops sheet">${glass}</ol>` : '') + `</div>`;
 }
 // Where taps pile up: soft blobs added together, then coloured by how hot
 function paintHeat(cv, taps, tall){
@@ -822,55 +822,39 @@ function normAnswer(s){
     .replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
-// Dot plot for closest-guess reveals: every guess is a dot along a
-// number line with the 🎯 target marked. Guesses are binned and STACK
-// upward, so the y-axis means "how many players guessed this" and the
-// crowd's shape is readable at a glance (tall tower at the target =
-// most people nailed it). The x-domain is clamped so one wild outlier
-// can't squash the crowd (outliers pin to the edges, faded); winning
-// guesses render big with the player's avatar. Dots pop in staggered —
-// `backwards` fill means the screenshot pipeline's animation freeze
-// leaves them at their natural visible state.
+// Where everybody guessed: a ruler on a sheet of the theme's own material
+// (see SHEETS), the right number on a flag above it, every guess at its place.
+// A room shows its faces, a crowd is dots. Guesses that fall together pile up,
+// so a tall pile is a popular number. The ruler ends where the guesses thin
+// out, or one wild number would squash the rest: whatever lies further out
+// stands at its end, with a dashed ring. The dots pop in one after the other;
+// a fill of `backwards` means a screenshot that freezes them has them all.
 function renderGuessScatter(target, entries, players, targetHi = target){
-  const vals = entries.map(en => en.g);
-  const tLo = target, tHi = targetHi, isRange = tHi !== tLo;
-  const off = v => v < tLo ? tLo - v : v > tHi ? v - tHi : 0;
+  const tLo = target, tHi = targetHi, isRange = tHi !== tLo, label = closestLabel({ target, targetHi });
   let lo = tLo, hi = tHi;
-  if (vals.length){
-    // Clamp the domain to guesses within 5× the median distance from the
-    // target (works at any crowd size), so one absurd guess can't squash
-    // the real cluster into a single pixel. Outliers pin to the edges.
-    const dists = entries.map(en => en.d).sort((a, b) => a - b);
-    const keep = Math.max(dists[Math.floor(dists.length / 2)] * 5, Math.max(Math.abs(tLo), Math.abs(tHi)) * .02, 1);
-    const use = entries.length >= 3 ? vals.filter(v => off(v) <= keep) : vals;
-    const base = use.length ? use : vals;
-    lo = Math.min(lo, ...base); hi = Math.max(hi, ...base);
-  }
+  const n = entries.length, keep = n < 3 ? Infinity : Math.max(entries[n >> 1].d * 5, Math.max(Math.abs(tLo), Math.abs(tHi)) * .02, 1);   // (the nearest come first)
+  for (const en of entries) if (en.d <= keep){ lo = Math.min(lo, en.g); hi = Math.max(hi, en.g); }
   if (lo === hi){ lo -= 1; hi += 1; }
-  const pad = (hi - lo) * .07;
-  const min = lo - pad, max = hi + pad;
-  const X = v => Math.max(1.5, Math.min(98.5, (v - min) / (max - min) * 100));
-  // Bin guesses (~one dot width per bin) and stack within each bin.
-  // Entries arrive sorted by distance, so towers grow outward from the
-  // target as the dots pop in.
-  const binW = 2.4, stacks = {};
-  const dots = entries.slice(0, 300).map((en, i) => {
-    const win = en.band === 0;
-    const pinned = en.g < min || en.g > max;
-    const p = players[en.pid] || {};
-    const bin = Math.round(X(en.g) / binW);
-    const level = stacks[bin] = (stacks[bin] || 0) + 1;
-    const x = Math.max(1.5, Math.min(98.5, bin * binW));
-    const y = Math.min(9 + (level - 1) * 6.8, 86); // % from the baseline up
-    return `<div class="sdot${win ? ' win' : ''}${pinned ? ' pin' : ''}" style="left:${x.toFixed(2)}%;bottom:${y.toFixed(1)}%;animation-delay:${Math.min(i * 45, 1600)}ms" title="${esc(String(p.name || ''))}: ${en.g.toLocaleString()}">${win ? av(p.emoji) : ''}</div>`;
+  const pad = (hi - lo) * .07, min = lo - pad, max = hi + pad;
+  const X = v => (v - min) / (max - min) * 100, tx = X(tLo), tx2 = X(tHi);
+  // a pile for every width of a face, counted from the right number, so a guess that hits it stands exactly under its flag
+  const few = n <= 16, faces = n <= 60, wide = few ? 4.6 : faces ? 3.5 : 2.2, hold = (x, half) => Math.max(half, Math.min(100 - half, x)), piles = {};
+  let top = 0;
+  const dots = someOf(entries, 300).map((en, i, some) => {
+    const win = en.band === 0, out = en.g < min || en.g > max, p = players[en.pid] || {};
+    const x = hold(tx + Math.round((hold(X(en.g), wide / 2) - tx) / wide) * wide, wide / 2 + .4), size = !win || some[3] && some[3].band === 0 ? 1 : faces ? 1.3 : 2;
+    const at = piles[x.toFixed(1)] || 0; piles[x.toFixed(1)] = at + size; top = Math.max(top, at);
+    return `<div class="sdot${win ? ' win' : ''}${out ? ' pin' : ''}" style="left:${x.toFixed(2)}%;--u:${at};--s:${size};animation-delay:${Math.min(i * 45, 1600)}ms" title="${esc(String(p.name || ''))}: ${num(en.g)}">${faces || win ? av(p.emoji) : ''}</div>`;
   }).join('');
-  const tx = X(tLo), tx2 = X(tHi);
-  const label = isRange ? `${tLo.toLocaleString()}–${tHi.toLocaleString()}` : tLo.toLocaleString();
-  const marker = isRange
-    ? `<div class="srange" style="left:${tx.toFixed(2)}%;width:${(tx2 - tx).toFixed(2)}%"><span class="${(tx + tx2) / 2 > 62 ? 'flip' : ''}">${label}</span></div>`
-    : `<div class="starget" style="left:${tx.toFixed(2)}%"><span class="${tx > 62 ? 'flip' : ''}">${label}</span></div>`;
-  return `<div class="scatter" style="grid-column:1/-1" role="img" aria-label="Dot plot of all guesses around the answer ${label}; each stack shows how many players made that guess">
-    ${marker}
+  // round numbers along the ruler, whole ones if all the guesses are (and all written alike: 8,000 beside 10,000)
+  const mark = v => max >= 1e4 ? v.toLocaleString() : num(v);
+  const raw = (max - min) / Math.min(6, 47 / num(Math.round(max)).length), ten = 10 ** Math.floor(Math.log10(raw)), whole = [tLo, tHi, ...entries.map(en => en.g)].every(Number.isInteger);
+  const step = Math.max([1, 2, 2.5, 5, 10].find(k => k * ten >= raw * .999 && !(whole && k === 2.5 && ten < 10)) * ten, whole ? 1 : 0), marks = [];
+  for (let k = Math.ceil(min / step); k * step <= max; k++){ const v = Number((k * step).toPrecision(12)), half = mark(v).length * .62 + 1.4; if (X(v) > half && X(v) < 100 - half) marks.push(`<i style="left:${X(v).toFixed(2)}%">${mark(v)}</i>`); }
+  return `<div class="scatter sheet${few ? ' few' : faces ? '' : ' crowd'}" style="--n:${Math.max(1, top).toFixed(1)}" role="img" aria-label="Every guess on a number line around the answer, ${label}">
+    <div class="saxis">${marks.join('')}</div>
+    <div class="starget${isRange ? ' band' : ''}" style="left:${tx.toFixed(2)}%${isRange ? `;width:${(tx2 - tx).toFixed(2)}%` : ''}"></div>
+    <div class="sflag" style="left:${hold((tx + tx2) / 2, label.length * .95 + 1.6).toFixed(2)}%">${label}</div>
     ${dots}
   </div>`;
 }
@@ -1681,24 +1665,25 @@ Host = {
     }
     await Sync.update(this.path('players'), updates);
 
-    // Big screen: a scatter plot of every guess along a number line with
-    // the target marked, then the top three by closeness for the points.
+    // Big screen: every guess along a number line with the right number
+    // flagged, then the three closest with their points.
     const rows = entries.slice(0, 3).map(en => {
       const p = this.players[en.pid] || {};
       return `<div class="boardrow">
         <span class="rank">${en.band + 1}</span>
-        <span class="bname">${av(p.emoji)} ${esc(String(p.name || ''))} — ${en.g.toLocaleString()}</span>
-        <span class="bdelta">${en.d === 0 ? (closestHi(q) !== q.target ? 'in range' : 'spot on') : 'off by ' + en.d.toLocaleString()}</span>
+        <span class="bname">${av(p.emoji)} ${esc(String(p.name || ''))}</span>
+        <span class="bguess">${num(en.g)}</span>
+        <span class="bdelta">${en.d === 0 ? (closestHi(q) !== q.target ? 'in range' : 'spot on') : 'off by ' + num(en.d)}</span>
         <span class="bscore">+${ptsBy[en.pid]}</span>
       </div>`;
     }).join('');
     const isRange = closestHi(q) !== q.target, spotOn = entries.filter(en => en.d === 0).length;
     this.showAnswer('target', closestLabel(q), !entries.length ? 'No guesses came in'
       : spotOn ? `${spotOn} of ${entries.length} ${isRange ? 'in range' : 'spot on'}`
-      : `Closest: ${entries[0].g.toLocaleString()} (off by ${entries[0].d.toLocaleString()})`);
+      : `Closest: ${num(entries[0].g)} (off by ${num(entries[0].d)})`);
     $('hq-answers').innerHTML =
       renderGuessScatter(q.target, entries, this.players, closestHi(q)) +
-      (rows ? `<div class="board" style="grid-column:1/-1;max-width:none">${rows}</div>`
+      (rows ? `<div class="board nearest">${rows}</div>`
             : `<p style="grid-column:1/-1;text-align:center;font-weight:600">No guesses came in.</p>`);
     $('hq-timer').innerHTML = ic('target');
     this.ta();
