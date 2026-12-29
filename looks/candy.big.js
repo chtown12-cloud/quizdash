@@ -1,6 +1,144 @@
 /* Candy, on the big screen only: the last lap, the tune, the vote chart, the builder's cards */
 "use strict";
 {
+/* Candy: the tallest ice cream. Everybody stands on a cone that keeps growing,
+   scoop upon scoop, and the taller it gets the more it sways; whoever has to
+   go loses the lot and ends up in their own cone. Between questions they hop
+   along the iced road to a sundae */
+RACE.candy = {
+  show: true, live: true, lively: true, goal: 1.1,
+  say: {
+    title: { solo: ['The tallest ice cream', 'Just one more scoop', 'Whose tower stays up?', 'Hold still, it wobbles'], pairs: ['Scoop by scoop. They topple in pairs.', 'Two towers topple at a time'], photo: ['Dead level, scoop for scoop', 'Same scoops, same wobble'] },
+    sub: { solo: n => [`${n} cones, one winner`, `${n} towers, and every one of them wobbles`, `${n} bears are piling it on`], pairs: n => [`${n} cones. Two topple each round.`, `${n} towers, and soon far fewer`], photo: n => [n > 2 ? `All ${n} at the very same height` : 'Both at the very same height', 'Nobody dares to breathe'] }
+  },
+  y0: .45, wide: 40, shade: 'rgba(150,60,110,.3)', hitch: [-32, -46], head: [0, -90], name: { h: 1.66, pad: 1.8 },
+  lolly(g, x, base, h, R, a, b){ g.strokeStyle = 'rgba(180,110,150,.35)'; g.lineWidth = R * .2; g.beginPath(); g.moveTo(x + 2, base); g.lineTo(x + 2, base - h); g.stroke(); g.strokeStyle = '#fffdf8'; g.lineWidth = R * .16; g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - h); g.stroke(); g.save(); g.translate(x, base - h); SKINS.candy.mint(g, R, a, b); g.restore(); SKINS.candy.gloss(g, x, base - h, R); },
+  cane(g, x, base, h, wd, col, flip = 1){ const p = new Path2D(); p.moveTo(x, base); p.lineTo(x, base - h + wd * 1.6); p.arc(x + flip * wd * 1.6, base - h + wd * 1.6, wd * 1.6, flip > 0 ? Math.PI : 0, flip > 0 ? 0 : Math.PI, flip < 0); g.strokeStyle = 'rgba(170,70,110,.45)'; g.lineWidth = wd + 3; g.stroke(p); g.strokeStyle = '#fffdf8'; g.lineWidth = wd; g.stroke(p); g.save(); g.strokeStyle = rgba(col); g.lineCap = 'butt'; g.lineWidth = wd; g.setLineDash([wd * .55, wd * .75]); g.stroke(p); g.restore(); g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = wd * .2; g.save(); g.translate(-wd * .24, 0); g.stroke(p); g.restore(); },
+  // ── Ice cream ──
+  FLAVOURS: [[255, 156, 188], [140, 222, 188], [130, 76, 52], [156, 136, 238], [240, 172, 92], [255, 242, 210], [242, 88, 128], [255, 222, 116], [134, 208, 250]],
+  // one scoop round 0, 0: scraped by the spoon, squeezed out in a frill along its foot
+  scoop(g, R, n){
+    const q = sceneRand(61 + n), L = LIVE.candy, col = this.FLAVOURS[n], u = R / 46, dk = mixRgb(col, L.SH, .46), lt = mixRgb(col, WHITE, .62), ball = new Path2D(), foot = new Path2D(); for (let i = 0; i < 60; i++){ const a = i / 60 * TAU, r = R * (.99 + (q() - .5) * .022); i ? ball.lineTo(Math.cos(a) * r, Math.sin(a) * r * .95) : ball.moveTo(r, 0); } ball.closePath();
+    L.clay(g, ball, col, -R, R, u, { r: 9, drop: .3 }); g.save(); g.clip(ball); g.lineCap = 'round';
+    for (let i = 0; i < 74; i++){ const y = (q() * 2 - 1) * R * .92, x = Math.sqrt(Math.max(0, R * R - y * y)), a = -x + q() * x * 1.7, l = (6 + q() * 22) * u, v = q() < .55; g.strokeStyle = v ? rgba(lt, .16 + q() * .3) : rgba(dk, .08 + q() * .16); g.lineWidth = (.8 + q() * 2.4) * u; g.beginPath(); g.moveTo(a, y); g.quadraticCurveTo(a + l * .5, y + (2 + 3 * y / R) * u, a + l, y + q() * 2 * u); g.stroke(); }
+    for (let i = 0; i < 30; i++){ const x = (q() * 2 - 1) * R, y = (q() * 2 - 1) * R, s = (.9 + q() * 1.8) * u; g.fillStyle = rgba(lt, .7); g.beginPath(); g.ellipse(x + s * .5, y + s * .6, s * 1.3, s, 0, 0, TAU); g.fill(); g.fillStyle = rgba(dk, .38); g.beginPath(); g.ellipse(x, y, s * 1.2, s * .8, 0, 0, TAU); g.fill(); }
+    this.extras(g, R, n, q); g.restore();
+    for (let i = 0; i <= 13; i++){ const a = i / 13 * Math.PI, r = R * (.13 + q() * .08), x = Math.cos(a) * R * .98, y = R * .44 + Math.sin(a) * R * .34; foot.moveTo(x + r * 1.25, y); foot.ellipse(x, y, r * 1.25, r, (q() - .5) * .7, 0, TAU); }
+    L.clay(g, foot, mixRgb(col, WHITE, .1), R * .3, R, u, { r: 4.5, drop: .34 }); g.save(); g.clip(foot); for (let i = 0; i < 40; i++){ const x = (q() * 2 - 1) * R * 1.1, y = R * (.3 + q() * .66); g.fillStyle = q() < .6 ? rgba(lt, .55) : rgba(dk, .22); g.beginPath(); g.ellipse(x, y, (1 + q() * 3) * u, (.7 + q()) * u, q() * 3, 0, TAU); g.fill(); } g.restore();
+    const m = g.createRadialGradient(-R * .4, -R * .5, 0, -R * .4, -R * .5, R * .56); m.addColorStop(0, 'rgba(255,255,255,.62)'); m.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = m; g.fillRect(-R, -R, R * 1.4, R * 1.2);
+  },
+  // what is in it: chips, a ripple of sauce, vanilla seeds, bubble gum
+  extras(g, R, n, q){
+    const u = R / 46, at = () => { const a = q() * TAU, d = Math.sqrt(q()) * .86 * R; return [Math.cos(a) * d, Math.sin(a) * d]; }, chips = (k, cols, s) => { for (let i = 0; i < k; i++){ const [x, y] = at(), c = cols[i % cols.length], a = q() * TAU, z = s * (.6 + q() * .8) * u, p = Brush.poly([0, 1, 2, 3].map(j => { const b = a + j * 1.57 + (q() - .5) * .7, r = z * (.7 + q() * .5); return [x + Math.cos(b) * r, y + Math.sin(b) * r * .74]; })); g.save(); g.translate(u * .7, u); g.fillStyle = 'rgba(80,20,60,.3)'; g.fill(p); g.restore(); g.fillStyle = rgba(c); g.fill(p); g.strokeStyle = rgba(mixRgb(c, WHITE, .5), .7); g.lineWidth = u * .8; g.beginPath(); g.moveTo(x - z * .5, y - z * .4); g.lineTo(x + z * .2, y - z * .56); g.stroke(); } };
+    const ripple = (c, k) => { for (let i = 0; i < k; i++){ const y = R * (-.66 + i * 1.24 / k + q() * .1), d = q() < .5 ? 1 : -1, p = new Path2D(); p.moveTo(-R * 1.1, y - d * R * .2); p.bezierCurveTo(-R * .4, y - d * R * .5, R * .2, y + d * R * .46, R * 1.1, y + d * R * .06); g.lineCap = 'round'; for (const [w, cl, a] of [[8.4, mixRgb(c, BLACK, .2), .55], [6, c, 1], [1.7, mixRgb(c, WHITE, .66), .75]]){ g.strokeStyle = rgba(cl, a); g.lineWidth = w * u; g.stroke(p); } } };
+    if (n === 0) chips(15, [[226, 44, 84], [246, 92, 120]], 5); if (n === 1) chips(17, [[74, 38, 28], [96, 52, 36]], 6); if (n === 2) chips(12, [[196, 134, 88], [84, 44, 30]], 6); if (n === 3) ripple([92, 62, 190], 3); if (n === 4) ripple([168, 86, 30], 3); if (n === 6) ripple([255, 244, 240], 3);
+    if (n === 5) for (let i = 0; i < 46; i++){ const [x, y] = at(); g.fillStyle = 'rgba(92,58,34,.75)'; g.fillRect(x, y, 1.4 * u, 1.4 * u); }
+    if (n === 7) for (let i = 0; i < 16; i++){ const [x, y] = at(); g.strokeStyle = i % 3 ? 'rgba(240,160,20,.8)' : 'rgba(120,190,80,.85)'; g.lineWidth = 1.7 * u; g.beginPath(); g.arc(x, y, 4 * u, q() * TAU, q() * TAU + 1.4); g.stroke(); }
+    if (n === 8) for (let i = 0; i < 13; i++){ const [x, y] = at(); SKINS.candy.ball(g, x, y, (2.6 + q() * 2.4) * u, [[255, 120, 170], [255, 214, 90], [150, 230, 180]][i % 3]); }
+  },
+  // rolled wafer, chocolate wound round it: from 0, 0 upwards
+  wafer(g, l, wd){ const p = Brush.round(-wd / 2, -l, wd, l, wd * .3), L = LIVE.candy; L.clay(g, p, [236, 178, 108], -l, 0, wd / 13, { r: 3, drop: .3 }); g.save(); g.clip(p); g.strokeStyle = 'rgba(116,60,34,.85)'; g.lineWidth = wd * .22; for (let y = -l - wd; y < wd; y += wd * .62){ g.beginPath(); g.moveTo(-wd, y + wd * .5); g.lineTo(wd, y - wd * .5); g.stroke(); } g.fillStyle = Brush.grad(g, -wd / 2, 0, wd / 2, 0, [0, 'rgba(255,255,255,.4)'], [.4, 'rgba(255,255,255,0)'], [1, 'rgba(90,30,30,.4)']); g.fillRect(-wd, -l, wd * 2, l); g.restore(); g.fillStyle = '#7a4326'; g.beginPath(); g.ellipse(0, -l + wd * .12, wd * .4, wd * .15, 0, 0, TAU); g.fill(); g.strokeStyle = '#f6d49c'; g.lineWidth = wd * .11; g.stroke(); },
+  // the cone, its mouth round 0, 0: a waffle in a paper sleeve, stuck into a dollop of cream
+  cone(g, R, h, col){
+    const L = LIVE.candy, u = R / 46, X = R * 1.12, Y = R * .26, p = new Path2D(); p.ellipse(0, 0, X, Y, 0, 0, Math.PI); p.lineTo(-R * .15, h * .95); p.quadraticCurveTo(0, h * 1.05, R * .15, h * .95); p.closePath(); L.clay(g, p, [238, 178, 106], 0, h, u, { r: 7, drop: .4 }); g.save(); g.clip(p);
+    for (const [c, wd, o] of [['rgba(150,84,34,.62)', 2.6, 0], ['rgba(255,232,180,.85)', 1.3, -2]]) for (const d of [-1, 1]){ g.strokeStyle = c; g.lineWidth = wd * u; g.beginPath(); for (let i = -7; i < 8; i++){ const x = i * R * .34; g.moveTo(x + o * u, -Y); g.lineTo(x + d * h * .62 + o * u, h); } g.stroke(); }
+    // paper, the colour of whoever stands on it
+    const f = v => lerp(X, R * .15, v), s = new Path2D(), v0 = .36, x0 = f(v0) + 2.5 * u, y0 = h * v0; s.moveTo(-x0 - 4 * u, y0 - 3 * u); for (let i = 0; i <= 12; i++){ const a = i / 12, x = lerp(-x0, x0, a); s.lineTo(x, y0 + Math.sin(a * Math.PI) * Y * .8 + (i % 2 ? 5 : 0) * u); } s.lineTo(x0 + 4 * u, y0); s.lineTo(R * .3, h * 1.1); s.lineTo(-R * .3, h * 1.1); s.closePath(); g.save(); g.shadowColor = 'rgba(110,50,20,.5)'; g.shadowBlur = 5 * u * g.k; g.shadowOffsetY = -1; g.fillStyle = rgba(mixRgb(col, WHITE, .06)); g.fill(s); g.restore(); g.save(); g.clip(s); g.strokeStyle = rgba(mixRgb(col, WHITE, .72)); g.lineWidth = 6 * u; for (let i = -8; i < 9; i++){ g.beginPath(); g.moveTo(i * R * .4 - h * .2, 0); g.lineTo(i * R * .4 + h * .3, h * 1.1); g.stroke(); } g.restore();
+    g.fillStyle = Brush.grad(g, -X, 0, X, 0, [0, 'rgba(255,246,220,.5)'], [.3, 'rgba(255,246,220,0)'], [.55, 'rgba(120,40,50,0)'], [1, 'rgba(110,34,60,.5)']); g.fillRect(-X - 4, -Y, X * 2 + 8, h * 1.2); g.fillStyle = Brush.grad(g, 0, 0, 0, Y * 2.4, [0, 'rgba(120,56,30,.55)'], [1, 'rgba(120,56,30,0)']); g.fillRect(-X, 0, X * 2, Y * 2.4); g.restore();
+    // the rolled lip in front
+    const lip = new Path2D(); lip.ellipse(0, 0, X, Y, 0, 0, Math.PI); g.lineCap = 'round'; for (const [c, wd, o] of [['rgba(120,60,30,.45)', 10.5, 2], ['#d9964e', 9, 0], ['#f3c485', 6.4, -.6], ['rgba(255,244,214,.95)', 2, -2.2]]){ g.save(); g.translate(0, o * u); g.strokeStyle = c; g.lineWidth = wd * u; g.stroke(lip); g.restore(); }
+    L.whip(g, 0, h * 1.03, R * 1.5, R * .58);
+  },
+  // ── The towers ──
+  set(w){
+    const { H } = w; w.s = Math.min(w.s, H * .07); w.R = Math.min(w.gap * (w.small ? .4 : .34), H * .064); w.ch = H * .14; w.rim = (w.small ? H * .84 : H * .945) - w.ch; w.rise = w.rim - w.R * 1.2 - w.top - w.s * 2.36; if (!w.small) w.nameY = w.rim + w.ch * .56;
+    // every flavour once before the first one comes again
+    for (const r of w.riders) r.mix = this.FLAVOURS.map((_, i) => [Race.luck(i, 23 + r.lane * 5), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+  },
+  foot(r, w){
+    const y = w.rim - w.R * 1.2 - r.lv * w.rise, h = w.rim - y; r.bx = lerp(r.hx, w.W / 2, r === w.hero ? sstep(0, 1, w.end) : 0);
+    if (!r.out) r.sw = (Math.sin(w.T * 1.15 + r.p) * .6 + Math.sin(w.T * 2.4 + r.p * 2) * .2 - r.lean * .4) * w.R * 1.2 * Math.min(1.5, h / (w.H * .5)) ** 1.5; r.sx = r.bx + r.sw; return y;
+  },
+  pic(w, n){ const { R } = w, W = R * 2.6; return Race.pic('scoop' + n, W, W, g => { g.translate(W / 2, W / 2); this.scoop(g, R, n); }); },
+  // scoop i of somebody's tower, counted from the top: x, y, its angle
+  spot(r, w, i, sw = r.sw){ const h0 = Math.max(1, w.rim - r.y), y = r.y + w.R * .84 + i * w.R * 1.1, q = Math.max(0, (w.rim - y) / h0); return [r.bx + sw * q ** 1.7, y, sw / h0 * 1.7 * q ** .7]; },
+  many: (r, w) => Math.ceil((w.rim - r.y) / (w.R * 1.1)),
+  // everything behind the front of the cone: its mouth, and what is in it
+  tower(c, r, w, draw){
+    const { R, rim, ch } = w, X = R * 1.12, Y = R * .26, x = r.bx; c.fillStyle = 'rgba(130,50,100,.28)'; c.beginPath(); c.ellipse(x + R * .3, rim + ch * 1.06, R * 1.3, R * .22, 0, 0, TAU); c.fill(); c.fillStyle = '#9a5a2c'; c.beginPath(); c.ellipse(x, rim, X, Y, 0, 0, TAU); c.fill();
+    c.save(); c.beginPath(); c.rect(x - w.W, -w.H * 2, w.W * 2, w.H * 2 + rim); c.ellipse(x, rim, X, Y, 0, 0, Math.PI); c.clip(); draw(); c.restore(); const W = R * 3, H = ch * 1.3 + R; c.drawImage(Race.pic('cone' + r.lane, W, H, g => { g.translate(W / 2, R * .5); this.cone(g, R, ch, r.col); }), x - W / 2, rim - R * .5, W, H);
+  },
+  put(c, w, n, x, y, a, sx = 1, sy = 1){ const W = w.R * 2.6; c.save(); c.translate(x, y); c.scale(sx, sy); c.rotate(a); c.drawImage(this.pic(w, n), -W / 2, -W / 2, W, W); c.restore(); },
+  back(c, w){
+    Race.dusk(c, w.cols[0], .1, [], .62); const on = w.hero ? sstep(.2, 1, w.end) : 0; if (on < .02) return; const x = w.W / 2, y = w.hero.y - w.s, R = w.H * 1.3; c.globalAlpha = on; c.fillStyle = Brush.ball(c, x, y, R, [0, 'rgba(255,255,255,.75)'], [.5, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,0)']); c.beginPath(); for (let i = 0; i < 14; i++){ const a = i / 14 * TAU + w.T * .16; c.moveTo(x, y); c.arc(x, y, R, a, a + TAU / 28); c.lineTo(x, y); } c.fill();
+  },
+  act(c, r, w){
+    c.translate(0, (1 - r.in) * w.H * .7); const home = r === w.hero && w.crossed, u = home ? w.calm ? 1 : clamp01((w.t - w.crossed) * 2.6) : 0;
+    this.tower(c, r, w, () => { for (let i = this.many(r, w); i >= 0; i--){ if (!i && home) this.treats(c, r, w, u); this.put(c, w, r.mix[i % 9], ...this.spot(r, w, i)); } }); const a = Race.person(c, r, r.sx, r.y + w.R * .1, w.s); if (home) Race.crowned(c, a);
+  },
+  // the best one gets wafers and sparklers
+  treats(c, r, w, u){
+    const { R } = w, z = 1 - (1 - u) ** 3 * (1 - u * 1.7), l = R * 2, wd = R * .4; for (const d of [-1, 1]){ c.save(); c.translate(r.sx + d * R * .5, r.y + R * .7); c.rotate(d * .72); c.save(); c.strokeStyle = '#8f8aa0'; c.lineWidth = R * .05; c.beginPath(); c.moveTo(d * R * .3, 0); c.lineTo(d * R * .3, -R * 2.5 * z); c.stroke(); c.restore(); c.drawImage(Race.pic('wafer', wd * 2, l + wd, g => { g.translate(wd, l + wd * .5); this.wafer(g, l, wd); }), -wd, -(l + wd * .5) * z, wd * 2, l + wd);
+      c.translate(d * R * .3, -R * 2.5 * z); if (z > .8){ const T = w.calm ? 3 : Math.floor(w.T * 24); stamp(c, [255, 246, 190], 0, 0, R * 1.1, .9); c.globalAlpha = 1; c.lineCap = 'round'; for (let i = 0; i < 22; i++){ const a = Race.luck(i, T % 97) * TAU, q = R * (.3 + Race.luck(i, T % 89 + 7) * .75); c.strokeStyle = i % 3 ? '#ffa41c' : '#ff5f7e'; c.lineWidth = R * .05; c.beginPath(); c.moveTo(Math.cos(a) * q * .3, Math.sin(a) * q * .3); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); c.stroke(); } c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, R * .11, 0, TAU); c.fill(); } c.restore(); }
+  },
+  // too much of a good thing: off they go to the left and right, from the top
+  gone(c, r, w, u){
+    const { R, s, rim, ch, k } = w, sink = Math.max(0, u - 1.9) ** 2 * w.H * 1.3; if (sink > w.H * .4) return; c.translate(0, sink); const n = this.many(r, w), sw = r.sw + Math.sin(u * 19) * R * .5 * Math.max(0, 1 - u * 2), floor = rim + ch * .98, at = u - .2, y = Math.min(rim + s * .84, r.y + (at > 0 ? 760 * k * at * at : 0)), fell = y >= rim + s * .8, off = [];
+    this.tower(c, r, w, () => { for (let i = n; i >= 0; i--) if (at - i * .085 <= 0) this.put(c, w, r.mix[i % 9], ...this.spot(r, w, i, sw)); else if (this.spot(r, w, i)[1] < rim + R * .3) off.push(i); Race.person(c, r, lerp(r.bx + sw, r.bx, clamp01(at * 2)), y + R * .1 - (fell ? Math.abs(Math.sin(u * 7)) * s * .1 : 0), s, { sag: 0, joy: .9, hop: 0 }); });
+    for (const i of off){ const t = at - i * .085, [x0, y0] = this.spot(r, w, i, sw), d = i % 2 ? 1 : -1, vx = d * (110 + Race.luck(i, r.lane + 3) * 150) * k, vy = -150 * k, g = 1250 * k, H = floor - R * .3 - y0, tl = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, H))) / g, f = clamp01((t - tl) * 8), q = Math.min(t, tl); c.globalAlpha = clamp01((2 - u) * 3); this.put(c, w, r.mix[i % 9], x0 + vx * q, y0 + vy * q + g * q * q / 2 + f * R * .22, d * q * 2.2, 1 + f * .42, 1 - f * .6); c.globalAlpha = 1; }
+  },
+  plateAt(r, w){ return [r.bx, w.nameY]; },
+  step(w){ if (w.calm) return; for (const r of w.riders) if (!r.out && r.in > .9 && Math.random() < w.f * 60 * Math.max(0, r.vx * 5 + (w.crossed && r === w.hero ? .5 : 0) - .1)) w.bits.push(this.sugar(r.sx + (Math.random() - .5) * w.R * 2, r.y + w.R * .4, (Math.random() - .5) * 60, -40, w)); },
+  SWEETS: [[255, 82, 110], [255, 190, 50], [72, 190, 146], [104, 126, 255], [255, 255, 255], [176, 110, 240]],
+  sugar(x, z, vx, vy, w){ return { x, z, vx, vy, up: 0, g: 620, r: (2.4 + Math.random() * 1.6) * w.k, life: 0, max: 1.2 + Math.random() * 1.2, col: this.SWEETS[Math.floor(Math.random() * 6)], seed: 0, a: Math.random() * 6, va: (Math.random() - .5) * 16, kind: 1 }; },
+  won(w){
+    const L = Living.w, h = w.hero; if (w.calm) return; if (L && L.boost !== undefined && !L.calm) L.boost = 1;
+    for (let i = 0; i < 150; i++){ const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 300 + Math.random() * 760; w.bits.push(Object.assign(this.sugar(h.sx, h.y - w.s, Math.cos(a) * v, Math.sin(a) * v, w), { drag: .7, under: i % 3 > 0, max: 1.6 + Math.random() * 1.6 })); }
+    for (let i = 0; i < 26; i++){ const a = -Math.PI / 2 + (Math.random() - .5) * 2, v = 420 + Math.random() * 560; w.bits.push(Object.assign(this.sugar(h.sx, h.y - w.s, Math.cos(a) * v, Math.sin(a) * v, w), { drag: .5, r: (9 + Math.random() * 8) * w.k, kind: 2, n: i % 4, max: 2.4, under: i % 2 > 0, va: (Math.random() - .5) * 7 })); }
+  },
+  bit(c, b, w){
+    const y = b.z - b.up, v = b.life / b.max; if (b.kind === 2){ c.globalAlpha = Math.min(1, (1 - v) * 4); c.translate(b.x, y); c.rotate(b.a); c.drawImage(Race.pic('sweet' + b.n, 44, 44, g => { g.translate(22, 22); if (b.n === 3) SKINS.candy.drop(g, 0, 15, 17, this.SWEETS[3]); else { SKINS.candy.mint(g, 19, this.SWEETS[b.n], [255, 252, 246]); SKINS.candy.gloss(g, 0, 0, 18); } }), -b.r, -b.r, b.r * 2, b.r * 2); return; }
+    if (b.kind === 1){ c.globalAlpha = Math.min(1, (1 - v) * 3); c.translate(b.x, y); c.rotate(b.a); c.lineCap = 'round'; c.strokeStyle = rgba(b.col); c.lineWidth = b.r; c.beginPath(); c.moveTo(-b.r * 1.3, 0); c.lineTo(b.r * 1.3, 0); c.stroke(); return; } stamp(c, b.col, b.x, y, b.r * (1.4 + b.life * 2), .8 * (1 - v));
+  },
+  // ── Along the iced road ──
+  ground(g, L, D, w){
+    const q = sceneRand(44), U = w.U / 100, ice = mixRgb([255, 178, 202], w.cols[0], .1), bis = [226, 170, 110]; g.fillStyle = rgba(ice); g.fillRect(0, 0, L, D);
+    // the icing was spread with a knife
+    for (let i = 0; i < 150; i++){ const x = q() * L, y = q() * D, s = (60 + q() * 160) * U, lt = q() < .55, a = .16 + q() * .22, wd = (4 + q() * 12) * U; Race.round(g, L, x, s * 1.4, g => { g.strokeStyle = lt ? `rgba(255,240,246,${a})` : `rgba(236,120,164,${a * .7})`; g.lineWidth = wd; g.beginPath(); g.moveTo(-s, y + 3); g.quadraticCurveTo(0, y - 7 * U, s, y + 2); g.stroke(); }); }
+    // where it has come away there is biscuit
+    for (let i = 0; i < 9; i++){ const x = (i + q() * .8) / 9 * L, y = D * (.2 + q() * .75), s = (24 + q() * 36) * U, pts = Array.from({ length: 11 }, (_, j) => { const a = j / 11 * TAU, r = s * (.7 + q() * .5); return [Math.cos(a) * r, y + Math.sin(a) * r * .34]; }); Race.round(g, L, x, s * 1.5, g => { const p = Brush.loop(pts); g.save(); g.translate(0, -2 * U); g.fillStyle = 'rgba(214,96,144,.7)'; g.fill(p); g.restore(); g.fillStyle = rgba(bis); g.fill(p); g.save(); g.clip(p); g.fillStyle = 'rgba(160,96,50,.55)'; for (let k = 0; k < 14; k++){ g.beginPath(); g.ellipse((k * 37 % 20 - 10) / 10 * s, y + (k * 53 % 20 - 10) / 10 * s * .3, 2.4 * U, 1.2 * U, 0, 0, TAU); g.fill(); } g.restore(); }); }
+    // swirls, piped by somebody with a steady hand
+    for (let i = 0, n = Math.round(L / (150 * U)); i < n; i++){ const x = (i + .5) / n * L, y = D * [.34, .74][i % 2], d = i % 4 < 2 ? 1 : -1; for (const [c, wd, o] of [['rgba(206,90,140,.4)', 9, 2.6], ['#fffdf8', 7.4, 0], ['rgba(255,214,228,.9)', 2, 1.4]]){ g.strokeStyle = c; g.lineWidth = wd * U; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 46 * U, y + (6 * d + o) * U); g.bezierCurveTo(x - 20 * U, y + (-15 * d + o) * U, x + 24 * U, y + (-13 * d + o) * U, x + 22 * U, y + (2 * d + o) * U); g.bezierCurveTo(x + 20 * U, y + (12 * d + o) * U, x - 2 * U, y + (9 * d + o) * U, x + 5 * U, y + o * U); g.stroke(); } }
+    const S = [[255, 82, 110], [255, 196, 60], [90, 200, 160], [110, 130, 255], [255, 255, 255], [176, 110, 240]]; for (let i = 0; i < 430; i++){ const x = q() * L, y = D * (.08 + q() * .92), a = q() * Math.PI, l = (4 + q() * 4) * U * (.7 + y / D * .6), dx = Math.cos(a) * l, dy = Math.sin(a) * l * .5; g.strokeStyle = 'rgba(190,70,120,.35)'; g.lineWidth = 3.8 * U; g.beginPath(); g.moveTo(x - dx + 1, y - dy + 2); g.lineTo(x + dx + 1, y + dy + 2); g.stroke(); g.strokeStyle = rgba(S[i % 6]); g.lineWidth = 3.4 * U; g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = U; g.beginPath(); g.moveTo(x - dx * .6, y - dy * .6 - U); g.lineTo(x + dx * .5, y + dy * .5 - U); g.stroke(); }
+  },
+  light(g, w){ const { W, H, y0 } = w; g.fillStyle = Brush.grad(g, 0, y0, 0, H, [0, 'rgba(255,240,246,.7)'], [.15, 'rgba(255,240,246,.2)'], [.5, 'rgba(255,255,255,0)'], [1, 'rgba(214,80,140,.26)']); g.fillRect(0, y0, W, H - y0); g.save(); g.globalCompositeOperation = 'lighter'; g.translate(W * .5, y0 + (H - y0) * .36); g.scale(1, .22); const q = g.createRadialGradient(0, 0, 0, 0, 0, W * .5); q.addColorStop(0, 'rgba(255,230,236,.28)'); q.addColorStop(1, 'rgba(255,230,236,0)'); g.fillStyle = q; g.fillRect(-W, -W, W * 2, W * 2); g.restore(); },
+  // a sour belt, sugar and all
+  flag(g, r, w, W, H){ const col = r.col, q = sceneRand(r.seed), p = new Path2D(); p.moveTo(W + 2, 1.5); p.lineTo(-4, 1.5); for (let i = 0; i <= 6; i++) p.lineTo(i % 2 ? -6 : -1, 1.5 + (H - 3) * i / 6); p.lineTo(W + 2, H - 1.5); p.closePath(); Brush.drop(g, p, rgba(col), 'rgba(160,50,110,.4)', 4, 0, 2); g.save(); g.clip(p); g.fillStyle = rgba(mixRgb(col, WHITE, .62)); g.fillRect(-8, 1.5, W + 12, 2.4); g.fillRect(-8, H - 3.9, W + 12, 2.4); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < W * .5; i++) g.fillRect(-6 + q() * (W + 8), q() < .5 ? q() * 5 : H - q() * 5, 1.2, 1.2); g.fillStyle = Brush.grad(g, 0, 0, 0, H, [0, 'rgba(255,255,255,.25)'], [.35, 'rgba(255,255,255,0)'], [1, 'rgba(120,10,80,.14)']); g.fillRect(-8, 0, W + 12, H); g.restore(); return { bg: rgbToHex(...col.map(Math.round)) }; },
+  rope(){},
+  ride(c, r, w){ const go = r.go; if (go > .05) c.rotate(.05 * go); Race.person(c, r, 0, 0, 45, { hop: Math.abs(Math.sin(r.t * 4.4 + r.p)) * .62 * go }); },
+  trail(w, r, dt){ if (Math.random() < dt * 15 * r.go) Race.bit(r, { x: r.sx - 12 * r.s, up: 2, vx: -30 - Math.random() * 60, vy: -70 - Math.random() * 90, g: 340, r: (2.6 + Math.random() * 1.8) * r.s, max: .6 + Math.random() * .5, col: this.SWEETS[Math.floor(Math.random() * 6)], kind: 1, va: (Math.random() - .5) * 20 }); },
+  // gumdrops across the road: this far
+  line(c, w, X){ const { y0, y1 } = w, n = 7; for (let i = 0; i < n; i++){ const y = lerp(y0 + 7, y1 - 3, (i + .5) / n), s = Race.at(y) * w.k; c.save(); c.translate(Race.sx(X, y), y); c.scale(s, s); c.drawImage(Race.pic('gum' + i % 4, 34, 34, g => { g.fillStyle = 'rgba(150,60,110,.35)'; g.beginPath(); g.ellipse(18, 29, 13, 3.6, 0, 0, TAU); g.fill(); SKINS.candy.drop(g, 17, 29, 12, this.SWEETS[i % 4]); }), -17, -29, 34, 34); c.restore(); } },
+  // a sundae for whoever gets there
+  post(g, w){
+    const L = LIVE.candy; g.save(); g.scale(.68, .68); g.fillStyle = 'rgba(150,60,110,.3)'; g.beginPath(); g.ellipse(6, 0, 96, 11, 0, 0, TAU); g.fill(); for (const [x, y, a, l] of [[62, -128, .3, 84], [80, -120, .5, 78]]){ g.save(); g.translate(x, y); g.rotate(a); this.wafer(g, l, 15); g.restore(); }
+    for (const [x, y, n] of [[-46, -132, 1], [46, -130, 0], [0, -170, 5]]){ g.save(); g.translate(x, y); this.scoop(g, 46, n); g.restore(); }
+    // sauce, cream and a cherry
+    const s = new Path2D(); s.moveTo(-38, -178); s.bezierCurveTo(-40, -212, -18, -222, 0, -222); s.bezierCurveTo(20, -222, 42, -210, 39, -178); for (const [x, y] of [[31, -160], [22, -182], [13, -146], [4, -180], [-7, -156], [-16, -182], [-26, -164], [-38, -178]]) s.quadraticCurveTo(x + 5, y + 2, x, y); s.closePath(); L.clay(g, s, [128, 66, 42], -222, -146, 1, { r: 4, drop: .3 }); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.arc(-2, -186, 28, 3.7, 4.5); g.stroke(); L.whip(g, 0, -220, 40, 20); SKINS.candy.cherry(g, 1, -244, 11);
+    // the glass
+    const b = new Path2D(); b.moveTo(-96, -124); b.bezierCurveTo(-90, -78, -50, -48, -11, -42); b.lineTo(-8, -18); b.quadraticCurveTo(-14, -8, -50, -3); b.quadraticCurveTo(0, 6, 50, -3); b.quadraticCurveTo(14, -8, 8, -18); b.lineTo(11, -42); b.bezierCurveTo(50, -48, 90, -78, 96, -124); b.quadraticCurveTo(0, -100, -96, -124); b.closePath(); g.save(); g.clip(b); g.fillStyle = Brush.grad(g, 0, -124, 0, -44, [0, mixRgb([255, 150, 184], WHITE, .4)], [.34, [255, 246, 236]], [.36, [240, 92, 132]], [.6, [250, 130, 160]], [.62, [150, 84, 56]], [1, [112, 58, 40]]); g.globalAlpha = .9; g.fillRect(-100, -126, 200, 84); g.globalAlpha = 1; g.fillStyle = Brush.grad(g, -96, 0, 96, 0, [0, 'rgba(255,255,255,.75)'], [.16, 'rgba(255,255,255,.1)'], [.7, 'rgba(255,255,255,0)'], [.9, 'rgba(255,255,255,.5)'], [1, 'rgba(120,40,90,.35)']); g.fillRect(-100, -126, 200, 130); g.fillStyle = 'rgba(240,250,255,.55)'; g.fillRect(-60, -42, 120, 50); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.stroke(b); g.strokeStyle = 'rgba(170,90,140,.4)'; g.lineWidth = 1; g.stroke(b); g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(-80, -108); g.quadraticCurveTo(-70, -80, -46, -64); g.stroke(); g.restore();
+  },
+  post0(g){ this.lolly(g, 0, 2, 92, 25, [232, 60, 90], [255, 250, 244]); g.fillStyle = Brush.grad(g, -20, 0, 20, 0, [0, '#ffffff'], [1, '#f0c4d6']); g.beginPath(); g.ellipse(0, 0, 22, 8, 0, 0, TAU); g.fill(); },
+  // a slice of cake: icing running down over sponge and jam
+  slice(g, w){
+    const { W, H, y0, y1 } = w, q = sceneRand(25), k = w.U / 50, ice = [255, 178, 202]; Race.cut(g, w, x => y0 + Math.sin(x * .02) * 1.6, () => y1 + 1.5 * k);
+    g.globalCompositeOperation = 'destination-over'; const yb = Math.min(H, y1 + 16 * k); g.fillStyle = '#f4cf88'; g.fillRect(0, y1, W, yb - y1); g.fillStyle = '#ffe3a8'; for (let i = 0; i < W / 4; i++){ g.beginPath(); g.ellipse(q() * W, y1 + q() * (yb - y1), 1.6 * k * q() + .6, .9 * k, 0, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over'; for (let i = 0; i < W / 5; i++){ g.fillStyle = 'rgba(190,120,50,.35)'; g.beginPath(); g.ellipse(q() * W, y1 + q() * (yb - y1), 1.2 * k, .7 * k, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#d63a5e'; g.fillRect(0, y1 + 9 * k, W, 1.9 * k); g.fillStyle = '#fffaf2'; g.fillRect(0, y1 + 10.9 * k, W, 1.4 * k); g.fillStyle = 'rgba(150,80,30,.35)'; g.fillRect(0, yb - 1.4 * k, W, 1.4 * k);
+    const p = new Path2D(); p.moveTo(-4, y1 - 2 * k); p.lineTo(W + 4, y1 - 2 * k); for (let x = W + 4; x > -12;){ const d = (7 + q() * 8) * k, l = (3 + q() * 8) * k; p.lineTo(x, y1 + 2 * k); p.bezierCurveTo(x, y1 + l + 3 * k, x - d, y1 + l + 3 * k, x - d, y1 + 2 * k); p.quadraticCurveTo(x - d - 1.6 * k, y1 + k, x - d - 3 * k, y1 + 2 * k); x -= d + 3 * k; } p.closePath(); Brush.drop(g, p, rgba(ice), 'rgba(170,70,40,.5)', 2 * k, 0, k); Brush.inside(g, p, 'rgba(255,255,255,.8)', 2 * k, 0, 1.4 * k); Brush.inside(g, p, 'rgba(220,80,140,.5)', 2 * k, 0, -1.2 * k);
+    for (let x = 6 * k; x < W; x += 15 * k){ SKINS.candy.ball(g, x, y0 - 1.5 * k, 5 * k, [255, 246, 246], .7); }
+  }
+};
 // Candy: the roundabout plays a waltz, and the music box answers
 Band.TUNES.candy = {
   bpm: 164, bar: [3, 4], seed: 31, room: [1.3, 2.4, .012], echo: [1.5, .2, 3600], air: 1.5, chime: 'box', chimeAt: 79, gain: 0.873,

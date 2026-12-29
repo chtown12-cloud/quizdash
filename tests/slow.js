@@ -29,8 +29,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     const w = Living.w, slices = !!w.first, hidden = getComputedStyle(w.cv).opacity === '0', before = w.here;
     // the game goes on without waiting for the picture
     Living.tell('open', { q: 0, n: 5, secs: 20 }); Living.tell('answer', { id: 'p1' }); Living.tell('answer', { id: 'p2' }); Living.tell('reveal', { right: ['p1'] }); const waited = Living.w === w && !!w.first;
-    const t0 = performance.now(); while (w.first && performance.now() - t0 < 12000) await sleep(40); const there = !w.first; await sleep(900);
-    return { slices, hidden, waited, there, frames: w.frame, shown: getComputedStyle(w.cv).opacity === '1', ink: ink(), place: w.here ? w.here.name : '-', right: !w.mod.where || w.here.name === w.mod.where(Living.game) };
+    const t0 = performance.now(), ready = async () => { while (w.first && performance.now() - t0 < 12000) await sleep(40); return !w.first; }, clear = () => getComputedStyle(w.cv).opacity === '1', there = await ready(); await sleep(900);
+    // (it fades in; a busy machine is late with that)
+    const t1 = performance.now(); while (!clear() && performance.now() - t1 < 4000) await sleep(50);
+    // The look's own typeface may arrive only now. Then the place is painted once more, and the picture stays up meanwhile
+    const shown = clear(), cover = ink(); let kept = true; if (w.first){ kept = clear() && cover > .9; await ready(); await sleep(60); }
+    return { slices, hidden, waited, there, frames: w.frame, shown: shown && kept, ink: Math.min(cover, ink()), place: w.here ? w.here.name : '-', right: !w.mod.where || !!w.here && w.here.name === w.mod.where(Living.game) };
   }, t);
   for (const t of THEMES){
     for (const [name, p] of [['phone', phone], ['big screen', wide]]){
