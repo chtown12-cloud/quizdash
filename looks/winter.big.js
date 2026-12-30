@@ -3,10 +3,6 @@
 {
 /* Winter Holidays: sledges downhill, over jumps, by the northern lights */
 RACE.winter = {
-  say: {
-    title: { solo: ['The great sledge run', 'Downhill, and nobody brakes', 'Last run of the day', 'Sledges out, hats on'], pairs: ['Downhill. They tumble in pairs.', 'Last run: two go at a time'], photo: ['The sledge run, neck and neck', 'All of them reach the line together'] },
-    sub: { solo: n => [`${n} sledges, one finish`, `${n} still on their sledges`, `${n} left on the hill`], pairs: n => [`${n} on the hill. Two tumble each round.`, `${n} sledges, and soon far fewer`], photo: n => [n > 2 ? `All ${n} level on the last slope` : 'Level on the last slope', 'Not a mitten between them'] }
-  },
   tilt: [.15, .02], pace: 8.5, leap: 62,
   ramps: { gap: 15, W: 92, H: 24, col: [240, 246, 255], draw(g, W, H, w, i){
     const top = new Path2D(), side = new Path2D(); top.moveTo(-W, -3); top.quadraticCurveTo(-W * .4, -4, 4, -H - 6); top.lineTo(-4, -H + 3); top.quadraticCurveTo(-W * .4, 3, -W - 6, 4); top.closePath(); side.moveTo(-W - 6, 4); side.quadraticCurveTo(-W * .4, 3, -4, -H + 3); side.quadraticCurveTo(3, -H * .4, 0, 6); side.closePath();

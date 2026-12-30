@@ -818,18 +818,14 @@ button.answer:active{transform:translateY(3px) scale(.985);filter:brightness(.94
 .nearest .bdelta{min-width:9.5em;font-size:.95rem;padding:4px 12px;text-align:center}
 .nearest .bscore{min-width:3.6em;text-align:right}
 @media (max-width:760px){.nearest .boardrow{gap:8px;padding:10px 12px}.nearest :is(.bdelta,.bscore){min-width:0}.nearest .bdelta{font-size:.78rem;padding:2px 7px}.nearest .bscore{font-size:.95rem}.nearest .bname{font-size:.95rem}.bguess{font-size:1.15rem}}
-/* The last lap: a painted world across the whole window, behind the title,
+/* The last lap: a painted world across the whole window,
    and on the standings a slice of the same track (both painted, see RACE) */
 #hp-race{position:fixed;inset:0;z-index:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 .racing #hp-race{opacity:1;visibility:visible;transition:none}
 canvas.race{display:block;width:100%;height:100%}
-.racing .center.stack{justify-content:flex-start;gap:10px!important}
-#hp-title,#hp-drum{transition:opacity .25s}
-.racing.sprint :is(#hp-title,#hp-drum){opacity:0!important}
-.racing :is(#hp-title,#hp-drum){white-space:nowrap}
-.racing :is(#hp-title,#hp-drum).two{white-space:normal;text-wrap:balance;max-width:max(63vw,min(100vw - 28px,600px))}
-.racing #hp-title{font-size:calc(clamp(1.8rem,5vw,3rem)*var(--fit,1))!important}
-.racing #hp-drum{font-size:calc(clamp(1.4rem,5vw,2.4rem)*var(--fit,1))}
+/* It speaks for itself. (What happens is still told to somebody who can't see it) */
+#s-hpodium .center.stack{transition:opacity .25s}
+.racing .center.stack{opacity:0!important;transition:none!important}
 .racetrack{position:relative;align-self:stretch;width:calc(100vw/var(--z,1));margin:0 calc(50% - 50vw/var(--z,1));height:min(calc(var(--lanes,4) * max(45px,5.6vh) + max(62px,8vh)),35vh);min-height:112px}
 /* Word cloud (opinion questions): answers sized by popularity */
 .wcloud{grid-column:1/-1;position:relative;width:100%;max-width:1100px;margin:0 auto;font-family:var(--font-display);font-weight:800;line-height:1}
@@ -2068,7 +2064,7 @@ html[data-theme=disco] .tapwrap{border:6px solid var(--c2);border-radius:22px;bo
   <div id="hp-race" aria-hidden="true"></div>
   <div class="center stack" style="gap:26px;position:relative;z-index:1">
     <h1 class="display" style="font-size:clamp(1.8rem,5vw,3rem)" id="hp-title">And the winners are…</h1>
-    <div class="drum" id="hp-drum"></div>
+    <div class="drum" id="hp-drum" role="status"></div>
     <div class="podium">
       <div class="pcol p2" id="pcol-2"><div class="phero"><span class="pavatar"></span><canvas class="champ" aria-hidden="true"></canvas></div><div class="pbar"><b class="pnum">2</b><div class="pname"></div><div class="pscore"></div></div></div>
       <div class="pcol p1" id="pcol-1"><div class="phero"><div class="crown"><i data-ic="crown"></i></div><span class="pavatar"></span><canvas class="champ" aria-hidden="true"></canvas></div><div class="pbar"><b class="pnum">1</b><div class="pname"></div><div class="pscore"></div></div></div>
@@ -2211,6 +2207,7 @@ const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => set
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
+  Living.uncover();
   window.scrollTo(0,0);
   if (typeof Demo !== 'undefined'){ if (id === 's-landing') Demo.start(); else Demo.stop(); }
   if (id !== 's-landing' && typeof ThemePeek !== 'undefined') ThemePeek.restore();
@@ -2246,36 +2243,36 @@ const Pack = {
   V: {
 /* ▼ PACK */
     'band.js': 'zykNEJp/zMjlz70zLN+70fnSeNuZCyxRVKwz002x2vI=',
-    'big.js': 'O09AFn6wHGF+dSNFagwC3cFj+VfrqWDeBlxo4oYWiqo=',
-    'looks/arcade.big.js': 'IsOqbwUelYgQg+pCTutJMyfz900hYobGvvcmrmohPoA=',
+    'big.js': 'ndYptF4N+NQXMJNvPZipUJMe3r/Ew7lC/Oic7U7pxzk=',
+    'looks/arcade.big.js': 'jVFAtJ4lvdBxTSFuRBnbu6wRiflu1fgI+3pZY9Ih0qM=',
     'looks/arcade.js': 'LjiwvRg8nqvcXNfn+z9AUfeY3d2OqdnyZoQUDvZDF2Y=',
-    'looks/blueprint.big.js': 'u6DcoyLqtDyQ7GrnvDhf/qxjhnvK9WAsk7mHQaLXNoc=',
-    'looks/blueprint.js': 'qdfU1VyHJq26PHqLRI0CXGggq4PY4M+KBfPe45ezBBo=',
-    'looks/brutalist.big.js': 'qJENZKS7Jjvn1IAIyLJbQynql1ac9rTD882zQB3isqQ=',
-    'looks/brutalist.js': 'J3zbgXm2av4I8IXEljJh0WWl67AtB6RfPRtBntk0c1s=',
-    'looks/candy.big.js': 'g9T5bvrHpEjPOaNyl5xdnDYUj7eVxVyOdugavzdca/I=',
+    'looks/blueprint.big.js': 'J5lkprpe5vkPXxUkf2iZJrYUHukib1D/+oxFbMM0oSU=',
+    'looks/blueprint.js': 'eKNVQncVypsOmxFNUYEt2IyGSODdC5/cV348K7f8nN0=',
+    'looks/brutalist.big.js': '4dXmKCk54tpVZVsYg1uTuQbd0291OI+pY7d56r/QED0=',
+    'looks/brutalist.js': 'jbNFNNOd8nnfQh828B+8oZVJD1kXI2uFBmdWvPXkOl8=',
+    'looks/candy.big.js': '9HunMLJQaWRjrcTyCIBTMvLWHry8OlzdGePvM9ng1x0=',
     'looks/candy.js': 'NALXYyq9S11o+OH4MnRmR57YNwY2hrITnDfLM2wP1fg=',
-    'looks/classic.big.js': 'nyVs3E/QAq1rvlbsdLRQM+nx2hgQBgLTy7Pj3trpoRc=',
+    'looks/classic.big.js': 'TKp4dSP38wf9j7UuAw+9Ggz011OaGnPMVRS4NY+QUIU=',
     'looks/classic.js': 'G3yNeWL8cjO9Mm7C49DS9SQnNmYTPTYSD3SesmhfEbY=',
-    'looks/deepsea.big.js': 'UY6lGzK7dD+thnwC+0OcPQ2MGRp8jpGLddKjzNsMPQc=',
+    'looks/deepsea.big.js': 'j8Alwk6Kd6Zlf+fdO48noBFsmipd7iH3h+YIS9GA7ic=',
     'looks/deepsea.js': 'tYrb80iYMPZgGrIgkswDb83xBEZNVAmq3yp3fRbemhs=',
-    'looks/disco.big.js': '4l80VS82GkJl2G0IUWPQJthh4glUKXMkhyoDD841CiM=',
+    'looks/disco.big.js': 'Dx2v2j9g6r0IycfZAv9VDnXuwMRnDfm17UvyjkrOJlA=',
     'looks/disco.js': '/xaM1RTDbeCRvjg+f2H/xm0Yirgr0iVsjAT1WFKPFkA=',
-    'looks/doodle.big.js': 'IXzygaRLr2vMprQYigf2zDfmQ5raPyARZaIWLJmeLvc=',
-    'looks/doodle.js': '4tsMR1ehHMlYFDUze9fIomyc7a6rIN+0VMBGDqy1hwU=',
-    'looks/editorial.big.js': '9s+nEu9whSr2YkweYV5D3MNHLEAkCzfqbZA0qrufvIg=',
-    'looks/editorial.js': 'ovBOsiWICJvytfdDuZfvzKGbv13DaVX9DfjQFgjDax0=',
-    'looks/noir.big.js': '8y312zxX2fXbkavBGb75bugYnhOP9J+yqTMuHo+K9uU=',
+    'looks/doodle.big.js': 'UdZFU3yDUrXu0Dz+9bXIkfkeXnGqfD7ehrYz0XyvdRk=',
+    'looks/doodle.js': 'il8P5GwwDEuXcLzAJwl0oZzn97ApWv8kKCy6rzJFNKo=',
+    'looks/editorial.big.js': 'Nyrfx+BUv44XsVzyzba+uGd8oX5OfKjDZwomGaqults=',
+    'looks/editorial.js': 'dADs62ZDkbPevtlBZy1k1usAm+6AKuWXO+9AZAIxHQ0=',
+    'looks/noir.big.js': 'y3nspC3i+GrfgcnxfE9fS6uv6/RPGnvCMWOK2jxDpn0=',
     'looks/noir.js': 'OoS5EJimYNH/d/nS8pXOnBhlqyPElpSDuNQHnKZDtfw=',
-    'looks/scrapbook.big.js': '5QzuUHquyI23bDhtO/c7zC8uSHskAUV2xZuCr9x5/J0=',
-    'looks/scrapbook.js': 'nvlLsxO1ccTWLwsEVKSegpY25L3MMeV9zwQUsBctpoY=',
-    'looks/space.big.js': '0Wm+eGwyVO5qaksNmJlwIQXceEIpCwA42L/uGfsm/ek=',
+    'looks/scrapbook.big.js': '5PYGWQS/mVXWchCyl+NNtErMgh0pPHcqIkE2wkLZMm4=',
+    'looks/scrapbook.js': 'aMSczAg+JMeDVKNksNG6mx+/6gN+iYCKU9MlmVzYfbo=',
+    'looks/space.big.js': 'LcL/yI7fEnWyC03OpcEs7ZuzDt7J1t7AzAMZ3sKNwBc=',
     'looks/space.js': 'r81RGGicHO2/fl1ixFiZhcRNiKQcdFKy6YusV/gD4ys=',
     'looks/spooky.big.js': 'sAG8IPTXSNttTr4/dSjclVGwjfjVBHtzjrQxezLhOUo=',
     'looks/spooky.js': '4JygLmv+JMsy6dAaS0RZBLbk3vgZad88rcRJ2Phgwww=',
-    'looks/terminal.big.js': 'rfC+XZVbYnF+s4+NHZbpYJ8VjAVyEByfwxWjqtWOOKM=',
+    'looks/terminal.big.js': '5EzGFr03j9xJmvEuIaHVUZm6j466J02pKgKlpQgiNoc=',
     'looks/terminal.js': 'MFPlhVHoM4cyrMWYZolz4D9wMf9ns6PC7G7oaFahZPs=',
-    'looks/winter.big.js': 'GopFIKdo1rOzK17uWbUlKRHOilhny4DQaS1jI+HWJTA=',
+    'looks/winter.big.js': 'FiJNbJ7tAqnd+5K0s0CK15DN6V+JbNbZQBCppzcl9cs=',
     'looks/winter.js': '1xvnDMk0H0bDzJLXPKce06ZrQOv2f/rPIh9s7mfDTs4='
 /* ▲ PACK */
   },
@@ -3105,7 +3102,7 @@ const Living = {
     removeEventListener('resize', w.onresize);
     removeEventListener('pointermove', w.onptr);
     document.removeEventListener('visibilitychange', w.onvis);
-    if (w.fx){ w.fx.setTransform(1, 0, 0, 1, 0, 0); w.fx.clearRect(0, 0, w.front.width, w.front.height); }
+    if (w.fx){ w.fx.setTransform(1, 0, 0, 1, 0, 0); w.fx.clearRect(0, 0, w.front.width, w.front.height); w.front.style.visibility = ''; }
     this.w = null;
     // nobody of this scene stays behind on the podium
     for (const el of document.querySelectorAll('.pcol.live')) el.classList.remove('live');
@@ -3281,16 +3278,19 @@ const Living = {
   say(name, vol){ if (Air && this.game.host && this.game.phase !== 'idle' && !(this.w && this.w.auditing)) Air.voice(name, vol); },
 
   /* The world sweeps across the screen between questions: velvet closing,
-     a wall of bubbles, a cloud of bats. Resolves when it covers the most,
-     so whatever changes underneath changes out of sight. */
-  cover(){
+     a wall of bubbles, a cloud of bats. Resolves when it covers everything,
+     so whatever changes underneath changes out of sight, and it opens again
+     when the next screen is there (show), after two seconds at the latest.
+     end: what comes next is the finale, not a question. */
+  cover(end = false){
     const w = this.w;
     if (!w || !w.fx || w.calm || w.first || document.hidden || !w.mod.sweep || !w.raf) return Promise.resolve();
     const [a, b] = w.mod.SWEEP || [.42, .55];
-    w.sweep = { t: 0, a, b };
     this.say('sweep');
-    return new Promise(res => setTimeout(res, a * 1000));
+    // (by its own clock, which runs late where the pictures do; and if nothing moves at all, the game goes on)
+    return new Promise(go => { const s = w.sweep = { t: 0, a, b, end, hold: 2, shut(){ if (!s.hid){ s.hid = true; go(); } } }; setTimeout(s.shut, a * 1000 + 1200); });
   },
+  uncover(){ const s = this.w && this.w.sweep; if (s) s.hold = 0; },
 
   /* ── Depth ─────────────────────────────────────────────────────────────
      Put layer d where the camera sees it: 0 is the far sky, 1 the ground
@@ -3409,8 +3409,8 @@ const Living = {
   // how much free height there is above y between x0 and x1, words and tiles counted
   // a value on something of the page that glides between 0 and 1, a step per picture; when nothing may move it simply is there
   glide(m, key, on, up, down = up){ return m[key] = this.w.calm ? (on ? 1 : 0) : clamp01((m[key] || 0) + (on ? up : -down)); },
-  // the question that is on its way: its number, and whether it is the last one
-  next(){ const g = this.game; if (g.phase === 'idle' || g.phase === 'lobby') return { n: 1, last: false }; const n = ['read', 'open'].includes(g.phase) ? g.q + 1 : Math.min(g.n, g.q + 2); return { n, last: g.n > 1 && n === g.n }; },
+  // what is on its way: the question's number, whether it is the last one, or whether there is none left and the finale comes
+  next(){ const g = this.game, s = this.w && this.w.sweep; if (s && s.end) return { n: g.n, last: true, end: true }; if (g.phase === 'idle' || g.phase === 'lobby') return { n: 1, last: false }; const n = ['read', 'open'].includes(g.phase) ? g.q + 1 : Math.min(g.n, g.q + 2); return { n, last: g.n > 1 && n === g.n }; },
   air(x0, x1, y){ let a = 200; for (const l of [this.w.safe, this.w.tiles]) for (const b of l) if (b.l < x1 && b.r > x0 && b.t < y - 4 && b.b <= y + 8) a = Math.min(a, y - b.b); return Math.max(0, a); },
   // is this box near something that has to stay readable?
   overWords(b, pad = 0){ return this.w.safe.some(z => b.l - pad < z.r && b.r + pad > z.l && b.t - pad < z.b && b.b + pad > z.t); },
@@ -3591,27 +3591,35 @@ const Living = {
       const dt = Math.min(.05, (now - w.last) / 1000), full = now - w.last; w.last = now;
       if (dt <= 0) return;
       const t0 = performance.now();
-      this.step(dt);
+      this.step(dt, Math.min(.12, full / 1000));
       this.paint();
       // A slow machine gets a lighter picture rather than a stuttering game:
       // fewer pixels and half the frames, decided once. Either the painting
       // takes long, or (without a graphics card it goes on after we are done)
       // the frames come late. Then leave out a few, to see whether that is
-      // our doing or simply how fast the screen goes.
+      // our doing or simply how fast the screen goes. (No screen is slower than
+      // 24 a second, so below that there is nothing to find out; and while a
+      // contest is played in here, which paints as well, there is no telling.)
       w.cost = (w.cost || 0) * .9 + (performance.now() - t0) * .1;
       w.pace = (w.pace || 16) * .96 + Math.min(120, full) * .04;
-      if (!w.lite && !this.sharp && ++w.seen > 45){ if (w.cost > 10) this.lighten(); else if (w.seen > 90 && !w.small && w.pace > 29 && !(w.jobs && w.jobs.length)){ w.idle = 6; w.free = 999; } }
+      if (w.away) w.pace = 16;       // (behind the race nothing is painted, so nothing can be late)
+      else if (!w.lite && !this.sharp && (++w.seen > 45 || w.seen < 0)){
+        const late = !w.small && (w.stage || !(w.jobs && w.jobs.length)) ? w.pace : 0;
+        if (w.cost > 10 || late > (w.stage ? 37 : 45)) this.lighten(); else if (w.seen > 90 && late > 29 && !w.stage){ w.idle = 6; w.free = 999; }
+      }
       // a phone that doesn't get to ten a second even so has a picture that stands still, and answers its taps at once
       if (w.lite && w.small && !this.sharp && ++w.slow > 40 && w.pace > 100) return this.rest();
       this.work(w.small ? 3 : 4);
     };
     w.raf = requestAnimationFrame(tick);
   },
-  // (a phone keeps what it has painted: doing it all again is just what it has no time for)
-  lighten(){ const w = this.w; w.lite = true; w.slow = 0; w.pace = 33; this.size(); if (!w.small) this.lay(); },
+  // (What has been painted is kept: doing it all again is just what there is no
+  // time for. And a canvas is empty when its size changes, so the picture is
+  // put back before anybody can see that.)
+  lighten(){ const w = this.w; w.lite = true; w.slow = 0; w.pace = 33; this.size(); this.paint(); },
   rest(){ const w = this.w; this.tired = true; this.pause(); w.calm = true; this.lay(); this.stand(); },
   pause(){ const w = this.w; if (w){ cancelAnimationFrame(w.raf); w.raf = 0; } },
-  step(dt){
+  step(dt, real = dt){
     const w = this.w, g = this.game, now = performance.now(), ph = g.phase;
     // for the drumroll the world holds its breath: everything slows
     w.hush += ((ph === 'hush' ? 1 : 0) - w.hush) * Math.min(1, dt * (ph === 'hush' ? 4 : 9));
@@ -3640,13 +3648,17 @@ const Living = {
     if (flare && !w.flaring) w.mod.flare(w);
     w.flaring = flare;
     w.mod.update(w, sdt);
-    if (w.sweep){ w.sweep.t += dt; if (w.sweep.t >= w.sweep.a + w.sweep.b) w.sweep = null; }
+    if (w.sweep){
+      const s = w.sweep; s.t += real; if (s.t >= s.a && s.shut) s.shut();
+      if (s.hold > 0 && s.t > s.a){ s.hold -= s.t - s.a; s.t = s.a; } if (s.t >= s.a + s.b) w.sweep = null;
+    }
   },
   paint(){
     const w = this.w;
     // the last lap has the whole window, and only the sweep passes over it; a contest is played in here
     const R = Race && Race.w && !Race.w.strip && Race.w.box.closest('.racing') ? Race.w : null; w.away = !!R && !R.live; w.stage = !!R && R.live;
-    if (w.away) return this.paintFront();
+    // (out of sight, it isn't laid under the race either)
+    if (!w.calm && w.away !== !!w.hid){ w.hid = w.away; w.cv.style.visibility = w.away ? 'hidden' : ''; } if (w.away) return this.paintFront();
     w.peopled = false;
     w.mod.draw(w);
     if (!w.peopled) this.people();
@@ -3682,6 +3694,7 @@ const Living = {
       const s = w.sweep, u = s.t < s.a ? s.t / s.a * .5 : .5 + (s.t - s.a) / s.b * .5;
       f.setTransform(w.dpr, 0, 0, w.dpr, 0, 0); f.globalAlpha = 1; f.save(); m.sweep(w, f, u); f.restore(); w.fronts = true;
     }
+    const bare = !w.fronts && !w.calm && (w.away || w.stage); if (bare !== !!w.bare){ w.bare = bare; w.front.style.visibility = bare ? 'hidden' : ''; }
   },
   // one finished frame, for reduced motion, a resize or new colours
   still(){

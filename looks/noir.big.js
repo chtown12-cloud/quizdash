@@ -7,10 +7,6 @@
    show */
 RACE.noir = {
   show: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['The line-up', 'Somebody here knew everything', 'Step into the light'], pairs: ['The line-up. Two may go at a time.', 'Two at a time, and mind the step'], photo: ['The witness can’t decide', 'Nobody is above suspicion'] },
-    sub: { solo: n => [`${n} suspects, and one who knew it all`, `${n} in the line-up, and ${n - 1} may go`, `${n} long coats, one bright mind`], pairs: n => [`${n} suspects. Two walk free each round.`, `${n} in the line-up, and it thins out fast`], photo: n => [n > 2 ? `All ${n} have the same story` : 'Both have the same story', 'And nobody says a word'] }
-  },
   y0: .45, wide: 38, shade: 'rgba(0,0,0,.6)', hitch: [-32, -46], head: [0, -78], brim: .285, name: { h: 1.62, pad: 1.5, wave: 0 },
   STAMPS: ['Released', 'Has an alibi', 'Free to go', 'Wrong person', 'Not guilty'], BULB: [255, 252, 232],
   grey: v => [v, v, v + 4],
@@ -18,27 +14,27 @@ RACE.noir = {
   world(P, w){ P.here = w.strip && !w.dry ? this.ROAD : this.ROOM; },
   // ── The room ──
   set(w){
-    const { W, H } = w; w.s = Math.min(w.s, H * .08, w.gap * (w.small ? .42 : .3)); w.yb = H * (w.small ? .635 : .672); w.yf = H * (w.small ? .8 : .888); w.foot0 = w.yb - H * .022; w.pipe = H * .252; w.hang = H * .335; w.sill = H * (w.small ? .845 : .921); w.u = H / 760; w.bright = [];
+    const { W, H } = w; w.s = Math.min(w.s, H * .095, w.gap * (w.small ? .42 : .3)); w.yb = H * (w.small ? .635 : .672); w.yf = H * (w.small ? .8 : .888); w.foot0 = w.yb - H * .022; w.pipe = H * .012; w.hang = H * .165; w.sill = H * (w.small ? .845 : .921); w.u = H / 760; w.bright = [];
     // (in a light look it is day outside)
     w.ink = v => { const q = w.dark ? this.grey(v) : mixRgb(this.grey(Math.min(255, v + 40)), w.cols[0], .3); return mixRgb(q, w.cols[0], .06); };
   },
-  foot(r, w){ const d = r.d = Math.min(1, r.lv * .92), m = w.W / 2; r.big = lerp(lerp(.8, 1.4, d), w.small ? 1.6 : 1.85, r === w.hero ? sstep(0, 1, w.end) : 0); r.sx = lerp(m + (r.hx - m) * lerp(.86, 1, d), m, r === w.hero ? sstep(0, 1, w.end) : 0); return lerp(w.yb, w.yf, d); },
+  foot(r, w){ const d = r.d = Math.min(1, r.lv * .92), m = w.W / 2; r.big = lerp(w.small ? lerp(.8, 1.4, d) : lerp(1.2, 1.92, d), w.small ? 2.4 : 2.3, r === w.hero ? sstep(0, 1, w.end) : 0); r.sx = lerp(m + (r.hx - m) * lerp(.86, 1, d), m, r === w.hero ? sstep(0, 1, w.end) : 0); return lerp(w.yb, w.yf, d); },
   // the wall and the boards in front of it, as the lamps show them and as they are without
   wall(w, lit){
     const { W, H, yb, yf, foot0: y, u, ink } = w; return Race.pic(lit ? 'lit' : 'dim', W, H, g => {
       const f = lit ? 1 : w.dark ? .27 : .74, G = (v, a = 1) => rgba(ink(v * f), a), q = sceneRand(12), m = W / 2;
-      g.fillStyle = Brush.grad(g, 0, H * .2, 0, y, [0, G(lit ? 150 : 70)], [.35, G(204)], [1, G(166)]); g.fillRect(0, 0, W, y); g.globalAlpha = lit ? .5 : .3; g.fillStyle = g.createPattern(Brush.tex('speck'), 'repeat'); g.fillRect(0, 0, W, y); g.globalAlpha = 1;
-      for (let i = 0; i < 7; i++){ let X = q() * W, Y = H * (.3 + q() * .2); g.strokeStyle = G(90, .5); g.lineWidth = u; g.beginPath(); g.moveTo(X, Y); for (let j = 0; j < 5; j++) g.lineTo(X += (q() - .5) * 26 * u, Y += q() * 20 * u); g.stroke(); }
+      g.fillStyle = Brush.grad(g, 0, 0, 0, y, [0, G(lit ? 150 : 70)], [.45, G(204)], [1, G(166)]); g.fillRect(0, 0, W, y); g.globalAlpha = lit ? .5 : .3; g.fillStyle = g.createPattern(Brush.tex('speck'), 'repeat'); g.fillRect(0, 0, W, y); g.globalAlpha = 1;
+      for (let i = 0; i < 7; i++){ let X = q() * W, Y = H * (.1 + q() * .36); g.strokeStyle = G(90, .5); g.lineWidth = u; g.beginPath(); g.moveTo(X, Y); for (let j = 0; j < 5; j++) g.lineTo(X += (q() - .5) * 26 * u, Y += q() * 20 * u); g.stroke(); }
       // half a foot from line to line, and somebody has painted the numbers by hand
-      g.textBaseline = 'middle'; for (let i = 0; i < 12; i++){ const Y = H * .366 + i * H * .0235, main = i % 2 === 0; if (Y > y - 12 * u) break; g.fillStyle = G(main ? 34 : 70, main ? .92 : .6); g.fillRect(0, Y - (main ? 1.5 : .6) * u, W, (main ? 3 : 1.2) * u); if (main){ const t = 13 - i / 2, s = `${t >> 1}′${t % 2 ? 6 : 0}″`; g.font = `700 ${17 * u}px "Libre Franklin",Arial,sans-serif`; for (const [X, al] of [[15 * u, 'left'], [W - 15 * u, 'right']]){ g.textAlign = al; const wd = g.measureText(s).width + 10 * u; g.fillStyle = G(198); g.fillRect(al === 'left' ? X - 5 * u : X - wd + 5 * u, Y - 10 * u, wd, 20 * u); g.fillStyle = G(24); g.fillText(s, X, Y + u); } } }
+      g.textBaseline = 'middle'; for (let i = 0; i < 12; i++){ const Y = H * .262 + i * H * .031, main = i % 2 === 0; if (Y > y - 12 * u) break; g.fillStyle = G(main ? 34 : 70, main ? .92 : .6); g.fillRect(0, Y - (main ? 1.5 : .6) * u, W, (main ? 3 : 1.2) * u); if (main){ const t = 13 - i / 2, s = `${t >> 1}′${t % 2 ? 6 : 0}″`; g.font = `700 ${20 * u}px "Libre Franklin",Arial,sans-serif`; for (const [X, al] of [[15 * u, 'left'], [W - 15 * u, 'right']]){ g.textAlign = al; const wd = g.measureText(s).width + 10 * u; g.fillStyle = G(198); g.fillRect(al === 'left' ? X - 5 * u : X - wd + 5 * u, Y - 12 * u, wd, 24 * u); g.fillStyle = G(24); g.fillText(s, X, Y + u); } } }
       // a street lamp outside, through the blind
-      if (!lit){ g.save(); g.transform(1, .2, -.12, 1, W * .56, H * .335); g.fillStyle = w.dark ? 'rgba(236,238,250,.15)' : 'rgba(255,255,255,.4)'; for (let i = 0; i < 9; i++) if (i !== 4) g.fillRect(0, i * H * .031, W * .2, H * .017); g.restore(); }
+      if (!lit){ g.save(); g.transform(1, .2, -.12, 1, W * .56, H * .2); g.fillStyle = w.dark ? 'rgba(236,238,250,.15)' : 'rgba(255,255,255,.4)'; for (let i = 0; i < 9; i++) if (i !== 4) g.fillRect(0, i * H * .038, W * .2, H * .021); g.restore(); }
       // skirting, boards, tape for every step
       g.fillStyle = Brush.grad(g, 0, y - 15 * u, 0, y, [0, G(120)], [.25, G(46)], [1, G(24)]); g.fillRect(0, y - 15 * u, W, 15 * u); g.fillStyle = Brush.grad(g, 0, y, 0, H, [0, G(74)], [.2, G(118)], [1, G(146)]); g.fillRect(0, y, W, H - y); g.save(); g.beginPath(); g.rect(0, y, W, H - y); g.clip(); g.globalAlpha = .6; g.fillStyle = g.createPattern(Brush.tex('speck'), 'repeat'); g.fillRect(0, y, W, H - y); g.globalAlpha = 1;
       const vy = H * .1, n = 26; for (let i = -n; i <= n; i++){ const a = i * W * .034, x = Y => m + a * (Y - vy) / (y - vy); g.fillStyle = G(20 + q() * 50, .12 + q() * .16); g.beginPath(); g.moveTo(x(y), y); g.lineTo(x(y) + W * .034, y); g.lineTo(m + (a + W * .034) * (H - vy) / (y - vy), H); g.lineTo(x(H), H); g.fill(); g.strokeStyle = G(14, .7); g.lineWidth = 1.4 * u; g.beginPath(); g.moveTo(x(y), y); g.lineTo(x(H), H); g.stroke(); }
       for (let i = 0; i < 6; i++){ const Y = lerp(yb, yf, i / 5) + 3 * u, h = lerp(2, 4.6, i / 5) * u; g.fillStyle = G(i ? 214 : 160, .8); g.fillRect(0, Y, W, h); g.fillStyle = G(10, .4); g.fillRect(0, Y + h, W, 1.2 * u); } g.fillStyle = Brush.grad(g, 0, y, 0, y + 26 * u, [0, 'rgba(0,0,0,.6)'], [1, 'rgba(0,0,0,0)']); g.fillRect(0, y, W, 26 * u); g.restore();
-      // up there nobody sees anything but what is written
-      const top = w.dark ? mixRgb(w.cols[0], BLACK, .35) : w.cols[0]; g.fillStyle = Brush.grad(g, 0, 0, 0, H * .37, [0, rgba(top)], [.6, rgba(top, .97)], [1, rgba(top, 0)]); g.fillRect(0, 0, W, H * .37);
+      // no light gets up to the ceiling
+      const top = w.dark ? mixRgb(w.cols[0], BLACK, .35) : w.cols[0]; g.fillStyle = Brush.grad(g, 0, 0, 0, H * .3, [0, rgba(top, .92)], [.45, rgba(top, .6)], [1, rgba(top, 0)]); g.fillRect(0, 0, W, H * .3);
     });
   },
   // one lamp's share of it
@@ -56,7 +52,7 @@ RACE.noir = {
   back(c, w){
     const { W, H, u, pipe } = w; c.drawImage(this.wall(w, false), 0, 0, W, H); const h = w.hero; if (h && w.end > .02) this.pool(c, w, 'mid', W / 2, w.end);
     c.fillStyle = '#060607'; c.fillRect(0, pipe - 4 * u, W, 8 * u); c.fillStyle = w.dark ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.5)'; c.fillRect(0, pipe - 2.4 * u, W, 1.3 * u);
-    if (h && w.crossed) this.stamp(c, w, 'Case closed', W / 2, H * .134, Math.min(W * .84, H * .68), -.04, w.t - w.crossed - .45);
+    if (h && w.crossed){ const side = W > H * 1.2; this.stamp(c, w, 'Case closed', W * (side ? .225 : .5), H * (side ? .33 : .4), Math.min(W * (side ? .34 : .84), H * .62), side ? -.09 : -.04, w.t - w.crossed - .45); }
   },
   // a rubber stamp comes down
   stamp(c, w, text, x, y, wd, a, t){

@@ -3,6 +3,8 @@
 // place hears about once it is there. While somebody types on a phone, the
 // scenery holds still. And a phone that can't keep it moving even in the light
 // version gets a picture that stands still, but still follows the game.
+// A computer that finds the scenery heavy gets a lighter picture: the same one,
+// and there at once, without a pause and never empty.
 const { chromium } = require('playwright');
 const looks = require('./lib/looks.js');
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -41,6 +43,11 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       const r = await come(p, t); if (!r.slices) ok(!r.hidden && r.ink > .9, `${t}, ${name}: painted in one go, and there (${Math.round(r.ink * 100)}% covered)`);
       else ok(r.hidden && r.waited && r.there && r.shown && r.right && r.ink > .9, `${t}, ${name}: comes in slices, unseen until it is ready, then in the right place (${r.place}, ${Math.round(r.ink * 100)}% covered${r.hidden ? '' : ', SEEN TOO EARLY'}${r.there ? '' : ', NEVER READY'}${r.shown ? '' : ', STAYS HIDDEN'})`);
     }
+    const light = await wide.evaluate(async () => {
+      Living.pause(); const w = Living.w; Living.zones(); Living.paint(); const cells = cv => { const a = document.createElement('canvas'), b = document.createElement('canvas'); a.width = 1280; a.height = 720; b.width = 64; b.height = 36; const g = a.getContext('2d'), h = b.getContext('2d'); g.imageSmoothingQuality = h.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, 1280, 720); h.drawImage(a, 0, 0, 64, 36); return h.getImageData(0, 0, 64, 36).data; };
+      const all = () => [w.cv, w.front].filter(Boolean).map(cells), a = all(), t0 = performance.now(); Living.lighten(); const took = performance.now() - t0, b = all(); let n = 0; a.forEach((x, i) => { for (let k = 0; k < x.length; k += 4) if (Math.abs(x[k] - b[i][k]) + Math.abs(x[k + 1] - b[i][k + 1]) + Math.abs(x[k + 2] - b[i][k + 2]) + Math.abs(x[k + 3] - b[i][k + 3]) > 90) n++; }); const cover = ink(), lite = w.lite; w.lite = false; Living.size(); Living.paint(); Living.play(); return { n, took, cover, lite };
+    });
+    ok(light.lite && light.cover > .9 && light.n < 70, `${t}, big screen: a lighter picture is the same one, and there at once (${light.n} of 4608 cells differ, ${Math.round(light.cover * 100)}% covered, ${Math.round(light.took)} ms)`);
     // typing
     const held = await phone.evaluate(async () => {
       const box = $('join-name'), key = () => box.dispatchEvent(new Event('input', { bubbles: true })); key(); await sleep(60); const w = Living.w, a = w.T; for (let i = 0; i < 5; i++){ key(); await sleep(150); } const b = w.T;

@@ -6,11 +6,7 @@
    they walk across the meadow to the castle, as in the old adventures */
 RACE.arcade = {
   show: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['The floor is lava', 'Last one standing', 'Mind the loose blocks'], pairs: ['Two platforms go at a time', 'The floor is lava, twice as fast'], photo: ['Same height, same lava', 'Nobody dares to jump'] },
-    sub: { solo: n => [`${n} players, ${n} loose platforms`, `${n} left with dry feet`, `${n} up there, and it is getting warm`], pairs: n => [`${n} players. Two fall each round.`, `${n} up there, and the blocks are giving way`], photo: n => [n > 2 ? `All ${n} on the same level` : 'Both on the same level', 'One block decides'] }
-  },
-  pixel: true, room: .8, y0: .45, wide: 38, shade: 'rgba(4,2,18,.6)', hitch: [-32, -44], head: [0, -58], name: { h: 1.75, pad: 1.7, wave: 0, snap: 8 },
+  pixel: true, y0: .45, wide: 38, shade: 'rgba(4,2,18,.6)', hitch: [-32, -44], head: [0, -58], name: { h: 1.75, pad: 1.7, wave: 0, snap: 8 },
   edge: key => /^H\d/.test(key) ? [12, 8, 30] : null,
   // (dots of the same size as in the world outside, or whole ones on the leaderboard)
   HERO: { suit: 'hood' }, world(P, w){ P.here = this.HERO; P.px = w.px; },
@@ -18,9 +14,9 @@ RACE.arcade = {
   weave(x, y){ return ([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(y & 3) * 4 + (x & 3)] + .5) / 16; },
   // ── Over the lava ──
   set(w){
-    const { H, px: p } = w; w.hot = Math.round(H * (w.small ? .795 : .882) / p) * p; w.b = Math.max(5, Math.min(20, Math.floor(w.gap / p * (w.small ? .8 : .56) / 4))); w.low0 = w.hot - w.b * p - H * .03; w.top1 = H * .285 + w.s * 2.3; w.hi = hexToRgb(readableOn(rgbToHex(...w.cols[1]), '#180838', 4.5)); w.fell = new Set(); w.fire = [[222, 62, 30], [255, 134, 34], [255, 208, 84], [255, 246, 190]];
+    const { H, px: p } = w; w.hot = Math.round(H * (w.small ? .795 : .882) / p) * p; w.b = Math.max(5, Math.min(20, Math.floor(w.gap / p * (w.small ? .8 : .56) / 4))); w.low0 = w.hot - w.b * p - H * .03; w.top1 = H * (w.small ? .15 : .08) + w.s * 2.3; w.hi = hexToRgb(readableOn(rgbToHex(...w.cols[1]), '#180838', 4.5)); w.fell = new Set(); w.fire = [[222, 62, 30], [255, 134, 34], [255, 208, 84], [255, 246, 190]];
   },
-  foot(r, w){ const p = w.px, v = Math.min(1, r.lv * .9), y = lerp(w.low0, w.top1, v) + (w.calm ? 0 : Math.sin(w.T * 2 + r.lane * 1.9) * w.H * .006); r.sx = Math.round(lerp(r.hx, w.W / 2, r === w.hero ? sstep(0, 1, w.end) : 0) / p) * p; return Math.round(lerp(y, w.H * (w.small ? .6 : .68), r === w.hero ? w.end * .85 : 0) / p) * p; },
+  foot(r, w){ const p = w.px, v = Math.min(1, r.lv * .9), y = lerp(w.low0, w.top1, v) + (w.calm ? 0 : Math.sin(w.T * 2 + r.lane * 1.9) * w.H * .006); r.sx = Math.round(lerp(r.hx, w.W / 2, r === w.hero ? sstep(0, 1, w.end) : 0) / p) * p; return Math.round(lerp(y, w.H * (w.small ? .6 : .74), r === w.hero ? w.end * .85 : 0) / p) * p; },
   // in dots, from a point of the window
   at(c, w, x, y, f){ c.save(); c.setTransform(1, 0, 0, 1, Math.round(x / w.px), Math.round(y / w.px)); f(c); c.restore(); },
   back(c, w){
@@ -34,7 +30,7 @@ RACE.arcade = {
       for (const [c1, l] of [[fire[0], 15], [fire[1], 9], [fire[2], 4]]){ g.strokeStyle = rgba(c1); g.lineWidth = l * u; g.beginPath(); g.moveTo(mx - 2 * u, my + 6 * u); g.bezierCurveTo(mx + 14 * u, my + 60 * u, mx - 26 * u, my + 90 * u, mx - 8 * u, my + 150 * u); g.bezierCurveTo(mx + 10 * u, my + 210 * u, mx - 60 * u, my + 240 * u, mx - 48 * u, hot); g.stroke(); } g.fillStyle = rgba(fire[3]); g.fillRect(mx - 30 * u, my, 60 * u, 4 * u);
       ridge(H * .83, 60, mixRgb(rock, [255, 90, 70], .24), 12, 14);
       // rock on both sides, with teeth
-      for (const d of [0, 1]){ g.save(); if (d){ g.translate(W, 0); g.scale(-1, 1); } const w1 = Math.min(W * .09, 120 * u); g.fillStyle = Brush.grad(g, 0, 0, w1 * 1.5, 0, [0, mixRgb(rock, BLACK, .4)], [.7, rock], [1, mixRgb(rock, [255, 110, 80], .5)]); g.beginPath(); g.moveTo(-5, H * .2); for (let i = 0; i <= 12; i++) g.lineTo(w1 * (.5 + .4 * Math.sin(i * 1.7 + d * 2) + .22 * Math.sin(i * 4.1)), lerp(H * .24, hot + 20, i / 12)); g.lineTo(-5, H); g.fill(); g.restore(); }
+      for (const d of [0, 1]){ g.save(); if (d){ g.translate(W, 0); g.scale(-1, 1); } const w1 = Math.min(W * .09, 120 * u); g.fillStyle = Brush.grad(g, 0, 0, w1 * 1.5, 0, [0, mixRgb(rock, BLACK, .4)], [.7, rock], [1, mixRgb(rock, [255, 110, 80], .5)]); g.beginPath(); g.moveTo(-5, -9); for (let i = -4; i <= 12; i++) g.lineTo(w1 * (.5 + .4 * Math.sin(i * 1.7 + d * 2) + .22 * Math.sin(i * 4.1)), lerp(H * .24, hot + 20, i / 12)); g.lineTo(-5, H); g.fill(); g.restore(); }
       g.globalAlpha = 1; const m = g.createLinearGradient(0, hot - H * .26, 0, hot); m.addColorStop(0, 'rgba(255,150,60,0)'); m.addColorStop(1, 'rgba(255,190,90,.55)'); g.fillStyle = m; g.fillRect(0, hot - H * .26, W, H * .26); g.setTransform(1, 0, 0, 1, 0, 0); LIVE.arcade.Dots.crush(g.canvas);
     }), 0, 0, W, H);
     // embers

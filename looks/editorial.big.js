@@ -7,10 +7,6 @@
    Between questions they walk across this morning's paper to the kiosk */
 RACE.editorial = {
   show: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['Who makes the front page?', 'Hold the front page!', 'Tomorrow’s headline is still open'], pairs: ['The editor cuts two at a time', 'Two stories go in the bin at once'], photo: ['The same length, to the line', 'The editor can’t decide'] },
-    sub: { solo: n => [`${n} stories, one front page`, `${n} stories left, and one red pencil`, `${n} stories, and the press is running`], pairs: n => [`${n} stories. Two are cut each round.`, `${n} stories, and scissors for two`], photo: n => [n > 2 ? `All ${n} stories are equally long` : 'Both stories are equally long', 'Not one line between them'] }
-  },
   y0: .45, wide: 42, shade: 'rgba(24,18,10,.2)', hitch: [-38, -34], head: [0, -84], name: { h: 1.5, pad: 1.3, wave: .5, weight: 800 },
   ink: [17, 17, 17], sheet: [245, 246, 244],
   // wood engraving: paper, lines as heavy as the shade, an outline
@@ -19,7 +15,7 @@ RACE.editorial = {
   STORIES: [['LOCAL HERO|KNEW IT ALL|ALONG', 'as we have always said'], ['RIVALS ASK|FOR MORE|TIME TO THINK', 'request denied'], ['EXPERT|GUESSES,|IS RIGHT', 'by pure chance'], ['BRAIN THE|SIZE OF A|MELON', 'melon comments, page 4'], ['SAYS IT|WAS ONLY|LUCK', 'nobody believes a word'], ['FINGER|FASTER THAN|THE EYE', 'eye wants a rematch']],
   CUTS: ['CUT!', 'PAGE 27', 'OLD NEWS', 'TOO LONG', 'NEXT WEEK?'],
   set(w){
-    const { H } = w; this.sheet = w.cols[0]; this.ink = w.dark ? [240, 240, 236] : [17, 17, 17]; w.u = H / 760; w.s = Math.min(w.s, H * .072); w.roll = H * (w.small ? .765 : .862); w.rh = H * .052; w.low0 = w.roll - H * .045; w.top1 = H * .255 + w.s * 3.3; w.wide = w.gap * (w.small ? .86 : .74); w.nk = [24, 21, 22]; w.leaf = w.dark ? [243, 239, 229] : mixRgb(w.cols[0], [255, 253, 246], .8); w.red = hexToRgb(readableOn(rgbToHex(...w.cols[1]), rgbToHex(...w.leaf), 3.4)); w.colH = w.roll - w.top1 + H * .03;
+    const { H } = w; this.sheet = w.cols[0]; this.ink = w.dark ? [240, 240, 236] : [17, 17, 17]; w.u = H / 760; w.s = Math.min(w.s, H * .085); w.roll = H * (w.small ? .765 : .862); w.rh = H * .052; w.low0 = w.roll - H * .045; w.top1 = H * (w.small ? .14 : .05) + w.s * 3.3; w.wide = w.gap * (w.small ? .86 : .74); w.nk = [24, 21, 22]; w.leaf = w.dark ? [243, 239, 229] : mixRgb(w.cols[0], [255, 253, 246], .8); w.red = hexToRgb(readableOn(rgbToHex(...w.cols[1]), rgbToHex(...w.leaf), 3.4)); w.colH = w.roll - w.top1 + H * .03;
   },
   foot(r, w){ r.sx = lerp(r.hx, w.W / 2, r === w.hero ? sstep(0, 1, w.end) : 0); const y = lerp(w.low0, w.top1, Math.min(1, r.lv * .94)); return lerp(y, w.H * (w.small ? .7 : .79), r === w.hero ? w.end : 0); },
   // thick and thin
@@ -30,12 +26,9 @@ RACE.editorial = {
     const { W, H, u, ink = rgba(this.ink) } = w, I = a => rgba(this.ink, a), T = this; T.face = w.font; c.drawImage(Race.pic('blatt', W, H, g => {
       const q = sceneRand(31), n = w.riders.length, sm = w.small; g.fillStyle = rgba(this.sheet); g.fillRect(0, 0, W, H); g.globalAlpha = .24; g.fillStyle = g.createPattern(Brush.tex('paper'), 'repeat'); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
       // the other side shining through, and the rules between the columns
-      g.save(); g.translate(W, 0); g.scale(-1, 1); const m = Math.max(4, Math.round(W / (150 * u))); for (let i = 0; i < m; i++){ let y = H * .255 + q() * 20; const x = i / m * W + 9 * u, d = W / m - 18 * u; while (y < w.roll){ if (q() < .2){ g.fillStyle = I(.055); g.fillRect(x, y, d, 11 * u); g.fillRect(x, y + 15 * u, d * (.4 + q() * .5), 11 * u); y += 34 * u; } else if (q() < .12){ g.fillStyle = I(.04); g.fillRect(x, y, d, 74 * u); y += 82 * u; } else { LIVE.editorial.greek(g, q, x, y, d, 8, 1.7 * u, this.ink, .05); y += 54 * u; } } } g.restore();
-      for (let i = 0; i <= n; i++){ const x = W / 2 + (i - n / 2) * w.gap; if (x > 20 * u && x < W - 20 * u){ g.fillStyle = I(.32); g.fillRect(x - .6 * u, H * .262, 1.2 * u, w.roll); } }
-      T.rules(g, sm ? 14 * u : 34 * u, H * .236, W - (sm ? 28 : 68) * u, u, I(.95)); if (sm) return;
-      // what stands left and right of the title
-      const ear = (x, lines, C) => { g.strokeStyle = I(.95); g.lineWidth = 2.4 * u; g.strokeRect(x, H * .062, 138 * u, 84 * u); g.lineWidth = .9 * u; g.strokeRect(x + 5 * u, H * .062 + 5 * u, 128 * u, 74 * u); g.fillStyle = I(1); T.fit(g, lines[0], x + 69 * u, H * .062 + 26 * u, 112 * u, 13 * u, { w: 700 }); g.fillStyle = C; T.fit(g, lines[1], x + 69 * u, H * .062 + 52 * u, 114 * u, 27 * u); g.fillStyle = I(1); T.fit(g, lines[2], x + 69 * u, H * .062 + 69 * u, 112 * u, 11.5 * u, { w: 400, i: 1, serif: 1 }); }, C = rgba(hexToRgb(readableOn(rgbToHex(...w.cols[1]), rgbToHex(...this.sheet), 3.4)));
-      if (W > 860 * u){ ear(38 * u, ['THE WEATHER', 'TENSE', 'later: confetti'], C); ear(W - 176 * u, ['ONE COPY', 'FREE', 'for the winner'], C); }
+      g.save(); g.translate(W, 0); g.scale(-1, 1); const m = Math.max(4, Math.round(W / (150 * u))); for (let i = 0; i < m; i++){ let y = H * .07 + q() * 20; const x = i / m * W + 9 * u, d = W / m - 18 * u; while (y < w.roll){ if (q() < .2){ g.fillStyle = I(.055); g.fillRect(x, y, d, 11 * u); g.fillRect(x, y + 15 * u, d * (.4 + q() * .5), 11 * u); y += 34 * u; } else if (q() < .12){ g.fillStyle = I(.04); g.fillRect(x, y, d, 74 * u); y += 82 * u; } else { LIVE.editorial.greek(g, q, x, y, d, 8, 1.7 * u, this.ink, .05); y += 54 * u; } } } g.restore();
+      for (let i = 0; i <= n; i++){ const x = W / 2 + (i - n / 2) * w.gap; if (x > 20 * u && x < W - 20 * u){ g.fillStyle = I(.32); g.fillRect(x - .6 * u, H * .062, 1.2 * u, w.roll); } }
+      T.rules(g, sm ? 14 * u : 34 * u, H * .036, W - (sm ? 28 : 68) * u, u, I(.95));
     }), 0, 0, W, H);
   },
   // one story on its strip of paper

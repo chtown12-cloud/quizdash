@@ -7,10 +7,6 @@
    along the iced road to a sundae */
 RACE.candy = {
   show: true, live: true, lively: true, goal: 1.1,
-  say: {
-    title: { solo: ['The tallest ice cream', 'Just one more scoop', 'Whose tower stays up?', 'Hold still, it wobbles'], pairs: ['Scoop by scoop. They topple in pairs.', 'Two towers topple at a time'], photo: ['Dead level, scoop for scoop', 'Same scoops, same wobble'] },
-    sub: { solo: n => [`${n} cones, one winner`, `${n} towers, and every one of them wobbles`, `${n} bears are piling it on`], pairs: n => [`${n} cones. Two topple each round.`, `${n} towers, and soon far fewer`], photo: n => [n > 2 ? `All ${n} at the very same height` : 'Both at the very same height', 'Nobody dares to breathe'] }
-  },
   y0: .45, wide: 40, shade: 'rgba(150,60,110,.3)', hitch: [-32, -46], head: [0, -90], name: { h: 1.66, pad: 1.8 },
   lolly(g, x, base, h, R, a, b){ g.strokeStyle = 'rgba(180,110,150,.35)'; g.lineWidth = R * .2; g.beginPath(); g.moveTo(x + 2, base); g.lineTo(x + 2, base - h); g.stroke(); g.strokeStyle = '#fffdf8'; g.lineWidth = R * .16; g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - h); g.stroke(); g.save(); g.translate(x, base - h); SKINS.candy.mint(g, R, a, b); g.restore(); SKINS.candy.gloss(g, x, base - h, R); },
   cane(g, x, base, h, wd, col, flip = 1){ const p = new Path2D(); p.moveTo(x, base); p.lineTo(x, base - h + wd * 1.6); p.arc(x + flip * wd * 1.6, base - h + wd * 1.6, wd * 1.6, flip > 0 ? Math.PI : 0, flip > 0 ? 0 : Math.PI, flip < 0); g.strokeStyle = 'rgba(170,70,110,.45)'; g.lineWidth = wd + 3; g.stroke(p); g.strokeStyle = '#fffdf8'; g.lineWidth = wd; g.stroke(p); g.save(); g.strokeStyle = rgba(col); g.lineCap = 'butt'; g.lineWidth = wd; g.setLineDash([wd * .55, wd * .75]); g.stroke(p); g.restore(); g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = wd * .2; g.save(); g.translate(-wd * .24, 0); g.stroke(p); g.restore(); },
@@ -51,7 +47,7 @@ RACE.candy = {
   },
   // ── The towers ──
   set(w){
-    const { H } = w; w.s = Math.min(w.s, H * .07); w.R = Math.min(w.gap * (w.small ? .4 : .34), H * .064); w.ch = H * .14; w.rim = (w.small ? H * .84 : H * .945) - w.ch; w.rise = w.rim - w.R * 1.2 - w.top - w.s * 2.36; if (!w.small) w.nameY = w.rim + w.ch * .56;
+    const { H } = w; w.s = Math.min(w.s, H * .082); w.R = Math.min(w.gap * (w.small ? .4 : .34), H * .072); w.ch = H * .14; w.rim = (w.small ? H * .84 : H * .945) - w.ch; w.rise = w.rim - w.R * 1.2 - w.top - w.s * 2.36; if (!w.small) w.nameY = w.rim + w.ch * .56;
     // every flavour once before the first one comes again
     for (const r of w.riders) r.mix = this.FLAVOURS.map((_, i) => [Race.luck(i, 23 + r.lane * 5), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
   },
@@ -70,7 +66,7 @@ RACE.candy = {
   },
   put(c, w, n, x, y, a, sx = 1, sy = 1){ const W = w.R * 2.6; c.save(); c.translate(x, y); c.scale(sx, sy); c.rotate(a); c.drawImage(this.pic(w, n), -W / 2, -W / 2, W, W); c.restore(); },
   back(c, w){
-    Race.dusk(c, w.cols[0], .1, [], .62); const on = w.hero ? sstep(.2, 1, w.end) : 0; if (on < .02) return; const x = w.W / 2, y = w.hero.y - w.s, R = w.H * 1.3; c.globalAlpha = on; c.fillStyle = Brush.ball(c, x, y, R, [0, 'rgba(255,255,255,.75)'], [.5, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,0)']); c.beginPath(); for (let i = 0; i < 14; i++){ const a = i / 14 * TAU + w.T * .16; c.moveTo(x, y); c.arc(x, y, R, a, a + TAU / 28); c.lineTo(x, y); } c.fill();
+    Race.dusk(c, w.cols[0], .1); const on = w.hero ? sstep(.2, 1, w.end) : 0; if (on < .02) return; const x = w.W / 2, y = w.hero.y - w.s, R = w.H * 1.3; c.globalAlpha = on; c.fillStyle = Brush.ball(c, x, y, R, [0, 'rgba(255,255,255,.75)'], [.5, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,0)']); c.beginPath(); for (let i = 0; i < 14; i++){ const a = i / 14 * TAU + w.T * .16; c.moveTo(x, y); c.arc(x, y, R, a, a + TAU / 28); c.lineTo(x, y); } c.fill();
   },
   act(c, r, w){
     c.translate(0, (1 - r.in) * w.H * .7); const home = r === w.hero && w.crossed, u = home ? w.calm ? 1 : clamp01((w.t - w.crossed) * 2.6) : 0;
