@@ -8,10 +8,6 @@
    they run across the square to the advertising pillar */
 RACE.brutalist = {
   show: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['Who is the strongest?', 'Heavier. Heavier. Heavier.', 'One lifts more than everybody'], pairs: ['Two let go at a time', 'Too heavy for two at once'], photo: ['The same weight, to the gram', 'Nobody is stronger than anybody'] },
-    sub: { solo: n => [`${n} lifters, and it keeps getting heavier`, `${n} still have it in the air`, `${n} posters, one wall`], pairs: n => [`${n} lifters. Two let go each round.`, `${n} posters. Two come down each round.`], photo: n => [n > 2 ? `All ${n} are lifting the same` : 'Both are lifting the same', 'Even the scales don’t know'] }
-  },
   y0: .45, wide: 42, shade: 'rgba(14,13,12,.3)', hitch: [-40, -36], head: [0, -80], name: { h: 1.72, pad: 1.5, wave: 0, weight: 400, upper: true, k: .9 },
   K: '#0e0d0c',
   // flat ink, printed a little beside its outline
@@ -21,7 +17,7 @@ RACE.brutalist = {
   // ── The wall ──
   WORDS: ['TOO HEAVY', 'NOPE', 'OOF!', 'THUD', 'NEXT!'],
   set(w){
-    const { H } = w; w.u = H / 760; w.s = Math.min(w.small ? 1e3 : w.s, w.gap * (w.small ? .32 : .235), H * .078); w.ball = w.small ? .72 : 1; w.tall = w.small ? Math.min(H * .08, w.W * .165) / w.s : 1.6; w.T0 = H * .245; w.B0 = H * (w.small ? .79 : .9); w.fat = Math.min(w.gap * .4, H * .13); w.wall = w.dark ? mixRgb(w.cols[0], WHITE, .1) : mixRgb(w.cols[0], [196, 192, 182], .62); for (const r of w.riders) r.ink = hexToRgb(textOn(rgbToHex(...r.col.map(Math.round))));
+    const { H } = w; w.u = H / 760; w.s = Math.min(w.small ? 1e3 : w.s, w.gap * (w.small ? .32 : .235), H * .088); w.ball = w.small ? .72 : 1; w.tall = w.small ? Math.min(H * .08, w.W * .165) / w.s : 1.6; w.T0 = H * (w.small ? .12 : .055); w.B0 = H * (w.small ? .79 : .9); w.fat = Math.min(w.gap * .4, H * .13); w.wall = w.dark ? mixRgb(w.cols[0], WHITE, .1) : mixRgb(w.cols[0], [196, 192, 182], .62); for (const r of w.riders) r.ink = hexToRgb(textOn(rgbToHex(...r.col.map(Math.round))));
   },
   foot(r, w){ r.sx = lerp(r.hx, w.W / 2, r === w.hero ? sstep(0, 1, w.end) : 0); return w.B0 - w.H * .014; },
   back(c, w){

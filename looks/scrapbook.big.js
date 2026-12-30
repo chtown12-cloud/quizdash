@@ -7,10 +7,6 @@
    hallway, to a gumball machine */
 RACE.scrapbook = {
   show: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['Who blows the biggest bubble?', 'Somebody is going to need a towel', 'One bubble to rule the school'], pairs: ['Double bubble, double trouble', 'Two pops at a time'], photo: ['Same bubble, same size', 'Nobody dares to breathe'] },
-    sub: { solo: n => [`${n} of them, and way too much gum`, `${n} bubbles left, none of them safe`, `${n} still chewing`], pairs: n => [`${n} bubbles. Two pop each round.`, `${n} chewing, two about to regret it`], photo: n => [n > 2 ? `All ${n} are exactly as big` : 'Both are exactly as big', 'Even the ruler has no idea'] }
-  },
   y0: .45, wide: 40, shade: 'rgba(70,20,80,.32)', hitch: [-34, -44], head: [0, -60],
   name: { h: 1.62, pad: 1.7, wave: 0, k: .9, upper: true, font: '"Overpass Mono",ui-monospace,Menlo,monospace' },
   pal(w){ if (!w.sb){ w.sb = LIVE.scrapbook.colours({ c: w.cols, W: w.W, H: w.H, dpr: w.dpr, spr: {} }); w.sb.k = Math.max(.62, Math.min(1.8, innerHeight / 720)); } return w.sb; },
@@ -18,7 +14,7 @@ RACE.scrapbook = {
   snip(g, ox, oy, W, H, draw, o = {}){ const S = LIVE.scrapbook, [cv, p] = layer(null, W, H, g.k); p.k = g.k; p.lineCap = p.lineJoin = 'round'; p.translate(ox, oy); draw(S.art(p), p); if (o.dots) S.print(p, W, H, { dots: o.dots, gloss: 0 }); g.save(); g.translate(-ox, -oy); S.trim(g, cv, W, H, { rim: 1.7, tol: .6, lift: 1.5, dark: .5, ...o }); g.restore(); },
   // ── The biggest bubble ──
   set(w){
-    const { W, H, gap, small } = w; w.u = H / 760; w.s = Math.min(H * .07, gap * (small ? .4 : .25)); w.R = Math.min(H * .104, gap * (small ? .48 : .34)); w.big = Math.min(H * .19, W * .29); w.soil = H * (small ? .775 : .872); w.top1 = H * (small ? .24 : .245) + w.R * 1.96 + w.s * 2.4; w.popped = new Set(); w.slap = null;
+    const { W, H, gap, small } = w; w.u = H / 760; w.s = Math.min(H * .095, gap * (small ? .4 : .3)); w.R = Math.min(H * .12, gap * (small ? .48 : .34)); w.big = Math.min(H * .18, W * .29); w.soil = H * (small ? .775 : .872); w.top1 = H * (small ? .13 : .03) + w.R * 1.96 + w.s * 2.4; w.popped = new Set(); w.slap = null;
   },
   // how big it has got, where it is from their face, and how high it holds them
   foot(r, w){
@@ -79,7 +75,7 @@ RACE.scrapbook = {
     const { W, H, u, soil, small } = w, P = this.pal(w), S = LIVE.scrapbook, B = Brush, kit = SKINS.scrapbook, all = new Path2D(), q = sceneRand(77); all.rect(-9, -9, W + 18, H + 18); S.cover(g, all, P, 'gingham', mixRgb(P.pg, WHITE, .3), mixRgb(P.pg, P.pk, .62), 1.5 * u);
     // a page out of somebody's diary
     const x0 = small ? -12 : W * .045, x1 = small ? W + 12 : W * .955, y1 = soil + 26 * u, pts = [[x0, -20], [x1, -20]]; for (let y = 0; y < y1; y += 46 * u) pts.push([x1 + (q() - .5) * 3, y]); for (let x = x1; x > x0; x -= 9 * u) pts.push([x, y1 + (q() - .5) * 7 * u]); const sheet = B.poly(pts); kit.lie(g, sheet, 2.4 * u, .4); g.fillStyle = rgba(mixRgb(P.wht, P.pg, .16)); g.fill(sheet); B.rub(g, sheet, 'paper', .2, 'multiply', 1.1); g.save(); g.clip(sheet);
-    g.fillStyle = rgba(P.bl, .3); for (let y = H * .215; y < soil; y += 30 * u) g.fillRect(x0, y, x1 - x0, 1.2 * u); if (!small){ g.fillStyle = rgba(P.pk, .5); g.fillRect(x0 + 62 * u, -20, 1.8 * u, H); for (let y = 40 * u; y < soil; y += 92 * u){ const h = B.circle(x0 + 26 * u, y, 9 * u); g.save(); g.clip(h); S.cover(g, h, P, 'gingham', mixRgb(P.pg, WHITE, .3), mixRgb(P.pg, P.pk, .62), 1.5 * u); g.restore(); kit.within(g, h, 'rgba(70,0,60,.5)', 3 * u, 1 * u, 2 * u); } }
+    g.fillStyle = rgba(P.bl, .3); for (let y = 52 * u; y < soil; y += 30 * u) g.fillRect(x0, y, x1 - x0, 1.2 * u); if (!small){ g.fillStyle = rgba(P.pk, .5); g.fillRect(x0 + 62 * u, -20, 1.8 * u, H); for (let y = 40 * u; y < soil; y += 92 * u){ const h = B.circle(x0 + 26 * u, y, 9 * u); g.save(); g.clip(h); S.cover(g, h, P, 'gingham', mixRgb(P.pg, WHITE, .3), mixRgb(P.pg, P.pk, .62), 1.5 * u); g.restore(); kit.within(g, h, 'rgba(70,0,60,.5)', 3 * u, 1 * u, 2 * u); } }
     // how high is that?
     const L = ['teeny', 'not bad', 'whoa!!', 'OMG!!!!'], m = small ? 10 * u : x0 + 80 * u, mx = W / 2 - w.gap * (w.riders.length % 2 ? .5 : 0); L.forEach((t, i) => { const y = lerp(soil, w.top1, (i + .55) / 3.55), col = [P.bl, P.pu, P.pk, P.red][i]; g.strokeStyle = rgba(col, .46); g.lineWidth = 2.2 * u; g.setLineDash([13 * u, 10 * u]); g.beginPath(); g.moveTo(m, y); for (let x = m; x < x1; x += 40 * u) g.lineTo(x, y + Math.sin(x * .02 + i) * 1.6 * u); g.stroke(); g.setLineDash([]); if (small) return; S.pen(g, P, t, mx, y - 7 * u, (22 + i * 2.4) * u, col, { r: -.03, al: 'center' }); }); g.restore();
     // below it: the cover, and a strip of tape to stand on
@@ -87,8 +83,8 @@ RACE.scrapbook = {
     const h = 17 * u, tape = new Path2D(); tape.rect(-9, soil - 3 * u, W + 18, h); kit.lie(g, tape, .9 * u, .5); g.save(); g.clip(tape); g.fillStyle = rgba(P.bl); g.fillRect(-9, soil - 9, W + 18, h + 18); g.fillStyle = 'rgba(255,255,255,.86)'; for (let x = -h; x < W + h; x += 26 * u){ g.beginPath(); g.moveTo(x, soil - 3 * u + h); g.lineTo(x + 10 * u, soil - 3 * u + h); g.lineTo(x + 10 * u + h, soil - 3 * u); g.lineTo(x + h, soil - 3 * u); g.fill(); } g.fillStyle = B.grad(g, 0, soil - 3 * u, 0, soil + h, [0, 'rgba(255,255,255,.5)'], [.4, 'rgba(255,255,255,0)'], [1, 'rgba(60,0,60,.2)']); g.fillRect(-9, soil - 9, W + 18, h + 18); g.restore();
     // everything else somebody had lying around
     if (small){ S.put(g, S.stick(P, 'lips', P.pk), W * .85, H * .3, 40 * u, .2); S.put(g, S.stick(P, 'star'), W * .12, H * .34, 32 * u, -.2); return; }
-    const put = (n, x, y, s, r, col) => S.put(g, S.stick(P, n, col), x, y, s * u, r); put('lips', W * .905, H * .29, 66, .24, P.pk); put('fly', W * .115, H * .285, 58, -.3, P.pu); put('star', W * .885, H * .4, 36, .3); put('heart', W * .926, H * .47, 34, -.2, P.pk); put('smile', W * .1, H * .395, 40, -.12);
-    S.pen(g, P, 'do not swallow!!', W * .2, H * .345, 27 * u, P.red, { r: -.06, al: 'center' }); S.pen(g, P, 'xoxo', W * .8, H * .325, 32 * u, P.pu, { r: .08, al: 'center' });
+    const put = (n, x, y, s, r, col) => S.put(g, S.stick(P, n, col), x, y, s * u, r); put('lips', W * .905, H * .11, 66, .24, P.pk); put('fly', W * .115, H * .13, 58, -.3, P.pu); put('star', W * .885, H * .25, 36, .3); put('heart', W * .926, H * .36, 34, -.2, P.pk); put('smile', W * .1, H * .29, 40, -.12);
+    S.pen(g, P, 'do not swallow!!', W * .2, H * .25, 27 * u, P.red, { r: -.06, al: 'center' }); S.pen(g, P, 'xoxo', W * .8, H * .15, 32 * u, P.pu, { r: .08, al: 'center' });
     const mach = (x, z, col, t) => { g.save(); g.translate(x, soil + 2 * u); g.scale(z * u, z * u); const k0 = g.k; g.k = k0 * z * u; this.machine(g, w, col, t); g.k = k0; g.restore(); }; if (W > H * 1.3){ mach(W * .052, 1.72, P.pk, 'GUM'); mach(W * .95, 1.5, P.bl, 'GUM'); }
   },
   // for one coin, everything anybody ever wanted. 160 high, 0, 0 between its feet
@@ -103,7 +99,7 @@ RACE.scrapbook = {
   },
   // what it says on tomorrow's cover, cut out word by word
   front(c, w){
-    if (!w.crossed) return; const { W, H, small } = w, S = LIVE.scrapbook, P = this.pal(w); if (!w.slap){ let z = Math.min(H * .088, W * (small ? .15 : .062)); const [, m] = layer(null, 4, 4, 1); m.k = 1; const rows = small ? [['BUBBLE'], ['OF THE', 'YEAR']] : [['BUBBLE', 'OF THE', 'YEAR']], long = Math.max(...rows.map((R, j) => R.reduce((a, s, i) => a + S.ransom(m, P, s, 0, 0, z, { seed: 4 + i * 3 + j * 5 }) + z * .5, -z * .5))); z *= Math.min(1, W * .92 / long); w.slap = []; rows.forEach((R, j) => { const L = R.map((s, i) => [s, S.ransom(m, P, s, 0, 0, z, { seed: 4 + i * 3 + j * 5 })]), all = L.reduce((a, [, l]) => a + l, 0) + (L.length - 1) * z * .5; let x = W / 2 - all / 2; L.forEach(([s, l], i) => { w.slap.push({ s, l, z, seed: 4 + i * 3 + j * 5, x: x + l / 2, y: H * (small ? .1 : .125) + j * z * 1.4, t: .25 + w.slap.length * .2 }); x += l + z * .5; }); }); }
+    if (!w.crossed) return; const { W, H, small } = w, S = LIVE.scrapbook, P = this.pal(w); if (!w.slap){ let z = Math.min(H * .088, W * (small ? .15 : .062)); const [, m] = layer(null, 4, 4, 1); m.k = 1; const rows = small ? [['BUBBLE'], ['OF THE', 'YEAR']] : [['BUBBLE', 'OF THE', 'YEAR']], long = Math.max(...rows.map((R, j) => R.reduce((a, s, i) => a + S.ransom(m, P, s, 0, 0, z, { seed: 4 + i * 3 + j * 5 }) + z * .5, -z * .5))); z *= Math.min(1, W * .92 / long); w.slap = []; rows.forEach((R, j) => { const L = R.map((s, i) => [s, S.ransom(m, P, s, 0, 0, z, { seed: 4 + i * 3 + j * 5 })]), all = L.reduce((a, [, l]) => a + l, 0) + (L.length - 1) * z * .5; let x = W / 2 - all / 2; L.forEach(([s, l], i) => { w.slap.push({ s, l, z, seed: 4 + i * 3 + j * 5, x: x + l / 2, y: H * .1 + j * z * 1.4, t: .25 + w.slap.length * .2 }); x += l + z * .5; }); }); }
     w.slap.forEach((o, i) => { const t = w.calm ? 9 : w.t - w.crossed - o.t; if (t < 0) return; const D = o.l + o.z, h = o.z * 2, p = Race.pic('kopf' + i, D, h, g => S.ransom(g, P, o.s, D / 2, h * .64, o.z, { seed: o.seed })), k = 1 + (1 - clamp01(t / .14)) ** 2 * 1.2; c.save(); c.translate(o.x, o.y); c.rotate([-.03, .035, -.02][i]); c.scale(k, k); c.globalAlpha = clamp01(t / .08); c.drawImage(p, -D / 2, -h / 2, D, h); c.restore(); });
   },
   won(w){

@@ -7,10 +7,6 @@
    dance their way across the floor, to the rope in front of the VIP lounge */
 RACE.disco = {
   show: true, live: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['The dance-off', 'Last dance. Anyone can still take it.', 'The floor is theirs', 'Dance-off, no clear favourite'], pairs: ['Dance-off. They leave in pairs.', 'Last dance: two go at a time'], photo: ['Dance-off, dead heat', 'Nobody puts a foot wrong'] },
-    sub: { solo: n => [`${n} dancers, one mirror ball`, `${n} left on the floor`, `The applause decides between ${n}`], pairs: n => [`${n} left. Two leave each round.`, `${n} on the floor, and it empties fast`], photo: n => [n > 2 ? `All ${n} get the same applause` : 'The same applause for both', 'Nothing between them'] }
-  },
   y0: .45, wide: 40, shade: 'rgba(6,0,22,.55)', hitch: [-36, -46], head: [0, -82], name: { h: 1.7, pad: 1.8, wave: 0 }, 
   // a glass tube with the current on
   neon(g, p, col, lw = 3, glow = 10){ g.save(); g.shadowColor = rgba(col); g.shadowBlur = glow * g.k; g.strokeStyle = rgba(col); g.lineWidth = lw; g.stroke(p); g.stroke(p); g.restore(); g.strokeStyle = rgba(mixRgb(col, WHITE, .72)); g.lineWidth = lw * .42; g.stroke(p); },
@@ -22,8 +18,9 @@ RACE.disco = {
     g.fillStyle = Brush.ball(g, x, y, R, [0, 'rgba(255,255,255,.2)'], [.6, 'rgba(255,255,255,0)'], [1, 'rgba(20,0,50,.6)']); g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.fillStyle = '#fff'; for (const [a, b, s] of [[-.42, -.5, .34], [.3, -.12, .2], [-.1, .42, .15]]){ stamp(g, [255, 255, 255], x + a * R, y + b * R, R * s * 1.6, .8); g.globalAlpha = 1; g.fill(this.star(x + a * R, y + b * R, R * s, .09, 4)); }
   },
   // ── The dance-off ──
-  set(w){ const { H } = w; w.R = Math.min(w.gap * .34, H * .086); w.ry = w.R * .2; w.bh = w.R * .19; w.low = H * .04; w.rig = H * .292; w.rise = w.base - w.low - w.rig - w.s * 2.62; w.night = w.dark ? mixRgb(w.cols[0], [6, 0, 20], .62) : w.cols[0]; w.lamps = w.riders.slice(); w.five = [1, 2, 3, 1, 2].map((q, i) => i > 2 ? mixRgb(w.cols[q], w.cols[q + 1], .5) : w.cols[q]); for (const r of w.riders){ const own = r.own1 || (r.own1 = r.col), { h, s } = toHsl(rgbToHex(...own)); r.col = r.hue = s < .25 ? w.five[r.lane % 5] : mixRgb(own, hexToRgb(fromHsl(h, .95, .6)), .5); } },
-  foot(r, w){ return w.base - w.low - r.lv * w.rise; },
+  set(w){ const { H } = w; w.R = Math.min(w.gap * .34, H * .1); w.ry = w.R * .2; w.bh = w.R * .19; w.low = H * .04; w.rig = H * (w.small ? .17 : .115); w.rise = w.base - w.low - w.rig - w.s * 2.62; w.night = w.dark ? mixRgb(w.cols[0], [6, 0, 20], .62) : w.cols[0]; w.lamps = w.riders.slice(); w.five = [1, 2, 3, 1, 2].map((q, i) => i > 2 ? mixRgb(w.cols[q], w.cols[q + 1], .5) : w.cols[q]); for (const r of w.riders){ const own = r.own1 || (r.own1 = r.col), { h, s } = toHsl(rgbToHex(...own)); r.col = r.hue = s < .25 ? w.five[r.lane % 5] : mixRgb(own, hexToRgb(fromHsl(h, .95, .6)), .5); } },
+  // (at the end there has to be room for the big ball over somebody's head)
+  foot(r, w){ return lerp(w.base - w.low - r.lv * w.rise, w.H * .5, r === w.hero ? sstep(0, 1, w.end) : 0); },
   // a slice of the column: a ring of lamps behind glass, lit or not
   ring(w, col, on){ const { R, ry, bh } = w; return Race.pic('ring' + on + col.map(Math.round), R * 2 + 4, bh + ry * 2 + 4, g => {
     g.translate(R + 2, 2); const p = new Path2D(), e = bh * .82; p.ellipse(0, 0, R, ry, 0, Math.PI, 0, true); p.lineTo(R, e); p.ellipse(0, e, R, ry, 0, 0, Math.PI); p.closePath(); const dk = mixRgb(col, [16, 0, 50], .55);
@@ -54,7 +51,7 @@ RACE.disco = {
   lift(w){ return -(1 - (w.calm ? 1 : sstep(0, .7, w.t))) * w.H * .4 - sstep(0, 1, w.end) * w.H * .5; },
   back(c, w){
     const L = Living.w, k = w.k; Race.dusk(c, w.night, w.dark ? .36 : .24, w.riders.filter(r => !r.out || r.u < 1).map(r => [r.sx, r.y - w.s, w.R * 2.4, w.s * 3, .8 * r.in * (r.out ? 1 - r.u : 1)]).concat([[w.W / 2, w.base, w.W * .5, w.H * .13, .5]]));
-    // the bridge the lamps hang from, under the words
+    // the bridge the lamps hang from
     const y = w.rig - 26 * k + this.lift(w); if (y < -60 * k || !L || !LIVE.disco) return; Race.lay(c, .8); c.drawImage(Race.pic('rig', w.W + 80, 30 * k, g => LIVE.disco.truss({ ...L, k }, g, 0, w.W + 80, 6 * k, 15 * k)), -40, y, w.W + 80, 30 * k);
     for (const r of w.lamps){ const x = r.hx + (r.lane % 2 ? 1 : -1) * w.gap * .16, a = Math.atan2(r.y - y, r.sx - x), on = r.out ? clamp01(1 - r.u * 5) : r.in; Stage.lamp(c, x, y + 32 * k, r.out ? Math.PI / 2 : a, k * (w.small ? .7 : .95), mixRgb(r.hue, WHITE, .4), on); }
   },

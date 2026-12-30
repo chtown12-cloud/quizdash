@@ -6,10 +6,6 @@
    character. Between questions they walk over the grid to a floppy disk */
 RACE.terminal = {
   show: true, lively: true, goal: 1.02,
-  say: {
-    title: { solo: ['Downloading the trophy', 'One trophy, too many downloads', 'Nobody touch the cable'], pairs: ['Two connections drop at a time', 'Two at a time go offline'], photo: ['Stuck at 99 percent', '99% … and waiting'] },
-    sub: { solo: n => [`${n} downloads, one trophy`, `${n} connected, and the line is getting thin`, `${n} progress bars, only one will finish`], pairs: n => [`${n} connected. Two time out each round.`, `${n} online, and it empties fast`], photo: n => [n > 2 ? `All ${n} stuck in the same place` : 'Both stuck in the same place', 'Please do not switch anything off'] }
-  },
   y0: .45, wide: 44, shade: 'rgba(0,6,2,.75)', quiet: true, hitch: [-36, -36], head: [0, -56], name: { h: 1.36, pad: 1.1, wave: 0, k: 1.32 },
   ERR: ['connection timed out', '404: trophy not found', 'no carrier', 'permission denied', 'disk full'], RED: [255, 74, 96],
   CW: 8, CH: 13, BARE: { name: '' }, world(P){ P.here = this.BARE; },
@@ -17,8 +13,8 @@ RACE.terminal = {
   type(g, w, rows, x, y, col, o = {}){ const { CW, CH } = this, k = o.k || 1; g.font = `${700} ${CH * 1.36 * k}px ${w.font}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const put = () => rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ' ') g.fillText(ch, x + (i + .5) * CW * k, y + (j + .8) * CH * k); })); if (o.glow !== 0){ g.save(); g.shadowColor = rgba(col, .9); g.shadowBlur = (o.glow || 5) * g.k; g.fillStyle = rgba(col); put(); g.restore(); } g.fillStyle = rgba(mixRgb(col, WHITE, o.hot ?? .45)); put(); },
   // ── One line each ──
   set(w){
-    const { W, H } = w, u = H / 760, small = w.small, fp = small ? Math.min(25, H * .031) : H * .048, m = W * (small ? .05 : .045); for (const r of w.riders) Race.tag(r); const nw = Math.max(...w.riders.map(r => r.name1.W)), bh = (small ? 13 : 20) * u, bx = small ? m : m + nw + 24 * u, ex = W - m - (small ? 0 : fp * 2.9), n = Math.max(12, Math.round((ex - bx) / (bh * .64)));
-    w.term = { u, fp, m, bh, bx, ex, n, cw: (ex - bx) / n, top: H * .262, end: H * (small ? .885 : .912) }; w.ink = c => w.dark ? mixRgb(c, WHITE, .32) : mixRgb(c, BLACK, .3); for (const r of w.riders) r.rs = 0; this.step(w, 1);
+    const { W, H } = w, u = H / 760, small = w.small, fp = small ? Math.min(25, H * .031) : H * .054, m = W * (small ? .05 : .045); for (const r of w.riders) Race.tag(r); const nw = Math.max(...w.riders.map(r => r.name1.W)), bh = (small ? 13 : 24) * u, bx = small ? m : m + nw + 24 * u, ex = W - m - (small ? 0 : fp * 2.9), n = Math.max(12, Math.round((ex - bx) / (bh * .64)));
+    w.term = { u, fp, m, bh, bx, ex, n, cw: (ex - bx) / n, top: H * (small ? .1 : .06), end: H * (small ? .885 : .89) }; w.ink = c => w.dark ? mixRgb(c, WHITE, .32) : mixRgb(c, BLACK, .3); for (const r of w.riders) r.rs = 0; this.step(w, 1);
   },
   // a line that is gone closes up, and those who are left get more room
   step(w, dt){
@@ -32,13 +28,13 @@ RACE.terminal = {
   back(c, w){
     const { W, H, cols: [b, gr, am] } = w, q = w.term, u = q.u; c.drawImage(Race.pic('tube', W, H, g => {
       const f = w.dark ? 1 : .5, r = sceneRand(80), fs = Math.max(9, H * .0165), m = g.createRadialGradient(W / 2, H * .52, 0, W / 2, H * .52, Math.hypot(W, H) * .6); m.addColorStop(0, rgba(mixRgb(b, gr, .1 * f))); m.addColorStop(1, rgba(w.dark ? mixRgb(b, BLACK, .5) : mixRgb(b, gr, .2))); g.fillStyle = m; g.fillRect(0, 0, W, H);
-      g.font = `400 ${fs}px ${w.body}`; g.textAlign = 'left'; for (let y = fs; y < H; y += fs * 1.35){ let t = ''; while (t.length * fs * .6 < W) t += (r() < .5 ? '0x' : '') + Math.floor(r() * 65536).toString(16).padStart(4, '0').toUpperCase() + (r() < .3 ? '    ' : ' '); const v = y < H * .23 ? 1 : .5; g.fillStyle = Brush.grad(g, 0, 0, W, 0, [0, rgba(gr, .15 * v)], [.18, rgba(gr, .04 * v)], [.5, rgba(gr, .014)], [.82, rgba(gr, .04 * v)], [1, rgba(gr, .13 * v)]); g.fillText(t, 4, y); }
+      g.font = `400 ${fs}px ${w.body}`; g.textAlign = 'left'; for (let y = fs; y < H; y += fs * 1.35){ let t = ''; while (t.length * fs * .6 < W) t += (r() < .5 ? '0x' : '') + Math.floor(r() * 65536).toString(16).padStart(4, '0').toUpperCase() + (r() < .3 ? '    ' : ' '); g.fillStyle = Brush.grad(g, 0, 0, W, 0, [0, rgba(gr, .105)], [.18, rgba(gr, .028)], [.5, rgba(gr, .014)], [.82, rgba(gr, .028)], [1, rgba(gr, .09)]); g.fillText(t, 4, y); }
     }), 0, 0, W, H); c.textBaseline = 'middle'; c.textAlign = 'left';
     // 10 PRINT "THE WINNER", 20 GOTO 10
     const h = w.hero, e = h ? h.home : 0; if (e > .01){
       const fs = 21 * u, lh = fs * 1.4, off = w.calm ? 0 : (w.t - w.crossed) * lh * 1.6, s = (h.name + '  ').repeat(Math.ceil(W / (h.name.length + 2) / fs * 1.9) + 1), n = Math.ceil(H / lh) + 1; c.font = `600 ${fs}px ${w.body}`; c.fillStyle = rgba(gr, (w.dark ? .2 : .26) * e); for (let i = 0; i < n; i++){ const j = i + Math.floor(off / lh), y = i * lh - off % lh + lh / 2; if (w.calm || (n - i) * lh < off + H * .1) c.fillText(s, -((j * 7) % (h.name.length + 2)) * fs * .6, y); }
-      const g = Race.pic('full', H, H * .32, g => { const F = PIXELS.BIG, T = '100%', z = H * .034; g.translate(H / 2 - (T.length * 6 - 1) * z / 2, H * .04); g.shadowColor = rgba(am); g.shadowBlur = 16 * g.k; g.fillStyle = rgba(w.ink(am)); [...T].forEach((ch, i) => { for (let y = 0; y < 7; y++){ const v = F[ch] ? parseInt(F[ch].substr(y * 2, 2), 16) : [17, 18, 2, 4, 8, 9, 17][y]; for (let x = 0; x < 5; x++) if (v >> (4 - x) & 1) g.fillRect((i * 6 + x) * z, y * z, z * .86, z * .86); } }); }), k = Math.min(1, W * .9 / (H * .8)); c.globalAlpha = e; c.drawImage(g, W / 2 - H * k / 2, H * .13, H * k, H * .32 * k); c.globalAlpha = 1;
-    } else { const t = w.small ? '$ fetch trophy.zip' : 'guest@finals:~$ fetch trophy.zip --from everywhere', n = w.calm ? 99 : Math.floor(w.t * 34); c.font = `600 ${(w.small ? 13 : 17) * u}px ${w.body}`; c.fillStyle = rgba(w.ink(gr), .75); c.fillText(t.slice(0, n) + (w.t * 1.6 % 1 < .55 || w.calm ? '█' : ''), q.m, H * .243); }
+      const g = Race.pic('full', H, H * .32, g => { const F = PIXELS.BIG, T = '100%', z = H * .034; g.translate(H / 2 - (T.length * 6 - 1) * z / 2, H * .04); g.shadowColor = rgba(am); g.shadowBlur = 16 * g.k; g.fillStyle = rgba(w.ink(am)); [...T].forEach((ch, i) => { for (let y = 0; y < 7; y++){ const v = F[ch] ? parseInt(F[ch].substr(y * 2, 2), 16) : [17, 18, 2, 4, 8, 9, 17][y]; for (let x = 0; x < 5; x++) if (v >> (4 - x) & 1) g.fillRect((i * 6 + x) * z, y * z, z * .86, z * .86); } }); }), k = Math.min(1, W * .9 / (H * .8)); c.globalAlpha = e; c.drawImage(g, W / 2 - H * k / 2, H * (w.small ? .13 : .085), H * k, H * .32 * k); c.globalAlpha = 1;
+    }
   },
   // the bar: dots where nothing has arrived yet
   track(c, r, w, col, n, a = 1){

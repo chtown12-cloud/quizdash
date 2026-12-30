@@ -1048,13 +1048,14 @@ Host = {
     });
   },
 
-  // The world sweeps across the screen, and what's next is behind it. A
-  // second press while it's crossing does nothing; false if the host left.
+  // The world sweeps across the screen, and what's next is behind it (end:
+  // the finale; more: what has to be ready before it opens). A second press
+  // in the meantime does nothing; false if the host left.
   moving: false,
-  async cross(){
+  async cross(end, ...more){
     if (this.moving) return false;
     this.moving = true;
-    try { await Living.cover(); } finally { this.moving = false; }
+    try { await Promise.all([Living.cover(end), ...more]); } finally { this.moving = false; }
     return !!this.room;
   },
 
@@ -1768,6 +1769,12 @@ Host = {
     if (this.qIndex < this.quiz.questions.length - 1) Band.soon('read');
   },
 
+  // The track fades out over the podium, and is put away once it is out of
+  // sight: by the look of it, not by the clock, which a busy computer outruns
+  fadeRace(){
+    const w = Race.w, box = $('hp-race'); if (!w || w.strip) return; const t0 = performance.now();
+    const look = () => { if (Race.w !== w || box.closest('.racing')) return; if (getComputedStyle(box).visibility === 'hidden' || performance.now() - t0 > 4000) Race.close(); else setTimeout(look, 120); }; setTimeout(look, 600);
+  },
   async showPodium(){
     const st = this.standings();
     // 🏁 Mario-Kart finale: the top five race, the field thins from the
@@ -1801,22 +1808,20 @@ Host = {
     const bask = 1000;                                          // over the line, before the podium
     const raceMs = doRace ? (lead + charge + crawl + hold + sprint) * beat + bask : 0;
     const tune = { beat: beat / 1000, lead, charge, waits, hold, sprint };
-    if (!this.moving) Band.soon(...doRace ? ['race', tune] : ['hush']);
-    if (!await this.cross()) return;
-    await Promise.all([this.pushRanks(st), Band.ready('race', 1500)]);
+    if (this.moving) return;
+    Band.soon(...doRace ? ['race', tune] : ['hush']);
+    // While the curtain closes the ranks travel and the band gets ready, and it
+    // opens when the finale is in place. (A line that is down doesn't hold it
+    // up: what is sent arrives in order, sooner or later)
+    const ranks = this.pushRanks(st).catch(e => console.warn('ranks not sent:', e));
+    if (!await this.cross(true, Promise.race([ranks, sleep(1500)]), Band.ready('race', 1500))) return;
     // The phones hear of it when the race is about to run, not while a slow
     // computer is still painting the track: they would give the winner away
     const tell = () => Sync.update(this.path('state'), { phase: 'podium', standings: st.slice(0, 10), total: st.length, raceMs });
     show('s-hpodium');
     Living.tell('podium');
     $('hp-drum').style.display = '';
-    // (a theme with a contest of its own has its own words for it)
-    const say = doRace && Race.say();
-    $('hp-title').textContent = doRace ? pick(say ? say.title[mode] : {
-      solo: ['Final lap', 'Last lap. Anyone can still take it.', 'Too close to call', 'Final lap, no clear favourite'],
-      pairs: ['Final lap. They drop out in pairs.', 'Last lap: two go at a time'],
-      photo: ['Photo finish', 'Everyone reaches the line together']
-    }[mode]) : 'And the winners are…';
+    $('hp-title').textContent = 'And the winners are…';
     ['pcol-1','pcol-2','pcol-3'].forEach(id => $(id).classList.remove('shown'));
     // The end-of-game controls are revealed with the winner at the bottom of
     // this function and never hidden again, so a second game (Play again)
@@ -1829,7 +1834,7 @@ Host = {
     const podiumEl = document.querySelector('#s-hpodium .podium'), scr = $('s-hpodium');
     const alive = () => this.room && scr.classList.contains('active');
     if (doRace){
-      podiumEl.style.display = 'none'; scr.classList.remove('sprint'); scr.classList.add('racing');
+      podiumEl.style.display = 'none'; scr.classList.add('racing');
       const lo = rnd(.2, .28), span = rnd(.4, .5);  // how wide the pack roams
       // Lanes are drawn at random: with the leader always nearest (or always
       // furthest) the room would know by the second game
@@ -1848,11 +1853,7 @@ Host = {
         return Array.from({ length: 14 }, draw).map(d => [d, Race.hidden(d)]).sort((a, b) => a[1] - b[1])[0][0];
       };
       const jockey = () => spread(lo, lo + span).forEach(([rank, x]) => Race.to(rank, breakBeats > 0 && rank === star ? rnd(.68, .78) : x, rnd(1.7, 2.8)));
-      $('hp-drum').textContent = pick(say ? say.sub[mode](n) : {
-        solo: [`${n} left, one winner`, `${n} still in it`, `No clear leader with ${n} left`],
-        pairs: [`${n} left. Two drop out each round.`, n > 3 ? `${n} in, and the field halves` : `${n} in, one comes through`],
-        photo: [n > 2 ? `All ${n} level at the line` : 'Neck and neck at the line', `Nothing between them`]
-      }[mode]); Race.words();
+      $('hp-drum').textContent = '';
       await sleep(30); await tell(); if (!alive()) return;
       // Told by the clock, not by one wait after another: those would drift from the music
       const off = performance.now(); let run = 0; const strides = async k => { run += k; await sleep(Math.max(0, off + run * beat - performance.now())); };
@@ -1877,19 +1878,20 @@ Host = {
         }
         groups[g].forEach(r => { gone.add(r); Race.out(r); });
         if (!band) SFX.play('wrong');
+        // (seen, not read: these words are only for somebody who can't see it)
         const who = groups[g].map(r => `${contenders[r].emoji} ${contenders[r].name}`).join('  &  ');
         const where = groups[g].length > 1
           ? groups[g].map(r => ordinal(r + 1)).join(' & ')
           : `${ordinal(groups[g][0] + 1)} place`;
-        $('hp-drum').textContent = `${where}: ${who}`; Race.words();
+        $('hp-drum').textContent = `${where}: ${who}`;
         if (g < groups.length - 1 && !band) SFX.play('drumroll');
       }
-      // The last one left takes the flag; the words make way for it
+      // The last one left takes the flag
       await strides(hold); if (!alive()) return;
-      scr.classList.add('sprint'); Race.sprint(0, sprint * beat, photo);
+      Race.sprint(0, sprint * beat, photo);
       if (!band) SFX.play('start');
       await strides(sprint); await sleep(bask); if (!alive()) return;
-      scr.classList.remove('racing', 'sprint'); setTimeout(() => { if (!scr.classList.contains('racing') && Race.w && !Race.w.strip) Race.close(); }, 700);
+      scr.classList.remove('racing'); this.fadeRace();
       podiumEl.style.display = '';
     } else {
       await tell(); if (!Band.on('hush')) SFX.play('drumroll');
@@ -2832,12 +2834,13 @@ Race = {
   w: null,
   // is there a track to run on? (its own, or the first theme's; neither, if no look has come through)
   can(){ return !!(RACE[currentTheme] || RACE.classic); },
-  say(){ return (RACE[currentTheme] || {}).say; },
   pace: w => w.mod.pace || 7,      // lengths a second
   open(box, list, o = {}){
     this.close();
     const theme = RACE[currentTheme] ? currentTheme : 'classic', mod = RACE[theme], cv = box.querySelector('canvas') || box.appendChild(Object.assign(document.createElement('canvas'), { className: 'race' })), scr = box.closest('.screen');
-    const w = this.w = { box, cv, mod, theme, strip: !!o.strip, lanes: o.lanes, named: !!o.strip && innerWidth >= 640, made: new Map(), riders: [], bits: [], cam: 0, v: 0, t: 0, gateX: null, path: null, crossed: 0, zoom: 1, zx: .5, zy: .7, shake: 0, hero: null, show: !o.strip && !!mod.show, live: false, stride: o.beat || 750, beat: 0, kick: 0, flow: 1, still: 1, f: 0, T: 0, end: 0, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, seen: 0, cost: 0 };
+    const w = this.w = { box, cv, mod, theme, strip: !!o.strip, lanes: o.lanes, named: !!o.strip && innerWidth >= 640, made: new Map(), riders: [], bits: [], cam: 0, v: 0, t: 0, gateX: null, path: null, crossed: 0, zoom: 1, zx: .5, zy: .7, shake: 0, hero: null, show: !o.strip && !!mod.show, live: false, stride: o.beat || 750, beat: 0, kick: 0, flow: 1, still: 1, f: 0, T: 0, end: 0, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, cost: 0, late: [], sum: 0, was: 0, stay: null,
+      // (a machine that found it heavy before starts with the softer picture)
+      fine: !o.strip && !mod.pixel && (this.soft || Living.w && Living.w.lite) ? 1 : 0 };
     const st = getComputedStyle(document.documentElement), hex = (v, d) => { const x = st.getPropertyValue(v).trim(); return hexToRgb(/^#[0-9a-f]{6}$/i.test(x) ? x : d); }, own = THEME_COLORS[theme];
     w.cols = ['--c1', '--c2', '--c3', '--c4'].map((v, i) => hex(v, own[i])); w.dark = luminance(rgbToHex(...w.cols[0])) < .3;
     w.font = st.getPropertyValue('--font-display').trim(); w.body = st.getPropertyValue('--font-body').trim();
@@ -2856,26 +2859,37 @@ Race = {
       this.size(); if (w.strip) this.line(); this.draw();
     };
     if (w.strip){ w.eye = new ResizeObserver(w.onresize); w.eye.observe(box); } else addEventListener('resize', w.onresize);
+    // (a world that stands still has to be told that nothing may be in front of this)
+    if (!w.strip && !w.live && Living.w && Living.w.calm) Living.paint();
     if (o.still) return w;
-    w.last = performance.now();
+    // (there from the first moment: an empty track would be a flash)
+    if (!w.strip) this.draw(); w.last = performance.now();
     const tick = now => {
-      if (this.w !== w) return; if (!cv.isConnected || !scr.classList.contains('active')){ scr.classList.remove('racing', 'sprint'); return this.close(); }
+      if (this.w !== w) return; if (!cv.isConnected || !scr.classList.contains('active')){ scr.classList.remove('racing'); return this.close(); }
       w.raf = requestAnimationFrame(tick); const gap = now - w.last; if (gap < (w.easy ? 30 : 11)) return; w.last = now;
       const t0 = performance.now(); this.run(gap / 1000); this.draw();
-      // a machine that finds it heavy gets a softer picture, not a slower race
-      w.cost += (performance.now() - t0 - w.cost) * .1; w.pace = (w.pace || 16) * .9 + Math.min(120, gap) * .1;
-      if (++w.seen > 40 && w.out > .8 && !w.px && !w.strip && (w.cost > 13 || w.pace > 34 && !w.live)){ w.fine = Math.max(.75, w.out * .75); w.seen = 0; this.size(); }
+      w.cost += (performance.now() - t0 - w.cost) * .1; this.heed(gap);
       // at rest: a strip whose people dance goes on, more slowly, where that costs next to nothing
       if (w.strip && w.t > 2 && !w.bits.length && w.riders.every(r => !(r.wait > 0) && Math.abs(r.vx) < .0004 && Math.abs(r.tx - r.x) < .001)){ if (w.mod.lively && !w.calm && w.cost < 7 && !(Living.w && Living.w.lite)) w.easy = true; else { cancelAnimationFrame(w.raf); w.raf = 0; } }
     };
     w.raf = requestAnimationFrame(tick);
     return w;
   },
+  /* A machine that finds it heavy gets a softer picture, not a slower race:
+     fewer points on the screen, while everything painted so far is kept. The
+     new picture is there before the old one can be missed. Half of the
+     pictures of a second have to come late for it (one hiccup says
+     nothing), and where it doesn't help it is not done again. */
+  heed(gap){
+    const w = this.w; if (w.px || w.strip || w.out <= .8) return; w.sum += gap; if (w.late.push(gap) < 9 || w.sum < 900) return; const mid = w.late.sort((a, b) => a - b)[w.late.length >> 1]; w.late = []; w.sum = 0;
+    if ((w.cost > 13 || mid > 34 && (!w.live || Living.w && Living.w.lite)) && !(w.was && mid > w.was * .87)){ w.was = mid; this.soften(Math.max(.75, w.out * Math.max(.5, Math.min(.75, Math.sqrt(30 / mid))))); }
+  },
+  soften(k){ const w = this.w; this.soft = w.fine = w.out = w.res = k; w.cv.width = Math.round(w.W * k); w.cv.height = Math.round(w.H * k); this.draw(); },
   // the standings: they set off from the left for p.to (0…1), one after the other
   standings(box, list){
     const w = this.open(box, list.map(p => ({ ...p, x: -.06, col: p.rank, crown: !p.rank && p.score > 0, big: p.rank ? 0 : 1.18 })), { strip: true, lanes: list.length > 9 && innerWidth >= 640 ? 4 : 3 }); this.line();
     for (const r of w.riders){ r.soft = 2.1; if (w.calm) r.x = r.tx, r.wait = 0; }
-    return w;
+    this.draw(); return w;
   },
   // …which is measured in racers' lengths from both ends
   ends(){ const w = this.w, U = w.U / w.W; return [w.named ? Math.min(.22, (w.riders[w.riders.length - 1].len + 10) / w.W) : Math.min(.14, U * 1.1), 1 - Math.max(U * 2.7, U * 1.35 + (180 * Math.min(w.k, w.H * .00142) + 6) / w.W)]; },
@@ -2903,7 +2917,9 @@ Race = {
   run(s){ for (let left = Math.min(.4, s); left > .0005; left -= .034) this.step(Math.min(.034, left)); },
   size(){
     const w = this.w, m = w.mod, W = w.W = Math.max(100, w.strip ? w.box.clientWidth : innerWidth), H = w.H = Math.max(60, w.strip ? w.box.clientHeight : innerHeight);
-    w.px = m.pixel ? w.strip || W < 640 ? 2 : Math.max(2, Math.round(innerHeight / (w.show ? 320 : 250))) : 0; w.out = w.fine || Math.min(1.5, devicePixelRatio || 1); w.dpr = w.px ? 1 / w.px : w.out;
+    w.px = m.pixel ? w.strip || W < 640 ? 2 : Math.max(2, Math.round(innerHeight / (w.show ? 320 : 250))) : 0; w.out = Math.min(w.fine || 1.5, devicePixelRatio || 1);
+    // things are painted w.dpr points to the pixel, and shown at w.res
+    w.res = w.dpr = w.px ? 1 / w.px : w.out;
     // on a hillside (tilt: how steep, in the race and on the leaderboard) everything is shifted down the further right it is
     w.tan = m.tilt ? m.tilt[w.strip ? 1 : 0] : 0; w.pivot = W * .6; w.dip = Math.ceil(w.tan * w.pivot); w.V = 0;
     w.cv.width = Math.round(W * w.out); w.cv.height = Math.round(H * w.out); w.oc = w.cv.getContext('2d'); if (w.px) [w.low, w.c] = layer(null, W, H, w.dpr); else w.c = w.oc;
@@ -2915,19 +2931,14 @@ Race = {
     w.fs = w.strip ? Math.max(12.5, Math.min(24, H * .054)) : Math.max(12, Math.min(27, H * .0235, W * .042)); if (w.strip) this.deal();
     w.rows = m.ramps && !w.strip && !w.calm ? w.riders.map(r => ({ lane: r.lane, y: n > 1 ? a + gap * r.lane : w.y0 + h * .6 })).sort((p, q) => p.y - q.y) : [];
     for (const r of w.riders){ r.y = n > 1 ? a + gap * r.lane : w.y0 + h * .6; if (!w.strip) r.name1 = null; r.s = this.at(r.y) * w.k; r.sx = r.x * W; }
-    w.made.clear(); w.still0 = null;
+    w.made.clear(); w.still0 = w.flat = null;
     const id = [w.theme, W, H, w.dpr, w.U, w.cols, w.team].join(); if (w.strip && this.kept && this.kept.id === id){ w.still0 = this.kept.cv; w.own = this.kept.own; w.strips = []; return; }
     const set = (cv, k) => { const g = cv[1]; g.k = k; g.lineCap = g.lineJoin = 'round'; return cv; }, D = w.D = H - w.y0 + w.dip, L = w.L = Math.round(w.strip ? Math.max(700, W * 1.4) : 22 * w.U);
     [w.gr] = set(layer(null, L, D, w.dpr), w.dpr); m.ground(w.gr.getContext('2d'), L, D, w);
     [w.over] = set(layer(null, W, D, w.dpr), w.dpr); const og = w.over.getContext('2d'); og.translate(0, -w.y0); if (m.light) m.light(og, w);
     if (w.strip){ w.strips = []; const [cv, g] = set(layer(null, W, H, w.dpr), w.dpr); g.imageSmoothingEnabled = !w.px; this.slope(g); this.turf(g); g.drawImage(w.over, 0, w.y0, W, D); if (m.slice) m.slice(g, w); w.still0 = cv; this.kept = { id, cv, own: w.own }; return; }
     [w.sky] = set(layer(null, W, H, w.dpr), w.dpr); m.sky(w.sky.getContext('2d'), w);
-    w.strips = (m.hills ? m.hills(w) : []).map(s => { const len = Math.round(s.len * w.k), sh = Math.round(s.h * w.k), [cv, g] = layer(null, len, sh, w.dpr); g.k = w.dpr * w.k; g.scale(w.k, w.k); g.lineCap = g.lineJoin = 'round'; for (const o of [0, -s.len, s.len]){ g.save(); g.translate(o, 0); s.draw(g, s.len, s.h, w); g.restore(); } return { ...s, cv, len, sh }; }); this.words();
-  },
-  // the words above: a line each, small enough to stay clear of what hangs in the sky at the sides
-  words(){
-    const w = this.w; if (!w || w.strip) return; const room = w.small ? w.W - 28 : w.W * (w.mod.room || .63), r = document.createRange();
-    for (const el of [$('hp-title'), $('hp-drum')]){ el.style.setProperty('--fit', 1); el.classList.remove('two'); r.selectNodeContents(el); const k = room / Math.max(1, r.getBoundingClientRect().width); el.classList.toggle('two', k < .56); el.style.setProperty('--fit', Math.max(.56, Math.min(1, k)).toFixed(3)); }
+    w.strips = (m.hills ? m.hills(w) : []).map(s => { const len = Math.round(s.len * w.k), sh = Math.round(s.h * w.k), [cv, g] = layer(null, len, sh, w.dpr); g.k = w.dpr * w.k; g.scale(w.k, w.k); g.lineCap = g.lineJoin = 'round'; for (const o of [0, -s.len, s.len]){ g.save(); g.translate(o, 0); s.draw(g, s.len, s.h, w); g.restore(); } return { ...s, cv, len, sh }; });
   },
   /* ── where things are ── */
   slope(c){ const w = this.w; if (w.tan) c.transform(1, w.tan, 0, 1, 0, -w.pivot * w.tan); },
@@ -2985,11 +2996,11 @@ Race = {
     return n;
   },
   // no name at this spot?
-  free(x, y){ return !this.w.riders.some(r => r.tag && x > r.tag.x - 6 && x < r.tag.x + r.tag.w + 10 && y > r.tag.y - 8 && y < r.tag.y + r.tag.h + 8); },
+  free(x, y){ return !this.w.riders.some(r => r.tag && !(r.out && r.u > 1.7) && x > r.tag.x - 6 && x < r.tag.x + r.tag.w + 10 && y > r.tag.y - 8 && y < r.tag.y + r.tag.h + 8); },
   // the finish comes up the track: at x (of the window) in ms, still going v times the usual speed
   finish(ms, x, v = 1){
     const w = this.w; if (w && w.show){ w.still = Math.min(1, v); if (w.mod.near) w.mod.near(w, ms, v); } if (!w || w.calm || w.show) return; const V = w.U * this.pace(w) * this.at(w.mid), T = Math.max(.05, ms / 1000), v1 = V * v, v0 = Math.max(V * .04, w.v * this.at(w.mid));
-    if (w.gateX === null) w.gateX = this.wx(x * w.W + (v0 + v1) / 2 * T, w.mid);
+    if (w.gateX === null){ w.stay = new Map(w.rows.map(r => [r.lane, this.wx(w.W + w.mod.ramps.W * this.at(r.y) * w.k, r.y)])); w.gateX = this.wx(x * w.W + (v0 + v1) / 2 * T, w.mid); }
     w.path = { t: w.t, T, x0: this.sx(w.gateX, w.mid), v0, x1: x * w.W, v1 };
   },
   out(rank){
@@ -3033,8 +3044,9 @@ Race = {
     w.bits = w.bits.filter(b => { b.life += dt; b.x += b.vx * w.k * dt - drift * this.at(b.z) * (b.free ? 0 : 1); b.vy += b.g * dt; b.up -= b.vy * w.k * dt; if (b.up < 0 && !b.deep){ b.up = 0; b.vy *= -.3; b.vx *= .6; } b.a += b.va * dt; return b.life < b.max && b.x > -300; });
   },
   /* Ramps (ramps: { gap, W, H }): every lane has its own, a chance gap apart,
-     none near the finish. Up it goes, and off the end into the air. */
-  ramp(i, lane){ const w = this.w, G = w.mod.ramps.gap * w.U; if (this.luck(i * 13 + lane * 5, 61) > .62) return null; const X = (i + .15 + .7 * this.luck(i * 7 + lane, 60)) * G; return w.gateX !== null && Math.abs(X - w.gateX) < w.U * 8 ? null : X; },
+     none near the finish (but those in sight when that is settled stay). Up
+     it goes, and off the end into the air. */
+  ramp(i, lane){ const w = this.w, G = w.mod.ramps.gap * w.U; if (this.luck(i * 13 + lane * 5, 61) > .62) return null; const X = (i + .15 + .7 * this.luck(i * 7 + lane, 60)) * G; return w.gateX !== null && Math.abs(X - w.gateX) < w.U * 8 && !(w.stay && X < w.stay.get(lane)) ? null : X; },
   climb(r){
     const w = this.w, R = w.mod.ramps, G = R.gap * w.U, X = this.wx(r.sx, r.y), i = Math.floor(X / G), was = r.X0; r.X0 = X; r.ramp = 0; if (r.hop > 0) return;
     for (const j of [i, i + 1]){ const P = this.ramp(j, r.lane), u = P === null ? -1 : 1 - (P - X) / (R.W * w.k); if (u > 0 && u <= 1) r.ramp = R.H * u; }
@@ -3045,12 +3057,12 @@ Race = {
   /* ── the picture ── */
   draw(){
     if (this.w.show) return this.stage(); const w = this.w, { c, W, H, mod: m } = w;
-    c.setTransform(w.dpr, 0, 0, w.dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = !w.px; c.lineCap = c.lineJoin = 'round'; c.k = w.dpr; c.clearRect(0, 0, W, H); this.eyes(c);
+    c.setTransform(w.res, 0, 0, w.res, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = !w.px; c.lineCap = c.lineJoin = 'round'; c.k = w.res; c.clearRect(0, 0, W, H); this.eyes(c);
     if (w.strip){ c.drawImage(w.still0, 0, 0, W, H); if (m.lit) m.lit(c, w); }
     else {
       c.drawImage(w.sky, 0, 0, W, H); if (m.back) m.back(c, w);
       const band = near => { for (const s of w.strips) if (!!s.over === near){ const y = s.y ? s.y(w) : w.y0, o = ((w.cam * s.v) % s.len + s.len) % s.len; c.save(); if (!s.flat) this.slope(c); for (let x = -o; x < W; x += s.len) c.drawImage(s.cv, w.px ? Math.round(x / w.px) * w.px : x, y - s.sh, s.len, s.sh); c.restore(); } }; band(false);
-      c.save(); this.slope(c); this.turf(c); c.globalAlpha = 1; c.drawImage(w.over, 0, w.y0, W, w.D); c.restore(); band(true); c.save(); this.slope(c); if (m.pass) m.pass(c, w);
+      c.save(); this.slope(c); this.floor(c); c.restore(); band(true); c.save(); this.slope(c); if (m.pass) m.pass(c, w);
       this.beside(c, m.far); c.restore();
     }
     c.save(); this.slope(c);
@@ -3069,10 +3081,18 @@ Race = {
     if (w.px){ const o = w.oc; o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.imageSmoothingEnabled = false; o.clearRect(0, 0, w.cv.width, w.cv.height); o.drawImage(w.low, 0, 0, w.low.width * w.px * w.out, w.low.height * w.px * w.out); o.setTransform(w.out, 0, 0, w.out, 0, 0); this.eyes(o); for (const r of w.riders) if (!r.out && r.sx > -300 && r.sx < W + 300){ o.save(); o.translate(r.sx, r.y); o.scale(r.s, r.s); if (w.strip && m.over) m.over(o, r, w); if (!w.strip || w.named) this.flag(o, r); o.restore(); } }
   },
   // where we look: closer to the winner, shaken by a crash
-  eyes(c){ const w = this.w, { W, H } = w, j = w.calm ? 0 : w.shake ** 2 * w.U * .045; c.translate(w.zx * W + Math.sin(w.t * 61) * j, w.zy * H + Math.cos(w.t * 53) * j); c.scale(w.zoom, w.zoom); c.translate(-w.zx * W, -w.zy * H); },
+  // (a step closer while it shakes, or the edge of the picture would show)
+  eyes(c){ const w = this.w, { W, H } = w, j = w.calm ? 0 : w.shake ** 2 * w.U * .045, z = w.zoom + j * 3.6 / H, at = (L, u, d) => Math.max(L * (1 - z), Math.min(0, u * L * (1 - z) + d)); c.translate(at(W, w.zx, Math.sin(w.t * 61) * j), at(H, w.zy, Math.cos(w.t * 53) * j)); c.scale(z, z); },
+  // the ground with its light and shade. On a hillside it is put together flat
+  // and tilted in one go: hundreds of strips tilted one by one are what a
+  // computer finds heaviest of all
+  floor(c){
+    const w = this.w, { W, D, y0 } = w, all = c => { this.turf(c); c.globalAlpha = 1; c.drawImage(w.over, 0, y0, W, D); }; if (!w.tan) return all(c);
+    if (!w.flat || w.flat[2] !== w.res) w.flat = [...layer(null, W, D, w.res), w.res]; const [cv, g] = w.flat; g.setTransform(w.res, 0, 0, w.res, 0, -y0 * w.res); g.clearRect(0, y0, W, D); all(g); c.drawImage(cv, 0, y0, W, D);
+  },
   // the ground, a few pixels at a time: the nearer, the faster it goes by
   turf(c){
-    const w = this.w, { gr, W, H, L, y0 } = w, st = w.px || Math.max(2, 3 / w.dpr), k = w.dpr;
+    const w = this.w, { gr, W, H, L, y0 } = w, st = w.px || Math.max(2, 3 / w.res), k = w.dpr;
     for (let y = y0; y < H + w.dip; y += st){
       const s = this.at(y), span = W / s, h = Math.min(st, H + w.dip - y); let a = ((w.cam - span / 2) % L + L) % L, x = 0;
       while (x < span - .01){ const d = Math.min(L - a, span - x); if (d > .01) c.drawImage(gr, a * k, (y - y0) * k, d * k, h * k, x * s, y, d * s + .7, h + (w.px ? 0 : .6)); x += d; a = 0; }
@@ -3110,7 +3130,7 @@ Race = {
     const w = this.w, m = w.mod, F = m.name || {}, [, q] = layer(null, 1, 1, 1); let fs = F.snap ? Math.max(F.snap * 2, Math.round(w.fs / F.snap) * F.snap) : w.fs * (F.k || 1); const face = () => `${F.weight || 700} ${fs}px ${F.font || (F.body ? w.body : w.font)}`; let font = face(); q.font = font; let t = String(r.name); if (F.upper) t = t.toUpperCase();
     const n = w.riders.length, max = w.strip ? fs * 8 : r.whole ? w.W * .72 - fs * (F.pad || 1.5) : w.show ? (w.small && n > 2 ? (w.W - 12) / Math.ceil(n / 2) - 4 : w.gap * .97) - fs * (F.pad || 1.5) : Math.min(w.W * .26, fs * 12);
     // (side by side there's less room: smaller letters rather than half a name)
-    if (w.show && !F.snap) for (let k = 0; k < 6 && q.measureText(t).width > max; k++){ fs *= .96; font = face(); q.font = font; }
+    if (w.show && !F.snap) for (let k = 0; k < 10 && q.measureText(t).width > max; k++){ fs *= .96; font = face(); q.font = font; }
     if (w.show && F.snap) while (fs > F.snap * 1.5 && q.measureText(t).width > max){ fs -= F.snap / 2; font = face(); q.font = font; }
     let cut = false; if (q.measureText(t).width > max){ cut = true; while (t.length > 2 && q.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…'; }
     const W = Math.ceil(q.measureText(t).width + fs * (F.pad || 1.5)), H = Math.ceil(fs * (F.h || 1.62)), [cv, g] = layer(null, W + 16, H + 16, w.out * (F.snap ? 1 : 1.15)); g.k = w.out; g.translate(8, 8); g.lineJoin = g.lineCap = 'round';
@@ -3160,10 +3180,10 @@ Object.assign(Race, {
   // everybody's place, and how high it goes
   places(){
     const w = this.w, m = w.mod, { W, H } = w, n = w.riders.length;
-    w.small = W < 640; w.gap = w.small ? Math.min(W / n, H * .3) : Math.min(W * [1, .4, .3, .235, .2, .172][Math.min(5, n)], H * .46); w.s = Math.min(H * .083, w.gap * (w.small ? .42 : .36));
-    w.fs = Math.max(12, Math.min(27, H * .0235, W * .042)); w.top = H * .3; w.base = H * (w.small ? .83 : .9); w.rise = w.base - w.top - w.s * 2.5; w.nameY = w.small ? H * .85 + w.fs * 2.2 : H * .95; w.y0 = w.top; w.U = w.s * 2; w.k = H / 760; w.made.clear(); w.veil = null;
+    w.small = W < 640; w.gap = w.small ? Math.min(W / n, H * .3) : Math.min(W * [1, .4, .3, .235, .2, .172][Math.min(5, n)], H * .46); w.s = Math.min(H * .098, w.gap * (w.small ? .42 : .36));
+    w.fs = Math.max(12, Math.min(33, H * .027, W * .042)); w.top = H * (w.small ? .2 : .15); w.base = H * (w.small ? .83 : .9); w.rise = w.base - w.top - w.s * 2.5; w.nameY = w.small ? H * .85 + w.fs * 2.2 : H * .95; w.y0 = w.top; w.U = w.s * 2; w.k = H / 760; w.made.clear(); w.veil = null;
     for (const r of w.riders){ r.name1 = null; r.hx = W / 2 + (r.lane - (n - 1) / 2) * w.gap; r.sx = r.hx; }
-    if (m.set) m.set(w); for (const r of w.riders) this.stand(r); this.words();
+    if (m.set) m.set(w); for (const r of w.riders) this.stand(r);
   },
   stand(r){ const w = this.w; r.lv = Math.max(0, Math.min(1.7, (r.x - .2) / .6)); r.y = w.mod.foot ? w.mod.foot(r, w) : w.base - r.lv * w.rise; },
   play(dt){
@@ -3198,21 +3218,20 @@ Object.assign(Race, {
   pic(key, W, H, draw){ const w = this.w; let p = w.made.get(key); if (!p){ const [cv, g] = layer(null, W, H, w.dpr); g.k = w.dpr; g.lineCap = g.lineJoin = 'round'; draw(g); w.made.set(key, p = cv); } return p; },
   // the winner's crown comes down from above
   crowned(c, a, w = this.w){ if (!w.crossed || !(a.fs > 0)) return; const u = w.calm ? 1 : clamp01((w.t - w.crossed) * 2.4), e = a.fs * .62, y = a.fy - a.fs * .5 - e * (a.cap || .74) - (1 - u) ** 2 * w.H * .3; c.globalAlpha = clamp01(u * 4); c.drawImage(Living.emo('👑'), a.fx - e / 2, y, e, e); c.globalAlpha = 1; },
-  // The lights go down, but not where somebody is: spots are [x, y, rx, ry, how much].
-  // Up where the words are it gets darkest, whatever hangs there
-  dusk(c, col, a, spots, top = .9){
-    const w = this.w, k = 8, W = Math.ceil(w.W / k), H = Math.ceil(w.H / k), [cv, g] = w.veil || (w.veil = layer(null, W, H, 1)), m = g.createLinearGradient(0, 0, 0, H), end = lerp(top, a, w.end);
-    g.globalCompositeOperation = 'copy'; m.addColorStop(0, rgba(col, end)); m.addColorStop(.25, rgba(col, end)); m.addColorStop(.42, rgba(col, a)); m.addColorStop(1, rgba(col, a)); g.fillStyle = m; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
+  // The lights go down, but not where somebody is: spots are [x, y, rx, ry, how much]
+  dusk(c, col, a, spots = []){
+    const w = this.w, k = 8, W = Math.ceil(w.W / k), H = Math.ceil(w.H / k); if (!spots.length){ c.fillStyle = rgba(col, a); return c.fillRect(0, 0, w.W, w.H); }
+    const [cv, g] = w.veil || (w.veil = layer(null, W, H, 1)); g.globalCompositeOperation = 'copy'; g.fillStyle = rgba(col, a); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
     for (const [x, y, rx, ry, v] of spots) if (v > .01){ g.save(); g.translate(x / k, y / k); g.scale(rx / k, ry / k); stamp(g, BLACK, 0, 0, 1, Math.min(1, v)); g.restore(); } g.globalAlpha = 1; c.drawImage(cv, 0, 0, W * k, H * k);
   },
   // Where the camera is: the same as for the world behind, d as there
-  lay(c, d = 1){ const w = this.w, L = Living.w, o = w.dpr; if (!w.live || !L){ c.setTransform(o, 0, 0, o, 0, 0); return; } const k = L.cam, A = L.lean * d; if (L.px){ c.setTransform(o, 0, 0, o, Math.round((k.x * A + k.sx) / L.px) * L.px * o, Math.round((k.y * A * .5 + k.sy) / L.px) * L.px * o); return; } const s = 1.012 + .028 * d + k.zoom * (.35 + .65 * d); c.setTransform(o * s, 0, 0, o * s, o * (w.W / 2 * (1 - s) + k.x * A + k.sx), o * (w.H * .46 * (1 - s) + k.y * A * .5 + k.sy)); },
+  lay(c, d = 1){ const w = this.w, L = Living.w, o = w.res; if (!w.live || !L){ c.setTransform(o, 0, 0, o, 0, 0); return; } const k = L.cam, A = L.lean * d; if (L.px){ c.setTransform(o, 0, 0, o, Math.round((k.x * A + k.sx) / L.px) * L.px * o, Math.round((k.y * A * .5 + k.sy) / L.px) * L.px * o); return; } const s = 1.012 + .028 * d + k.zoom * (.35 + .65 * d); c.setTransform(o * s, 0, 0, o * s, o * (w.W / 2 * (1 - s) + k.x * A + k.sx), o * (w.H * .46 * (1 - s) + k.y * A * .5 + k.sy)); },
   stage(){
-    const w = this.w, { c, W, H, mod: m } = w; c.setTransform(w.dpr, 0, 0, w.dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = !w.px; c.lineCap = c.lineJoin = 'round'; c.k = w.dpr; c.clearRect(0, 0, W, H);
+    const w = this.w, { c, W, H, mod: m } = w; c.setTransform(w.res, 0, 0, w.res, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = !w.px; c.lineCap = c.lineJoin = 'round'; c.k = w.res; c.clearRect(0, 0, W, H);
     const clean = () => { c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }, puff = b => { c.save(); m.bit ? m.bit(c, b, w) : this.fleck(c, b); c.restore(); }, L = w.riders.slice().sort((a, b) => (a === w.hero) - (b === w.hero) || a.lane - b.lane);
     if (m.back) m.back(c, w); clean(); this.lay(c); for (const b of w.bits) if (b.under) puff(b);
     for (const r of L){ if (r.out && r.u > 3) continue; c.save(); if (r.out) m.gone(c, r, w, r.u); else m.act(c, r, w); c.restore(); clean(); }
-    for (const b of w.bits) if (!b.under) puff(b); clean(); if (m.front) m.front(c, w); clean(); c.setTransform(w.dpr, 0, 0, w.dpr, 0, 0);
+    for (const b of w.bits) if (!b.under) puff(b); clean(); if (m.front) m.front(c, w); clean(); c.setTransform(w.res, 0, 0, w.res, 0, 0);
     if (w.px){ const o = w.oc; o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.imageSmoothingEnabled = false; o.clearRect(0, 0, w.cv.width, w.cv.height); o.drawImage(w.low, 0, 0, w.low.width * w.px * w.out, w.low.height * w.px * w.out); o.setTransform(w.out, 0, 0, w.out, 0, 0); for (const r of L) this.plate(o, r); } else for (const r of L) this.plate(c, r);
   },
   fleck(c, b){ c.globalAlpha = Math.min(1, (b.max - b.life) * 2); c.translate(b.x, b.z); c.rotate(b.a); c.scale(1, Math.cos(b.a * 1.7)); c.fillStyle = rgba(b.col); c.fillRect(-b.r, -b.r * .6, b.r * 2, b.r * 1.2); },

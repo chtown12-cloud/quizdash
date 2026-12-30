@@ -7,44 +7,40 @@
    crown was inside all along. Between questions they walk to that same chest */
 RACE.deepsea = {
   show: true, live: true, lively: true, goal: 1.1,
-  say: {
-    title: { solo: ['The treasure dive', 'There is gold down there', 'Last dive of the day', 'Deep, deeper, treasure'], pairs: ['Treasure dive, two up at a time', 'The dive. They surface in pairs.'], photo: ['Every hand on the treasure', 'They reach the chest together'] },
-    sub: { solo: n => [`${n} divers, one treasure chest`, `${n} left in the deep`, `${n} divers and not much air`], pairs: n => [`${n} down there. Two come up each round.`, `${n} divers, and soon far fewer`], photo: n => [n > 2 ? `All ${n} at the chest at once` : 'Both at the chest at once', 'Nobody lets go of the lid'] }
-  },
   y0: .44, wide: 40, shade: 'rgba(0,24,44,.4)', hitch: [-32, -44], head: [0, -88], name: { h: 1.66, pad: 2.1 },
   // ── The dive ──
-  set(w){ const { W, H } = w; w.s = Math.min(w.s, H * .08); w.d0 = w.top + w.s * 2.3; w.d1 = H * (w.small ? .8 : .88); w.ark = { x: W / 2, y: H * .955, s: Math.min(H / 390, W / 300) }; w.night = w.dark ? mixRgb(w.cols[0], [2, 10, 30], .6) : w.cols[0]; },
+  set(w){ const { W, H } = w; w.s = Math.min(w.s, H * .094); w.d0 = w.top * (w.small ? 1 : .6) + w.s * 2.3; w.d1 = H * (w.small ? .8 : .88); w.ark = { x: W / 2, y: H * .955, s: Math.min(H / 390, W / 300) }; w.night = w.dark ? mixRgb(w.cols[0], [2, 10, 30], .6) : w.cols[0]; },
   foot(r, w){ const on = r === w.hero ? sstep(0, 1, w.end) : 0; r.sx = lerp(r.hx, w.ark.x, on); return lerp(lerp(w.d0, w.d1, Math.min(1, r.lv)) + Math.sin(w.T * 1.3 + r.p) * w.s * .09, w.ark.y - 31 * w.ark.s, on); },
   world(P, w){ if (w.show) P.lamp = 0; },      // (they hold their lamps in their hands)
-  // the line goes up to the boat, out of sight long before it gets to the words
+  // the line goes up to the boat
   hose(c, r, w, x, y, pull){
-    const k = w.k, top = y - w.s * 2.04, x0 = r.hx + (w.W / 2 - r.hx) * .14, p = new Path2D(), n = 20; if (top < w.H * .2) return; for (let i = 0; i <= n; i++){ const v = i / n, Y = lerp(top, w.H * .12, v); p.lineTo(lerp(x, x0, v) + (Math.sin(Y / k * .017 + w.T * 1.3 + r.p) * 12 + Math.sin(Y / k * .041 - w.T * .9) * 4) * k * Math.sin(v * Math.PI) * (1 - pull), Y); }
-    const fade = (q, a) => Brush.grad(c, 0, w.H * .2, 0, w.H * .36, [0, rgba(q, 0)], [1, rgba(q, a)]), col = mixRgb(r.col, [120, 70, 30], .3); for (const [q, wd, a, o] of [[mixRgb(col, [0, 8, 24], .75), 6.4, .8, 0], [col, 4.2, 1, 0], [mixRgb(col, WHITE, .6), 1.2, .8, -1.1]]){ c.save(); c.translate(o * k, 0); c.strokeStyle = fade(q, a); c.lineWidth = wd * k; c.stroke(p); c.restore(); }
+    const k = w.k, top = y - w.s * 2.04, x0 = r.hx + (w.W / 2 - r.hx) * .14, p = new Path2D(), n = 20; if (top < 0) return; for (let i = 0; i <= n; i++){ const v = i / n, Y = lerp(top, -12, v); p.lineTo(lerp(x, x0, v) + (Math.sin(Y / k * .017 + w.T * 1.3 + r.p) * 12 + Math.sin(Y / k * .041 - w.T * .9) * 4) * k * Math.sin(v * Math.PI) * (1 - pull), Y); }
+    const col = mixRgb(r.col, [120, 70, 30], .3); for (const [q, wd, a, o] of [[mixRgb(col, [0, 8, 24], .75), 6.4, .8, 0], [col, 4.2, 1, 0], [mixRgb(col, WHITE, .6), 1.2, .8, -1.1]]){ c.save(); c.translate(o * k, 0); c.strokeStyle = rgba(q, a); c.lineWidth = wd * k; c.stroke(p); c.restore(); }
   },
-  diver(c, r, w, x, y, show = 1, o = {}){
-    const s = w.s, h = s * 2.04, won = r === w.hero ? w.end : 0, tilt = (Math.sin(w.T * .9 + r.p) * .06 + r.lean * (r.lane % 2 ? -.16 : .16)) * (1 - won); c.save(); c.translate(x, y - h); c.rotate(tilt); if (show < 1) c.globalAlpha = show;
-    const a = Race.person(c, r, 0, h, s, { hop: .03, leap: 0, show, ...o }); c.restore(); return { fx: x + a.fx, fy: y - h + a.fy, fs: a.fs, cap: a.cap };
+  diver(c, r, w, x, y, o = {}){
+    const s = w.s, h = s * 2.04, won = r === w.hero ? w.end : 0, tilt = (Math.sin(w.T * .9 + r.p) * .06 + r.lean * (r.lane % 2 ? -.16 : .16)) * (1 - won); c.save(); c.translate(x, y - h); c.rotate(tilt);
+    const a = Race.person(c, r, 0, h, s, { hop: .03, leap: 0, ...o }); c.restore(); return { fx: x + a.fx, fy: y - h + a.fy, fs: a.fs, cap: a.cap };
   },
   // a torch each, on the chest
   torch(c, r, w, x, y, v){ if (v < .02) return; const X = w.ark.x, Y = w.ark.y - 34 * w.ark.s, x0 = x, y0 = y - w.s * .8; c.globalCompositeOperation = 'lighter'; Stage.beam(c, x0, y0, Math.atan2(Y - y0, X - x0), Math.max(w.s, Math.hypot(X - x0, Y - y0)) * 1.04, w.s * 1.05, mixRgb([255, 240, 190], r.col, .22), v); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; },
   chest(c, box, t, open, party){ const S = LIVE.deepsea; if (S) S.drawChest({ ctx: c, chest: box, t, prog: .7 + .3 * open, party, boost: 0 }, 1); },
   back(c, w){
-    const b = w.ark, on = w.crossed ? w.calm ? 1 : sstep(0, .55, w.t - w.crossed) : 0; Race.dusk(c, w.night, .1, [], .74); Race.lay(c); c.globalCompositeOperation = 'lighter'; stamp(c, [255, 200, 90], b.x, b.y - 36 * b.s, (105 + 60 * w.end + 14 * w.kick) * b.s, .34 + .1 * w.kick + .2 * w.end); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    const b = w.ark, on = w.crossed ? w.calm ? 1 : sstep(0, .55, w.t - w.crossed) : 0; Race.dusk(c, w.night, .1); Race.lay(c); c.globalCompositeOperation = 'lighter'; stamp(c, [255, 200, 90], b.x, b.y - 36 * b.s, (105 + 60 * w.end + 14 * w.kick) * b.s, .34 + .1 * w.kick + .2 * w.end); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     for (const r of w.riders) if (!r.out) this.torch(c, r, w, r.sx, r.y - (1 - r.in) * w.H * .5, .34 * r.in * (r === w.hero ? 1 - w.end : 1));
     if (on > 0){ c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) Stage.beam(c, b.x, b.y - 30 * b.s, -Math.PI / 2 + (i - 4) * .3 + Math.sin(w.T * .5 + i * 1.7) * .06, w.H * (.95 - Math.abs(i - 4) * .05), w.H * (.05 + (i % 3) * .022), [255, 214, 120], on * (.3 + .12 * Math.sin(w.T * 1.7 + i * 2.4))); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     this.chest(c, b, w.T, lerp(.16 + .1 * w.kick, 1, on), .04 * on);
   },
   act(c, r, w){
-    const x = r.sx, y = r.y - (1 - r.in) * w.H * .55, a = sstep(w.H * .16, w.H * .34, y - w.s * 1.2); if (a < .01) return; this.hose(c, r, w, x, y, 0); const q = this.diver(c, r, w, x, y, a); if (r !== w.hero || !w.crossed) return;
+    const x = r.sx, y = r.y - (1 - r.in) * w.H * .9; if (y < 0) return; this.hose(c, r, w, x, y, 0); const q = this.diver(c, r, w, x, y); if (r !== w.hero || !w.crossed) return;
     // the crown comes up out of the gold
     const u = w.calm ? 1 : sstep(.1, .75, w.t - w.crossed), e = q.fs * .62, X = lerp(w.ark.x - 26 * w.ark.s, q.fx, u), Y = lerp(w.ark.y - 40 * w.ark.s, q.fy - q.fs * .5 - e * (q.cap || .74), u) - Math.sin(u * Math.PI) * w.s * .9; c.save(); c.globalAlpha = clamp01(u * 5); c.translate(X, Y + e / 2); c.rotate((1 - u) * -1.1); c.drawImage(Living.emo('👑'), -e / 2, -e / 2, e, e); c.restore();
   },
   // a tug at the line, and up they go
-  gone(c, r, w, u){ const v = Math.max(0, u - .2), y = r.y + Math.sin(Math.min(1, u / .2) * Math.PI) * 9 * w.k - (260 * v + 1500 * v * v) * w.k, a = sstep(w.H * .16, w.H * .34, y - w.s * 1.2); if (a < .01) return; this.hose(c, r, w, r.sx, y, sstep(0, .2, u)); this.diver(c, r, w, r.sx, y, a, { sag: .55, joy: .35 }); },
+  gone(c, r, w, u){ const v = Math.max(0, u - .2), y = r.y + Math.sin(Math.min(1, u / .2) * Math.PI) * 9 * w.k - (260 * v + 1500 * v * v) * w.k; if (y < 0) return; this.hose(c, r, w, r.sx, y, sstep(0, .2, u)); this.diver(c, r, w, r.sx, y, { sag: .55, joy: .35 }); },
   // whoever stands in the treasure stands behind the front of the box
   front(c, w){ if (!w.hero || w.end < .5) return; const b = w.ark; c.save(); c.globalAlpha = sstep(.5, .8, w.end); c.translate(b.x, b.y); c.rotate(-.06); c.scale(b.s, b.s); c.drawImage(Living.sprite('box', 80, 34, () => {}), -40, -32, 80, 34); c.restore(); },
   // (where there is little room the names hang on the lines, clear of everybody)
-  plateAt(r, w){ const on = r === w.hero ? sstep(0, 1, w.end) : 0; return [lerp(w.small ? r.hx : r.sx, r.sx, on), lerp(w.small ? w.H * .245 : r.y + w.fs * 1.45, w.ark.y + w.fs * .5, on)]; },
+  plateAt(r, w){ const on = r === w.hero ? sstep(0, 1, w.end) : 0; return [lerp(w.small ? r.hx : r.sx, r.sx, on), lerp(w.small ? w.H * .12 : r.y + w.fs * 1.45, w.ark.y + w.fs * .5, on)]; },
   air(w, x, z, n, o = {}){ for (let i = 0; i < n && w.bits.length < 360; i++) w.bits.push({ x: x + (Math.random() - .5) * w.s * .7, z: z + (Math.random() - .5) * w.s * .5, vx: (Math.random() - .5) * 40, vy: -50 - Math.random() * 70, up: 0, g: -70, r: (1.6 + Math.random() ** 2 * 6) * w.k, life: 0, max: .9 + Math.random() * 1.3, seed: Math.random(), a: 0, va: 0, ...o }); },
   step(w){ if (w.calm) return; for (const r of w.riders){ if (r.in < .6 || r.out && r.u > .9) continue; if (Math.random() < w.f * (r.out ? 60 : 5 + Math.abs(r.vx) * 60)) this.air(w, r.sx + (r.lane % 2 ? .62 : -.62) * w.s, r.y - w.s * 1.7 - (r.out ? 1500 * Math.max(0, r.u - .2) ** 2 * w.k : 0), r.out ? 2 : 1); } if (Math.random() < w.f * 4) this.air(w, w.ark.x + (Math.random() - .5) * 60 * w.ark.s, w.ark.y - 32 * w.ark.s, 1); },
   sent(w, r){ if (!w.calm) this.air(w, r.sx, r.y - w.s, 26, { vy: -40 }); },

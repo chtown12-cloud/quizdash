@@ -7,13 +7,9 @@
    Between questions they hop over the dust, to a flag and a rocket home */
 RACE.space = {
   show: true, live: true, lively: true, goal: 1.06,
-  say: {
-    title: { solo: ['First on the moon', 'One moon, one flag', 'Full thrust from here', 'Who runs out of fuel first?'], pairs: ['Jetpacks on. They fail in pairs.', 'To the moon, and two drop out'], photo: ['Side by side to the moon', 'Nobody gets ahead up here'] },
-    sub: { solo: n => [`${n} jetpacks, one moon`, `${n} still have fuel`, `${n} astronauts, one flag to plant`], pairs: n => [`${n} up there. Two run dry each round.`, `${n} jetpacks, and soon far fewer`], photo: n => [n > 2 ? `All ${n} on the last drop of fuel` : 'Both on the last drop of fuel', 'Nothing between them but space'] }
-  },
   y0: .45, wide: 38, shade: 'rgba(0,0,14,.5)', hitch: [-32, -46], head: [0, -86], name: { h: 1.6, pad: 1.7, wave: 0 },
   // ── The climb ──
-  set(w){ const { W, H } = w; w.s = Math.min(w.s, H * .08); w.base = H * (w.small ? .74 : .8); w.rise = w.base - w.top - w.s * 2.3; w.mr = Math.min(H * .19, W * .32); w.land = H * .62; w.night = w.dark ? mixRgb(w.cols[0], [2, 2, 14], .6) : w.cols[0]; },
+  set(w){ const { W, H } = w; w.s = Math.min(w.s, H * .094); w.base = H * (w.small ? .74 : .8); w.rise = w.base - w.top - w.s * 2.3; w.mr = Math.min(H * .19, W * .32); w.land = H * .62; w.night = w.dark ? mixRgb(w.cols[0], [2, 2, 14], .6) : w.cols[0]; },
   foot(r, w){ const on = r === w.hero ? sstep(0, 1, w.end) : 0; r.sx = lerp(r.hx, w.W / 2, on); return lerp(w.base - r.lv * w.rise + Math.sin(w.T * 1.1 + r.p) * w.s * .09, w.land + 2, on); },
   jets(c, r, w, x, y, v){
     if (v < .03) return; const k = w.s / 50, t = w.T * 46 + r.p; c.save(); c.translate(x, y - 23 * k); c.scale(k, k); c.globalCompositeOperation = 'lighter'; stamp(c, [110, 170, 255], 0, 26 + 22 * v, 46 + 26 * v, .5 * v); c.globalAlpha = 1;
@@ -32,7 +28,7 @@ RACE.space = {
     });
   },
   back(c, w){
-    const { W, H, k } = w; Race.dusk(c, w.night, .05, [], .62); if (w.calm) return Race.lay(c), this.ball(c, w);
+    const { W, H, k } = w; Race.dusk(c, w.night, .05); if (w.calm) return Race.lay(c), this.ball(c, w);
     // what they fly past
     c.globalCompositeOperation = 'lighter'; c.lineWidth = 1.3 * k; for (let i = 0; i < 34; i++){ const z = .4 + Race.luck(i, 3) * .9, l = (14 + 34 * z) * k * (.3 + .7 * w.flow), x = Race.luck(i, 1) * W, y = (Race.luck(i, 2) * H * 1.2 + w.T * 420 * k * z) % (H * 1.2) - H * .1, a = .3 * z * sstep(w.top * .92, w.top * 1.25, y) * (1 - w.end); if (a < .02) continue; c.strokeStyle = Brush.grad(c, 0, y - l, 0, y, [0, 'rgba(170,200,255,0)'], [1, rgba([200, 222, 255], a)]); c.beginPath(); c.moveTo(x, y - l); c.lineTo(x, y); c.stroke(); } c.globalCompositeOperation = 'source-over';
     Race.lay(c); this.ball(c, w);

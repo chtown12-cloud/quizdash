@@ -7,10 +7,6 @@
    golden cup */
 RACE.classic = {
   show: true, live: true, lively: true, goal: 1.06,
-  say: {
-    title: { solo: ['The applause decides', 'Make some noise!', 'Who gets the loudest cheer?', 'Mind the trapdoor'], pairs: ['The applause decides. Two go at a time.', 'Two trapdoors open at a time'], photo: ['Too loud to call', 'The same applause for everyone'] },
-    sub: { solo: n => [`${n} contestants, ${n} trapdoors`, `${n} on stage, only one stays`, `${n} left, and the floor cannot be trusted`], pairs: n => [`${n} on stage. Two trapdoors each round.`, `${n} on stage, and it empties fast`], photo: n => [n > 2 ? `The same cheer for all ${n}` : 'The same cheer for both', 'Not a decibel between them'] }
-  },
   y0: .45, wide: 40, shade: 'rgba(2,6,40,.45)', hitch: [-32, -44], head: [0, -88], name: { h: 1.6, pad: 1.7, k: 1.1, wave: 0 },
   bulb(g, x, y, r, on = 1){ if (on > .05){ stamp(g, [255, 214, 120], x, y, r * 3.6, .75 * on); g.globalAlpha = 1; } g.fillStyle = on > .5 ? '#fffdf0' : '#d9a441'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); },
   gold: (g, y0, y1) => Brush.grad(g, 0, y0, 0, y1, [0, '#fff1b8'], [.35, '#ffcf52'], [.55, '#c98718'], [.75, '#ffd76a'], [1, '#9c5f0c']),
@@ -20,7 +16,7 @@ RACE.classic = {
   onFoot(c, r, w, ...a){ w.legs = true; const q = Race.person(c, r, ...a); w.legs = false; return q; },
   // ── The studio ──
   set(w){
-    const { H } = w; w.s = Math.min(w.s, H * .068); w.R = Math.min(w.gap * (w.small ? .43 : .37), H * .115); w.base = H * (w.small ? .8 : .895); w.foot0 = w.base - H * .012; w.tall = w.foot0 - w.top * 1.06; w.u = w.R / 76; w.night = w.dark ? mixRgb(w.cols[0], [2, 4, 40], .5) : mixRgb(w.cols[0], [30, 40, 110], .72);
+    const { H } = w; w.s = Math.min(w.s, H * .08); w.R = Math.min(w.gap * (w.small ? .43 : .37), H * .128); w.base = H * (w.small ? .8 : .895); w.foot0 = w.base - H * .012; w.tall = w.foot0 - w.top * 1.06; w.u = w.R / 76; w.night = w.dark ? mixRgb(w.cols[0], [2, 4, 40], .5) : mixRgb(w.cols[0], [30, 40, 110], .72);
     // where the lamps along its edge are: up one side, round the top, down the other
     const { R, tall: T, u } = w, b = R * .76, y1 = -T * .5, y2 = -T + b, e = 6.5 * u, L = [], go = (x0, y0, x, y) => { const n = Math.max(1, Math.round(Math.hypot(x - x0, y - y0) / (15 * u))); for (let i = 0; i < n; i++) L.push([lerp(x0, x, (i + .5) / n), lerp(y0, y, (i + .5) / n)]); }; go(-R + e, -4 * u, -R + e, y1); go(-b + e, y1, -b + e, y2); for (let i = 0, n = Math.round(Math.PI * b / (15 * u)); i < n; i++){ const a = Math.PI + (i + .5) / n * Math.PI; L.push([Math.cos(a) * (b - e), y2 + Math.sin(a) * (b - e)]); } go(b - e, y2, b - e, y1); go(R - e, y1, R - e, -4 * u); w.bulbs = L;
     // the glass in the middle: twelve lamps, the first just above their heads
@@ -57,7 +53,7 @@ RACE.classic = {
   // everything that is still above the floor
   above(c, w, x){ const X = w.R * .92; c.beginPath(); c.moveTo(-w.W, -w.H); c.lineTo(w.W * 2, -w.H); c.lineTo(w.W * 2, w.base); c.lineTo(x + X, w.base); c.ellipse(x, w.base + 1, X, X * .2, 0, 0, Math.PI); c.lineTo(-w.W, w.base); c.closePath(); c.clip(); },
   back(c, w){
-    Race.dusk(c, w.dark ? w.night : w.cols[0], .1, [], .72); const h = w.hero, on = h ? sstep(.3, 1, w.end) : 0; if (on < .02) return; const x = h.sx, y = w.foot0 - w.tall * .8; c.globalCompositeOperation = 'lighter';
+    Race.dusk(c, w.dark ? w.night : w.cols[0], .1); const h = w.hero, on = h ? sstep(.3, 1, w.end) : 0; if (on < .02) return; const x = h.sx, y = w.foot0 - w.tall * .8; c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 12; i++) Stage.beam(c, x, y, -Math.PI / 2 + (i - 5.5) * .29 + Math.sin(w.T * .6 + i * 1.3) * .05, w.H * 1.05, w.H * (.05 + (i % 3) * .02), i % 2 ? [255, 220, 130] : mixRgb(h.col, WHITE, .4), on * (.34 + (w.calm ? 0 : .12 * Math.sin(w.T * 2.4 + i * 2)))); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   },
   act(c, r, w){
